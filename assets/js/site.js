@@ -699,28 +699,31 @@
   var wordCtx = wordCanvas && wordCanvas.getContext ? wordCanvas.getContext("2d") : null;
 
   if (wordCanvas && wordHead && wordCtx) {
-    /* Six columns by seven rows, two cells for a stem: heavy, square and
-       close to the block letters of the reference. */
+    /* A stencil face after the reference: heavy six-cell letters with thin
+       slots cut through the mass, and a light one-cell I and L among them.
+       "#" is a block, "-" a thin bar. */
     var CUBE = {
-      A: ["011110", "111111", "110011", "110011", "111111", "110011", "110011"],
-      C: ["011110", "111111", "110000", "110000", "110000", "111111", "011110"],
-      E: ["111111", "110000", "110000", "111110", "110000", "110000", "111111"],
-      F: ["111111", "110000", "110000", "111110", "110000", "110000", "110000"],
-      H: ["110011", "110011", "110011", "111111", "110011", "110011", "110011"],
-      I: ["111111", "001100", "001100", "001100", "001100", "001100", "111111"],
-      K: ["110011", "110110", "111100", "111000", "111100", "110110", "110011"],
-      L: ["110000", "110000", "110000", "110000", "110000", "110000", "111111"],
-      M: ["110011", "111111", "111111", "110011", "110011", "110011", "110011"],
-      N: ["110011", "111011", "111011", "111111", "110111", "110111", "110011"],
-      O: ["011110", "111111", "110011", "110011", "110011", "111111", "011110"],
-      R: ["111110", "110011", "110011", "111110", "111100", "110110", "110011"],
-      S: ["011111", "111111", "110000", "011110", "000011", "111111", "111110"],
-      T: ["111111", "001100", "001100", "001100", "001100", "001100", "001100"],
-      U: ["110011", "110011", "110011", "110011", "110011", "111111", "011110"],
-      V: ["110011", "110011", "110011", "110011", "110011", "011110", "001100"],
-      Y: ["110011", "110011", "110011", "011110", "001100", "001100", "001100"],
-      Z: ["111111", "111111", "000110", "001100", "011000", "111111", "111111"]
+      A: [".####.", ".####.", "##..##", "##..##", "##--##", "##..##", "##..##"],
+      C: [".####.", "######", "##....", "##....", "##....", "######", ".####."],
+      E: ["######", "######", "##....", "##----", "##....", "######", "######"],
+      F: ["######", "######", "##....", "##----", "##....", "##....", "##...."],
+      H: ["##..##", "##..##", "##..##", "##--##", "##..##", "##..##", "##..##"],
+      I: ["#", "#", "#", "#", "#", "#", "#"],
+      K: ["##....", "##....", "##..##", "##.##.", "####..", "##.##.", "##..##"],
+      L: ["#...", "#...", "#...", "#...", "#...", "####", "####"],
+      M: ["##..##", "###.##", "######", "##..##", "##..##", "##..##", "##..##"],
+      N: ["##..##", "###.##", "###.##", "######", "##.###", "##.###", "##..##"],
+      O: [".####.", "######", "##..##", "##..##", "##..##", "######", ".####."],
+      R: ["#####.", "##..##", "##..##", "#####.", "##.##.", "##..##", "##..##"],
+      S: [".#####", "######", "##....", ".####.", "....##", "######", "#####."],
+      T: ["######", "######", "..##..", "..##..", "..##..", "..##..", "..##.."],
+      U: ["##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."],
+      V: ["##..##", "##..##", "##..##", "##..##", "######", ".####.", "..##.."],
+      Y: ["##..##", "##..##", "##..##", "######", "..##..", "..##..", "..##.."],
+      Z: ["######", "....##", "...##.", "..##..", ".##...", "##....", "######"]
     };
+    var CUBE_CODE = { ".": 0, "#": 1, "-": 2 };
+    var CUBE_THIN = 0.6;
     var WORD_TOP = "KYRYLO KUZMENKO";
     var WORD_LIST = [WORD_TOP, "ARCHIVE", "RELEASES", "STACK", "MANIFESTO", "CONTACT"];
     var WORD_MS = 660;
@@ -766,9 +769,11 @@
           g = CUBE[parts[p].charAt(i)];
           if (!g) continue;
 
-          for (c = 0; c < 6; c += 1) {
+          var glyphW = g[0].length;
+
+          for (c = 0; c < glyphW; c += 1) {
             var col = [];
-            for (r = 0; r < 7; r += 1) col.push(g[r].charAt(c) === "1" ? 1 : 0);
+            for (r = 0; r < 7; r += 1) col.push(CUBE_CODE[g[r].charAt(c)] || 0);
             cols.push(col);
           }
         }
@@ -799,15 +804,15 @@
           var b = wordHash(c, r, 2);
           var d = wordHash(c, r, 3);
           var e = wordHash(c, r, 4);
-          var chip = wordHash(c, r, 5) < 0.015;
-          var w = wordCell * (chip ? 0.7 : 0.84 + a * 0.14);
-          var h = wordCell * (chip ? 0.7 : 0.82 + b * 0.16);
+          var chip = wordHash(c, r, 5) < 0.004;
+          var w = wordCell * (chip ? 0.82 : 0.96 + a * 0.04);
+          var h = wordCell * (chip ? 0.82 : 0.95 + b * 0.05);
 
           wordTiles.push({
             w: Math.max(0.8, w),
             h: Math.max(0.8, h),
-            dx: (d - 0.5) * wordCell * 0.12,
-            dy: (e - 0.5) * wordCell * 0.08
+            dx: (d - 0.5) * wordCell * 0.06,
+            dy: (e - 0.5) * wordCell * 0.05
           });
         }
       }
@@ -897,23 +902,39 @@
         var fromC = fromCols && c >= fromStart && c < fromStart + fromCols.length ? fromCols[c - fromStart] : null;
 
         for (var r = 0; r < 7; r += 1) {
-          var was = !!(fromC && fromC[r]);
-          var is = !!(toC && toC[r]);
+          var was = fromC ? fromC[r] || 0 : 0;
+          var is = toC ? toC[r] || 0 : 0;
           if (!was && !is) continue;
 
           var tile = wordTiles[c * 7 + r];
+          var thin = Math.max(2, wordCell * CUBE_THIN);
           var bob = calm ? 0 : Math.sin(now * 0.0011 + c * 0.42 + r * 0.2) * wordCell * 0.07;
-          var x = wordX + c * wordCell + tile.dx;
-          var y = wordY + r * wordCell + tile.dy + bob;
+          var x = wordX + c * wordCell;
+          var y = wordY + r * wordCell + bob;
+
+          /* A block keeps its grain; a slot is exact and runs through the
+             cell whole, so the cuts stay straight while the mass is rough. */
+          var fromW = was === 2 ? wordCell : tile.w;
+          var fromH = was === 2 ? thin : tile.h;
+          var toW = is === 2 ? wordCell : tile.w;
+          var toH = is === 2 ? thin : tile.h;
+          var fromDx = was === 1 ? tile.dx : 0;
+          var fromDy = was === 1 ? tile.dy : 0;
+          var toDx = is === 1 ? tile.dx : 0;
+          var toDy = is === 1 ? tile.dy : 0;
 
           if (was && is) {
             /* A cube that stays lit only rocks and lifts: it keeps the word
                readable while the wave passes through. */
-            wordCube(x, y - Math.sin(e * Math.PI) * wordCell * 0.3, tile.w, tile.h, Math.sin(e * Math.PI) * 0.5, 1);
+            var wx = fromW + (toW - fromW) * e;
+            var hy = fromH + (toH - fromH) * e;
+            var dx = fromDx + (toDx - fromDx) * e;
+            var dy = fromDy + (toDy - fromDy) * e;
+            wordCube(x + dx, y + dy - Math.sin(e * Math.PI) * wordCell * 0.3, wx, hy, Math.sin(e * Math.PI) * 0.5, 1);
           } else if (was) {
-            wordCube(x, y, tile.w * (1 - e * 0.82), tile.h * (1 - e * 0.82), e * Math.PI * 0.5, 1 - e);
+            wordCube(x + fromDx, y + fromDy, fromW * (1 - e * 0.82), fromH * (1 - e * 0.82), e * Math.PI * 0.5, 1 - e);
           } else {
-            wordCube(x, y, tile.w * (0.22 + e * 0.78), tile.h * (0.22 + e * 0.78), (1 - e) * Math.PI * 0.5, e);
+            wordCube(x + toDx, y + toDy, toW * (0.22 + e * 0.78), toH * (0.22 + e * 0.78), (1 - e) * Math.PI * 0.5, e);
           }
         }
       }
