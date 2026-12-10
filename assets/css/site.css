@@ -1952,6 +1952,9 @@ body.is-intro { overflow: hidden; }
     font-size: clamp(2rem, 9vw, 3.2rem);
     text-align: center;
   }
+  .intro.is-open .intro__word {
+    opacity: 0 !important;
+  }
   .env { width: min(430px, 80vw); }
 
   .hero__grid { grid-template-columns: minmax(0, 1fr); }
@@ -2006,6 +2009,15 @@ body.is-intro { overflow: hidden; }
   .osc__tags { font-size: 6px; }
 
   .foot__in { justify-content: flex-start; }
+}
+
+@media (max-height: 860px) and (min-width: 961px) {
+  .hero { padding-top: calc(var(--hud-h) + 26px); }
+  .hero__title { font-size: clamp(2.8rem, 7vw, 6.2rem); }
+  .hero__meta { margin-top: 26px; padding-top: 16px; }
+  .hero__cta { margin-top: 22px; }
+  .deck__caption { margin-top: 8px; }
+  .osc { height: 76px; margin-top: 24px; }
 }
 
 @media (max-width: 400px) {

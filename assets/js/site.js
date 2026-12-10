@@ -17,10 +17,16 @@
   var intro = $("[data-intro]");
   var introDone = false;
   var introOpening = false;
+  var pageParts = $$(".skip, .hud, main, .foot");
+
+  function setPageInert(state) {
+    pageParts.forEach(function (el) { el.inert = state; });
+  }
 
   function revealPage() {
     if (introDone) return;
     introDone = true;
+    setPageInert(false);
     document.documentElement.classList.add("is-ready");
     document.body.classList.remove("is-intro");
 
@@ -48,6 +54,7 @@
       revealPage();
     } else {
       document.body.classList.add("is-intro");
+      setPageInert(true);
 
       var openBtn = $("[data-intro-open]", intro);
       var skipBtn = $("[data-intro-skip]", intro);
@@ -384,7 +391,11 @@
       requestAnimationFrame(oscLoop);
     };
 
-    requestAnimationFrame(oscLoop);
+    if (reduced) {
+      drawOsc(600);
+    } else {
+      requestAnimationFrame(oscLoop);
+    }
   }
 
   /* ---------------- pixel art ---------------- */
