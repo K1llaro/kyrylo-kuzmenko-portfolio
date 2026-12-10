@@ -986,6 +986,20 @@
 
     window.addEventListener("scroll", wordCheck, { passive: true });
 
+    /* The masthead opens over the screen while the page sits at the top and
+       folds back into the bar on the first scroll. */
+    var hudOpen = document.documentElement.classList.contains("hud-open");
+
+    var hudState = function () {
+      var open = (window.pageYOffset || 0) < 24;
+      if (open === hudOpen) return;
+      hudOpen = open;
+      document.documentElement.classList.toggle("hud-open", open);
+    };
+
+    window.addEventListener("scroll", hudState, { passive: true });
+    hudState();
+
     window.addEventListener("resize", function () {
       if (wordResize) return;
       wordResize = requestAnimationFrame(function () {

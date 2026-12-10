@@ -23,8 +23,7 @@ Personal site. Black glass, burgundy, pixel art and a soundtrack that is generat
 - To change the loop, edit `CHORDS` and `BPM` at the top of `assets/js/tape.js`.
 - The project cards are sample entries. Replace them in the `#work` section.
 - Fonts: Space Grotesk, JetBrains Mono, Silkscreen and VT323, from Google Fonts.
-- The masthead is a wall of white cubes in a stencil face: heavy letters with thin slots cut through them, and a light I and L. It stays on screen, turns into the name of the section you are in, and the cubes spin and move to rebuild the word. Every cube is the same square with the same gap, so the wall sits on an even grid. Without JavaScript it is a plain pixel line.
-- The first screen is the name in large type. The intro follows below it.
+- The masthead is a wall of white cubes in a stencil face: heavy letters with thin slots cut through them, and a light I and L. It stays on screen, turns into the name of the section you are in, and the cubes spin and move to rebuild the word. Every cube is the same square with the same gap, so the wall sits on an even grid. At the top of the page the masthead opens over the whole screen with the word in the middle; the first scroll folds it back into the bar. Without JavaScript it is a plain pixel line.
 
 ## Publish on GitHub Pages
 

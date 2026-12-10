@@ -20,9 +20,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@300..700&family=VT323&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=33">
+  <link rel="stylesheet" href="./assets/css/site.css?v=34">
   <script>
     document.documentElement.classList.add('js');
+    if (!window.scrollY) document.documentElement.classList.add('hud-open');
   </script>
 
   <noscript>
@@ -70,6 +71,8 @@
     </h1>
   </header>
 
+  <div class="hud-veil" aria-hidden="true"></div>
+
   <aside class="rail" aria-hidden="true">
     <span class="rail__side" data-side>side a</span>
     <span class="rail__bar"><i data-rail-fill></i></span>
@@ -84,13 +87,6 @@
 
       <div class="wrap hero__eyebrow">
         <p class="kicker"><span class="kicker__dot" aria-hidden="true"></span>side a · 001 <span class="kicker__slash" aria-hidden="true">//</span> archive tape</p>
-      </div>
-
-      <div class="wrap hero__cover">
-        <p class="hero__name" aria-hidden="true">
-          <span>kyrylo</span>
-          <span class="hero__name-last">kuzmenko</span>
-        </p>
       </div>
 
       <div class="wrap hero__grid">
@@ -409,6 +405,6 @@
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
   <script src="./assets/js/tape.js?v=8" defer></script>
-  <script src="./assets/js/site.js?v=55" defer></script>
+  <script src="./assets/js/site.js?v=56" defer></script>
 </body>
 </html>
