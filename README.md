@@ -1,6 +1,6 @@
 # kyrylo-kuzmenko-portfolio
 
-Personal site. Black glass, blood red, pixel art and a soundtrack that is generated in the browser.
+Personal site. Black glass, burgundy, pixel art and a soundtrack that is generated in the browser.
 
 **Site:** https://k1llaro.github.io/kyrylo-kuzmenko-portfolio/
 

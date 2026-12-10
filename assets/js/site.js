@@ -258,7 +258,7 @@
       octx.fillStyle = "rgba(242, 233, 228, 0.055)";
       for (var gx = 0; gx < OW; gx += 12) octx.fillRect(gx, 0, 1, OH);
 
-      octx.fillStyle = "rgba(216, 20, 43, 0.4)";
+      octx.fillStyle = "rgba(176, 31, 58, 0.4)";
       octx.fillRect(0, Math.round(OH / 2), OW, 1);
 
       var wave = null;
@@ -273,11 +273,11 @@
       plot(function (u) {
         return (Math.sin(u * Math.PI * 6 + t * 1.6) * 0.6 +
           Math.sin(u * Math.PI * 12 - t * 0.9) * 0.25) * OH * 0.34 * amp;
-      }, "#5e0a14");
+      }, "#4a0a18");
 
       plot(function (u) {
         return Math.sin(u * Math.PI * 4 - t * 1.1) * OH * 0.26 * amp;
-      }, "#a3121f");
+      }, "#8f1a30");
 
       if (wave) {
         var peak = 0.14;
@@ -287,7 +287,7 @@
         }
       }
 
-      octx.fillStyle = "#ff5566";
+      octx.fillStyle = "#d9556f";
       for (var x = 0; x < OW; x++) {
         var u = x / OW;
         var v;
@@ -330,46 +330,46 @@
   var ART = {
     cassette: function (g) {
       var cream = "#e8dccb";
-      var blood = "#d8142b";
-      var shell = "#1e1013";
+      var blood = "#b01f3a";
+      var shell = "#1e1016";
 
-      g.fillStyle = "#080405";
+      g.fillStyle = "#080407";
       g.fillRect(22, 61, 84, 2);
 
       g.fillStyle = shell;
       g.fillRect(18, 12, 92, 48);
-      g.fillStyle = "#4a2a32";
+      g.fillStyle = "#4a2836";
       g.fillRect(18, 12, 92, 1);
       g.fillRect(18, 12, 1, 48);
       g.fillRect(109, 12, 1, 48);
-      g.fillStyle = "#120a0c";
+      g.fillStyle = "#120a10";
       g.fillRect(18, 59, 92, 1);
 
       g.fillStyle = cream;
       g.fillRect(24, 17, 80, 19);
       g.fillStyle = blood;
       g.fillRect(24, 36, 80, 4);
-      g.fillStyle = "#6e0b16";
+      g.fillStyle = "#5c0d1f";
       g.fillRect(24, 40, 80, 1);
 
-      g.fillStyle = "#8d1a24";
+      g.fillStyle = "#7d1a2e";
       g.fillRect(28, 21, 34, 1);
       g.fillStyle = "#b7a08f";
       g.fillRect(28, 25, 22, 1);
       g.fillRect(28, 29, 46, 1);
 
-      g.fillStyle = "#070405";
+      g.fillStyle = "#070406";
       g.fillRect(38, 42, 52, 16);
-      g.fillStyle = "#3a1a20";
+      g.fillStyle = "#3a1a24";
       g.fillRect(38, 42, 52, 1);
 
       var reel = function (cx, cy) {
-        g.fillStyle = "#0b0708";
+        g.fillStyle = "#0b070a";
         for (var y = -6; y <= 6; y++) {
           var w = Math.floor(Math.sqrt(36 - y * y));
           g.fillRect(cx - w, cy + y, w * 2 + 1, 1);
         }
-        g.fillStyle = "#5a2a32";
+        g.fillStyle = "#5a2838";
         for (var a = 0; a < 16; a++) {
           var ang = (a / 16) * Math.PI * 2;
           g.fillRect(Math.round(cx + Math.cos(ang) * 6), Math.round(cy + Math.sin(ang) * 6), 1, 1);
@@ -382,32 +382,32 @@
       reel(52, 50);
       reel(78, 50);
 
-      g.fillStyle = "#2a0d12";
+      g.fillStyle = "#2a0b14";
       g.fillRect(60, 49, 10, 2);
 
-      g.fillStyle = "#4a2a32";
+      g.fillStyle = "#4a2836";
       g.fillRect(21, 15, 2, 2);
       g.fillRect(105, 15, 2, 2);
       g.fillRect(21, 55, 2, 2);
       g.fillRect(105, 55, 2, 2);
 
-      g.fillStyle = "#140b0e";
+      g.fillStyle = "#140b10";
       g.fillRect(52, 54, 24, 3);
-      g.fillStyle = "#2a1418";
+      g.fillStyle = "#2a1219";
       g.fillRect(56, 55, 16, 1);
     },
 
     floppy: function (g) {
-      g.fillStyle = "#080405";
+      g.fillStyle = "#080407";
       g.fillRect(46, 64, 36, 2);
 
-      g.fillStyle = "#1c1114";
+      g.fillStyle = "#1c1016";
       g.fillRect(42, 8, 44, 56);
-      g.fillStyle = "#4a2a32";
+      g.fillStyle = "#4a2836";
       g.fillRect(42, 8, 44, 1);
       g.fillRect(42, 8, 1, 56);
       g.fillRect(85, 8, 1, 56);
-      g.fillStyle = "#120a0c";
+      g.fillStyle = "#120a10";
       g.fillRect(42, 63, 44, 1);
 
       g.fillStyle = "#8d8d96";
@@ -422,37 +422,37 @@
       g.fillStyle = "#e8dccb";
       g.fillRect(48, 28, 32, 28);
 
-      g.fillStyle = "#8d1a24";
+      g.fillStyle = "#7d1a2e";
       g.fillRect(52, 32, 18, 2);
       g.fillStyle = "#b7a08f";
       g.fillRect(52, 37, 24, 1);
       g.fillRect(52, 40, 24, 1);
       g.fillRect(52, 43, 14, 1);
 
-      g.fillStyle = "#d8142b";
+      g.fillStyle = "#b01f3a";
       g.fillRect(68, 48, 8, 4);
 
-      g.fillStyle = "#0b0708";
+      g.fillStyle = "#0b070a";
       g.fillRect(42, 52, 4, 8);
 
-      g.fillStyle = "#3a2028";
+      g.fillStyle = "#3a1e2a";
       g.fillRect(45, 60, 1, 1);
     },
 
     crt: function (g) {
-      g.fillStyle = "#080405";
+      g.fillStyle = "#080407";
       g.fillRect(30, 64, 68, 2);
 
-      g.fillStyle = "#1d1114";
+      g.fillStyle = "#1c1016";
       g.fillRect(20, 10, 88, 44);
-      g.fillStyle = "#4a2a32";
+      g.fillStyle = "#4a2836";
       g.fillRect(20, 10, 88, 1);
-      g.fillStyle = "#150c0f";
+      g.fillStyle = "#150b11";
       g.fillRect(16, 52, 96, 4);
 
-      g.fillStyle = "#070405";
+      g.fillStyle = "#070406";
       g.fillRect(26, 16, 76, 32);
-      g.fillStyle = "#3a2028";
+      g.fillStyle = "#3a1e2a";
       g.fillRect(26, 16, 76, 1);
       g.fillRect(26, 16, 1, 32);
       g.fillRect(101, 16, 1, 32);
@@ -463,7 +463,7 @@
           var dy = (y - 16) / 20;
           var v = 1 - Math.sqrt(dx * dx + dy * dy);
           if (v > 0.05 && (v > 0.55 || (x + y) % 4 === 0)) {
-            g.fillStyle = v > 0.6 ? "#430810" : "#1f0509";
+            g.fillStyle = v > 0.6 ? "#3a0a18" : "#1c0509";
             g.fillRect(26 + x, 16 + y, 2, 2);
           }
         }
@@ -471,7 +471,7 @@
 
       for (var i = 0; i < 76; i++) {
         var wave = Math.sin(i * 0.24) * 5 + Math.sin(i * 0.07) * 3;
-        g.fillStyle = "#ff5566";
+        g.fillStyle = "#d9556f";
         g.fillRect(26 + i, 32 + Math.round(wave), 1, 1);
       }
 
@@ -480,37 +480,37 @@
         g.fillRect(26, s, 76, 1);
       }
 
-      g.fillStyle = "#6e0b16";
+      g.fillStyle = "#5c0d1f";
       g.fillRect(30, 20, 10, 1);
 
-      g.fillStyle = "#d8142b";
+      g.fillStyle = "#b01f3a";
       g.fillRect(96, 53, 2, 2);
 
-      g.fillStyle = "#1d1114";
+      g.fillStyle = "#1c1016";
       g.fillRect(56, 56, 16, 5);
-      g.fillStyle = "#150c0f";
+      g.fillStyle = "#150b11";
       g.fillRect(44, 61, 40, 3);
     },
 
     wave: function (g) {
-      g.fillStyle = "#080405";
+      g.fillStyle = "#080407";
       g.fillRect(16, 64, 96, 2);
 
-      g.fillStyle = "#120a0c";
+      g.fillStyle = "#120a10";
       g.fillRect(10, 8, 108, 56);
-      g.fillStyle = "#43262e";
+      g.fillStyle = "#432434";
       g.fillRect(10, 8, 108, 1);
       g.fillRect(10, 8, 1, 56);
       g.fillRect(117, 8, 1, 56);
-      g.fillStyle = "#0b0708";
+      g.fillStyle = "#0b070a";
       g.fillRect(10, 63, 108, 1);
 
-      g.fillStyle = "rgba(216,20,43,0.14)";
+      g.fillStyle = "rgba(176,31,58,0.14)";
       for (var gy = 16; gy < 62; gy += 8) g.fillRect(12, gy, 104, 1);
 
       for (var i = 0; i < 26; i++) {
         var hgt = Math.round(6 + Math.abs(Math.sin(i * 0.8) * 18 + Math.sin(i * 0.31) * 9));
-        g.fillStyle = i % 7 === 0 ? "#f2e9e4" : (i % 5 === 0 ? "#ff5566" : "#c8162a");
+        g.fillStyle = i % 7 === 0 ? "#f2e9e4" : (i % 5 === 0 ? "#d9556f" : "#b01f3a");
         g.fillRect(16 + i * 4, 54 - hgt, 2, hgt);
       }
 
@@ -518,7 +518,7 @@
       g.fillRect(74, 13, 1, 45);
       g.fillRect(73, 13, 3, 1);
 
-      g.fillStyle = "#6e0b16";
+      g.fillStyle = "#5c0d1f";
       g.fillRect(16, 12, 22, 1);
       g.fillRect(100, 12, 10, 1);
     }
