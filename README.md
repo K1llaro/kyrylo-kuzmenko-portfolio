@@ -1,24 +1,31 @@
 # kyrylo-kuzmenko-portfolio
 
-My personal site on GitHub Pages. This test version shows only my name in big letters.
+Personal site. Black glass, blood red, pixel art and a soundtrack that is generated in the browser.
 
-**Site (after publishing):** https://k1llaro.github.io/kyrylo-kuzmenko-portfolio/
+**Site:** https://k1llaro.github.io/kyrylo-kuzmenko-portfolio/
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The page. HTML and CSS in one file. |
+| `index.html` | The page. All sections. |
+| `assets/css/site.css` | All styles. Colours and fonts are at the top. |
+| `assets/js/site.js` | Pixel field, boot screen, scroll reveal, pixel art, tape player, tracker. |
+| `assets/js/tape.js` | The loop. Built with the Web Audio API. No audio files. |
 | `assets/favicon.svg` | Browser icon. |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are. |
 
+## Notes
+
+- No build step and no dependencies. Open `index.html` and it works.
+- The sound starts only after a click. Press **M** to play or stop it.
+- To change the loop, edit `CHORDS` and `BPM` at the top of `assets/js/tape.js`.
+- The project cards are sample entries. Replace them in the `#work` section.
+- Fonts come from Google Fonts.
+
 ## Publish on GitHub Pages
 
-1. Make the repository public: **Settings → General → Change visibility → Make public**.
-   GitHub Pages is free only for public repositories. With GitHub Pro, a private repository also works.
-2. Open **Settings → Pages**.
-3. Under **Build and deployment → Source**, choose **Deploy from a branch**.
-   If the Source is already set to **GitHub Actions**, switch it to **Deploy from a branch**.
-   This repository has no workflow, so the Actions option will not deploy it.
-4. Choose branch **main** and folder **/ (root)**. Click **Save**.
-5. Wait 1–2 minutes. The site opens at the address above.
+1. Open **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **Deploy from a branch**.
+3. Choose branch **main** and folder **/ (root)**. Click **Save**.
+4. Wait 1–2 minutes. The site opens at the address above.

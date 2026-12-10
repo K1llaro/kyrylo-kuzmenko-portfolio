@@ -3,80 +3,447 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kyrylo Kuzmenko</title>
-  <meta name="description" content="Kyrylo Kuzmenko. Personal site on GitHub Pages.">
-  <meta name="theme-color" content="#0a0a0c" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f2efe6" media="(prefers-color-scheme: light)">
+  <title>Kyrylo Kuzmenko — Archive Tape</title>
+  <meta name="description" content="Kyrylo Kuzmenko. An archive of sounds, pixels and half-finished ideas. Black glass, blood red, always playing.">
+  <meta name="theme-color" content="#070506">
+  <meta name="author" content="Kyrylo Kuzmenko">
+  <link rel="canonical" href="https://k1llaro.github.io/kyrylo-kuzmenko-portfolio/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kyrylo Kuzmenko — Archive Tape">
+  <meta property="og:description" content="Sounds, pixels and half-finished ideas. Black glass, blood red, always playing.">
+  <meta property="og:url" content="https://k1llaro.github.io/kyrylo-kuzmenko-portfolio/">
+
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <style>
-    :root {
-      color-scheme: dark light;
-      --bg: #0a0a0c;
-      --ink: #f2efe6;
-      --accent: #c9f24d;
-      --glow: rgba(201, 242, 77, 0.10);
-    }
 
-    @media (prefers-color-scheme: light) {
-      :root {
-        color-scheme: light dark;
-        --bg: #f2efe6;
-        --ink: #14130f;
-        --accent: #446b00;
-        --glow: rgba(68, 107, 0, 0.09);
-      }
-    }
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 
-    * {
-      box-sizing: border-box;
-    }
+  <link rel="stylesheet" href="./assets/css/site.css">
+  <script>document.documentElement.classList.add('js');</script>
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      min-height: 100svh;
-      display: grid;
-      place-items: center;
-      padding: clamp(20px, 6vw, 72px);
-      background:
-        radial-gradient(70% 55% at 50% 8%, var(--glow), transparent 70%),
-        var(--bg);
-      color: var(--ink);
-      font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(3.4rem, 15vw, 13rem);
-      font-weight: 600;
-      line-height: 0.84;
-      letter-spacing: -0.055em;
-      text-align: center;
-    }
-
-    h1 span {
-      display: block;
-    }
-
-    h1 em {
-      display: block;
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-      font-weight: 400;
-      letter-spacing: -0.035em;
-      color: var(--accent);
-    }
-
-    ::selection {
-      background: var(--accent);
-      color: var(--bg);
-    }
-  </style>
+  <noscript>
+    <style>
+      .boot, .field { display: none; }
+    </style>
+  </noscript>
 </head>
 <body>
-  <main>
-    <h1><span>Kyrylo</span> <em>Kuzmenko</em></h1>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Living pixel field. Redrawn on scroll and pointer move. -->
+  <canvas class="field" data-field aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Boot screen -->
+  <div class="boot" data-boot aria-hidden="true">
+    <div class="boot__box">
+      <p class="boot__mark">KK—01</p>
+      <p class="boot__top pixel">personal archive / side a</p>
+      <p class="boot__line">mounting <span class="boot__dim">/pixels</span> <span data-boot-a>....</span></p>
+      <p class="boot__line">loading <span class="boot__dim">/tape</span> <span data-boot-b>....</span></p>
+      <div class="boot__bar"><span data-boot-bar></span></div>
+      <p class="boot__hint">click to enter</p>
+    </div>
+  </div>
+
+  <div class="progress" aria-hidden="true"><span data-progress></span></div>
+
+  <header class="hud">
+    <div class="wrap hud__in">
+      <a class="hud__brand" href="#top">
+        <span class="hud__mark" aria-hidden="true">▚</span>
+        <span class="hud__name">kk<span aria-hidden="true">/</span>01</span>
+        <span class="hud__tag pixel">archive tape</span>
+      </a>
+
+      <nav class="hud__nav" aria-label="Sections">
+        <a href="#archive">archive</a>
+        <a href="#work">releases</a>
+        <a href="#tracker">tracker</a>
+        <a href="#manifesto">manifesto</a>
+        <a href="#contact">contact</a>
+      </nav>
+
+      <button class="snd" type="button" data-sound aria-pressed="false" aria-label="Play the generated soundtrack">
+        <span class="snd__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="snd__txt" data-sound-label>sound off</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="rail" aria-hidden="true">
+    <span class="rail__side" data-side>side a</span>
+    <span class="rail__bar"><i data-rail-fill></i></span>
+    <span class="rail__pct" data-pct>00</span>
+  </aside>
+
+  <main id="main">
+
+    <!-- ================= 00 / HERO ================= -->
+    <section class="hero" id="top">
+      <div class="hero__aura" aria-hidden="true"></div>
+
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <p class="kicker"><span class="kicker__dot" aria-hidden="true"></span>side a · 001 <span class="kicker__slash" aria-hidden="true">//</span> archive tape</p>
+
+          <h1 class="hero__title">
+            <span class="hero__first">Kyrylo</span>
+            <span class="hero__last glitch" data-glitch="Kuzmenko">Kuzmenko</span>
+          </h1>
+
+          <p class="hero__role">student <span aria-hidden="true">·</span> builder <span aria-hidden="true">·</span> <em>listener</em></p>
+
+          <p class="hero__lede">
+            I collect sounds, pixels and half-finished ideas, then press them into
+            pages like this one. Black glass, blood red, always playing.
+          </p>
+
+          <div class="hero__cta">
+            <button class="btn btn--blood" type="button" data-sound-main>
+              <span class="btn__ico" aria-hidden="true">▶</span>
+              <span data-sound-main-label>play the tape</span>
+            </button>
+            <a class="btn btn--line" href="#work">the releases <span aria-hidden="true">↓</span></a>
+          </div>
+
+          <dl class="hero__meta">
+            <div>
+              <dt>signal</dt>
+              <dd>archivecore · digicore</dd>
+            </div>
+            <div>
+              <dt>studying</dt>
+              <dd>ISE · LM173 · year 1</dd>
+            </div>
+            <div>
+              <dt>writes to</dt>
+              <dd><a href="mailto:dinosaurkiril@gmail.com">dinosaurkiril@gmail.com</a></dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero__deck">
+          <div class="deck" data-deck title="Click the deck to play or stop">
+            <div class="deck__head">
+              <span class="pixel">tape deck / kk-01</span>
+              <span class="deck__lamp" data-lamp aria-hidden="true"></span>
+            </div>
+
+            <div class="tape" data-tape>
+              <span class="tape__screw tape__screw--tl" aria-hidden="true"></span>
+              <span class="tape__screw tape__screw--tr" aria-hidden="true"></span>
+              <span class="tape__screw tape__screw--bl" aria-hidden="true"></span>
+              <span class="tape__screw tape__screw--br" aria-hidden="true"></span>
+
+              <div class="tape__face" aria-hidden="true">
+                <span class="tape__brand">KK—01</span>
+                <span class="tape__type">type I / normal</span>
+              </div>
+
+              <div class="tape__label">
+                <span class="tape__side" aria-hidden="true">a</span>
+                <span class="tape__stack">
+                  <span class="tape__name">blood memory</span>
+                  <span class="tape__sub">archivecore · digicore · 84 bpm</span>
+                </span>
+                <span class="tape__idx pixel" aria-hidden="true">001</span>
+              </div>
+
+              <div class="tape__window" aria-hidden="true">
+                <span class="reel"><i></i></span>
+                <span class="tape__band"></span>
+                <span class="reel reel--r"><i></i></span>
+              </div>
+
+              <div class="tape__base" aria-hidden="true">
+                <span class="tape__led"></span>
+              </div>
+            </div>
+
+            <div class="deck__foot">
+              <div class="vu" data-vu aria-hidden="true">
+                <span class="vu__row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="vu__row vu__row--r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              </div>
+              <span class="deck__clock" data-clock>00:00</span>
+            </div>
+          </div>
+
+          <p class="deck__caption">“blood memory” — a loop made in the browser, no samples</p>
+        </div>
+      </div>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker__inner">
+        <div class="ticker__track">
+          <span>archivecore</span><b>✳</b><span>digicore</span><b>✳</b><span>pixel art</span><b>✳</b><span>black / blood</span><b>✳</b><span>84 bpm</span><b>✳</b><span>side a</span><b>✳</b><span>no samples</span><b>✳</b>
+        </div>
+        <div class="ticker__track">
+          <span>archivecore</span><b>✳</b><span>digicore</span><b>✳</b><span>pixel art</span><b>✳</b><span>black / blood</span><b>✳</b><span>84 bpm</span><b>✳</b><span>side a</span><b>✳</b><span>no samples</span><b>✳</b>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 01 / ARCHIVE ================= -->
+    <section class="sec" id="archive" aria-labelledby="archive-title">
+      <div class="wrap">
+        <header class="sec__head" data-reveal>
+          <p class="sec__kicker"><span class="sec__num">01</span><span class="pixel">the archive</span></p>
+          <h2 class="sec__title" id="archive-title">An archive of <em>almosts</em>.</h2>
+        </header>
+
+        <div class="archive">
+          <div class="archive__text" data-reveal>
+            <p class="archive__lead">
+              I am Kyrylo. First-year student, night-time builder. I learn by making
+              small things and keeping every version, even the broken ones.
+            </p>
+            <p>
+              Most of my taste comes from music. Archivecore taught me that a damaged
+              file can still be beautiful. Digicore taught me to be loud and honest.
+              Pixel art taught me that 32 colours are enough.
+            </p>
+            <p>
+              I like the moment when a flat page starts to feel alive: a small movement,
+              a sound, a detail that answers the hand. That is the work I want to make.
+            </p>
+
+            <dl class="specs">
+              <div><dt>now</dt><dd>learning, breaking, rebuilding</dd></div>
+              <div><dt>tools</dt><dd>html · css · javascript · figma</dd></div>
+              <div><dt>method</dt><dd>sketch first, polish last, ship anyway</dd></div>
+            </dl>
+          </div>
+
+          <div class="term" data-reveal>
+            <div class="term__bar">
+              <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="pixel">guest@kk: ~</span>
+              <span class="term__rec" aria-hidden="true">rec</span>
+            </div>
+            <div class="term__body">
+              <p><span class="term__p">$</span> <span data-type>whoami</span></p>
+              <p class="term__out"><span data-type>kyrylo kuzmenko — student, builder, listener</span></p>
+              <p><span class="term__p">$</span> <span data-type>ls ./now</span></p>
+              <p class="term__out"><span data-type>semester-01/  pixel-studies/  night-tapes/  this-site/</span></p>
+              <p><span class="term__p">$</span> <span data-type>cat ~/.taste</span></p>
+              <p class="term__out"><span data-type>archivecore · digicore · burgundy · 3 a.m.</span></p>
+              <p><span class="term__p">$</span> <span data-type>date</span></p>
+              <p class="term__out"><span data-type>thu 10 dec 2026 · 03:14</span></p>
+              <p><span class="term__p">$</span> <span data-type>uptime</span></p>
+              <p class="term__out"><span data-type>up 1 day — still awake</span></p>
+              <p><span class="term__p">$</span> <span data-type>echo "stay for side b"</span><span class="term__cursor" aria-hidden="true"></span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 02 / RELEASES ================= -->
+    <section class="sec sec--work" id="work" aria-labelledby="work-title">
+      <div class="wrap">
+        <header class="sec__head sec__head--row" data-reveal>
+          <div>
+            <p class="sec__kicker"><span class="sec__num">02</span><span class="pixel">releases</span></p>
+            <h2 class="sec__title" id="work-title">Four things I keep <em>rewinding</em>.</h2>
+          </div>
+          <p class="sec__note pixel">sample entries — swap in your own</p>
+        </header>
+
+        <div class="releases">
+
+          <a class="rel" href="https://github.com/K1llaro/kyrylo-kuzmenko-portfolio" target="_blank" rel="noopener noreferrer" data-reveal>
+            <div class="rel__art">
+              <canvas data-art="cassette" width="256" height="144" aria-hidden="true"></canvas>
+              <span class="rel__no pixel">001 / web</span>
+            </div>
+            <div class="rel__body">
+              <h3 class="rel__title">This site <span class="rel__arrow" aria-hidden="true">↗</span></h3>
+              <p class="rel__text">One page, hand written, no framework. Black glass, pixel grain that moves when you scroll, and a loop that plays from nothing.</p>
+              <ul class="chips"><li>html</li><li>css</li><li>javascript</li></ul>
+            </div>
+          </a>
+
+          <a class="rel" href="https://github.com/K1llaro" target="_blank" rel="noopener noreferrer" data-reveal>
+            <div class="rel__art">
+              <canvas data-art="wave" width="256" height="144" aria-hidden="true"></canvas>
+              <span class="rel__no pixel">002 / sound</span>
+            </div>
+            <div class="rel__body">
+              <h3 class="rel__title">Night tapes <span class="rel__arrow" aria-hidden="true">↗</span></h3>
+              <p class="rel__text">Loops built in the browser with the Web Audio API. Press play at the top: the drums, the pad and the hiss are generated live.</p>
+              <ul class="chips"><li>web audio</li><li>synth</li><li>no samples</li></ul>
+            </div>
+          </a>
+
+          <a class="rel" href="https://github.com/K1llaro" target="_blank" rel="noopener noreferrer" data-reveal>
+            <div class="rel__art">
+              <canvas data-art="crt" width="256" height="144" aria-hidden="true"></canvas>
+              <span class="rel__no pixel">003 / visual</span>
+            </div>
+            <div class="rel__body">
+              <h3 class="rel__title">Pixel studies <span class="rel__arrow" aria-hidden="true">↗</span></h3>
+              <p class="rel__text">A sketchbook of sprites and small scenes. Hard edges, short palette, no anti-aliasing. The art on these cards comes from it.</p>
+              <ul class="chips"><li>pixel art</li><li>1-bit soul</li><li>sprites</li></ul>
+            </div>
+          </a>
+
+          <a class="rel" href="https://github.com/K1llaro" target="_blank" rel="noopener noreferrer" data-reveal>
+            <div class="rel__art">
+              <canvas data-art="floppy" width="256" height="144" aria-hidden="true"></canvas>
+              <span class="rel__no pixel">004 / study</span>
+            </div>
+            <div class="rel__body">
+              <h3 class="rel__title">Semester 01 <span class="rel__arrow" aria-hidden="true">↗</span></h3>
+              <p class="rel__text">Course work and first steps: algorithms, data structures, and debugging until the screen goes soft. The honest version of this page.</p>
+              <ul class="chips"><li>ise · lm173</li><li>year 1</li><li>in progress</li></ul>
+            </div>
+          </a>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 03 / TRACKER ================= -->
+    <section class="sec" id="tracker" aria-labelledby="tracker-title">
+      <div class="wrap">
+        <header class="sec__head" data-reveal>
+          <p class="sec__kicker"><span class="sec__num">03</span><span class="pixel">the tracker</span></p>
+          <h2 class="sec__title" id="tracker-title">The signal, <em>track by track</em>.</h2>
+          <p class="sec__sub">What I practise, mixed like a tracker. Levels are honest, not finished.</p>
+        </header>
+
+        <div class="tracker" data-tracker data-reveal>
+          <div class="trk trk--head">
+            <span>#</span><span>instrument</span><span>layer</span><span>level</span><span>note</span>
+          </div>
+          <ol class="trk__list">
+            <li class="trk" data-row>
+              <span class="trk__no">00</span>
+              <span class="trk__inst">html / css</span>
+              <span class="trk__layer">layout</span>
+              <span class="trk__lvl"><i style="--v:86%"></i></span>
+              <span class="trk__note">foundation</span>
+            </li>
+            <li class="trk" data-row>
+              <span class="trk__no">01</span>
+              <span class="trk__inst">javascript</span>
+              <span class="trk__layer">logic</span>
+              <span class="trk__lvl"><i style="--v:72%"></i></span>
+              <span class="trk__note">still learning</span>
+            </li>
+            <li class="trk" data-row>
+              <span class="trk__no">02</span>
+              <span class="trk__inst">web audio</span>
+              <span class="trk__layer">sound</span>
+              <span class="trk__lvl"><i style="--v:64%"></i></span>
+              <span class="trk__note">night tapes</span>
+            </li>
+            <li class="trk" data-row>
+              <span class="trk__no">03</span>
+              <span class="trk__inst">pixel art</span>
+              <span class="trk__layer">visual</span>
+              <span class="trk__lvl"><i style="--v:58%"></i></span>
+              <span class="trk__note">32 colours</span>
+            </li>
+            <li class="trk" data-row>
+              <span class="trk__no">04</span>
+              <span class="trk__inst">figma</span>
+              <span class="trk__layer">design</span>
+              <span class="trk__lvl"><i style="--v:50%"></i></span>
+              <span class="trk__note">sketch first</span>
+            </li>
+            <li class="trk" data-row>
+              <span class="trk__no">05</span>
+              <span class="trk__inst">git</span>
+              <span class="trk__layer">version</span>
+              <span class="trk__lvl"><i style="--v:46%"></i></span>
+              <span class="trk__note">commit often</span>
+            </li>
+            <li class="trk" data-row>
+              <span class="trk__no">06</span>
+              <span class="trk__inst">english</span>
+              <span class="trk__layer">voice</span>
+              <span class="trk__lvl"><i style="--v:62%"></i></span>
+              <span class="trk__note">open to it</span>
+            </li>
+            <li class="trk" data-row>
+              <span class="trk__no">07</span>
+              <span class="trk__inst">curiosity</span>
+              <span class="trk__layer">core</span>
+              <span class="trk__lvl"><i style="--v:100%"></i></span>
+              <span class="trk__note">max</span>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 04 / MANIFESTO ================= -->
+    <section class="sec sec--mani" id="manifesto" aria-labelledby="mani-title">
+      <div class="wrap">
+        <header class="sec__head" data-reveal>
+          <p class="sec__kicker"><span class="sec__num">04</span><span class="pixel">manifesto</span></p>
+          <h2 class="sec__title" id="mani-title">Four rules I <em>break</em>.</h2>
+        </header>
+
+        <div class="mani">
+          <p class="mani__line" data-lit><span class="mani__no pixel">01</span>Make it <em>strange</em> enough to remember.</p>
+          <p class="mani__line" data-lit><span class="mani__no pixel">02</span>Keep one colour that <em>hurts</em>.</p>
+          <p class="mani__line" data-lit><span class="mani__no pixel">03</span>Let the machine <em>breathe</em>.</p>
+          <p class="mani__line" data-lit><span class="mani__no pixel">04</span>Finish the draft. Then finish it <em>again</em>.</p>
+        </div>
+
+        <p class="mani__tail">
+          I would rather make one page that feels like a place than ten that look
+          correct. This is the sketch. Tell me what to push further.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= 05 / CONTACT ================= -->
+    <section class="sec sec--contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap contact">
+        <div class="contact__copy" data-reveal>
+          <p class="sec__kicker"><span class="sec__num">05</span><span class="pixel">contact</span></p>
+          <h2 class="contact__title" id="contact-title">Send me a <em>signal</em>.</h2>
+          <p class="contact__lede">
+            Open to small projects, student work and long conversations about music.
+            Write one line. I answer.
+          </p>
+        </div>
+
+        <div class="contact__panel" data-reveal>
+          <a class="contact__mail" href="mailto:dinosaurkiril@gmail.com">dinosaurkiril@gmail.com</a>
+          <button class="btn btn--line btn--sm" type="button" data-copy="dinosaurkiril@gmail.com">copy address</button>
+
+          <ul class="contact__links">
+            <li><a href="https://github.com/K1llaro" target="_blank" rel="noopener noreferrer">github <span>@k1llaro</span></a></li>
+            <li><a href="#top">back to side a <span>↑</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
   </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <p class="pixel">© 2026 kyrylo kuzmenko</p>
+      <p class="pixel">draft v0.1 · hand-coded · no trackers</p>
+      <p class="pixel">local visits <span class="counter" data-count>000000</span></p>
+    </div>
+  </footer>
+
+  <div class="sr" role="status" aria-live="polite" data-live></div>
+
+  <script src="./assets/js/tape.js" defer></script>
+  <script src="./assets/js/site.js" defer></script>
 </body>
 </html>

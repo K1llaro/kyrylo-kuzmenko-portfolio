@@ -1,0 +1,731 @@
+/* ============================================================
+   site.js — the living parts of the page.
+   Field, boot, reveal, terminal, pixel art, tape UI, tracker.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  };
+
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var live = $("[data-live]");
+
+  /* ---------------- boot ---------------- */
+  var boot = $("[data-boot]");
+
+  if (boot) {
+    if (reduced) {
+      boot.remove();
+    } else {
+      document.body.classList.add("is-booting");
+
+      var bar = $("[data-boot-bar]", boot);
+      var loaded = 0;
+      var done = false;
+
+      var finish = function () {
+        if (done) return;
+        done = true;
+        clearInterval(ticker);
+        boot.classList.add("is-gone");
+        document.body.classList.remove("is-booting");
+        setTimeout(function () {
+          if (boot.parentNode) boot.remove();
+        }, 800);
+      };
+
+      var ticker = setInterval(function () {
+        loaded = Math.min(100, loaded + 10 + Math.random() * 16);
+        if (bar) bar.style.width = loaded + "%";
+        if (loaded >= 100) finish();
+      }, 95);
+
+      boot.addEventListener("click", finish);
+      window.addEventListener("keydown", function skip(e) {
+        if (done) {
+          window.removeEventListener("keydown", skip);
+          return;
+        }
+        if (e.key === "Tab" || e.key === "Shift" || e.metaKey || e.ctrlKey || e.altKey) return;
+        finish();
+      });
+    }
+  }
+
+  /* ---------------- the field ---------------- */
+  var fieldCanvas = $("[data-field]");
+  var fieldCtx = fieldCanvas && fieldCanvas.getContext("2d");
+  var fw = 0;
+  var fh = 0;
+  var fimg = null;
+  var fdata = null;
+  var cell = 7;
+  var scrollP = 0;
+  var pointer = { x: -9999, y: -9999, on: false };
+
+  var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) {
+    return (v + 0.5) / 16;
+  });
+
+  function hash(x, y, t) {
+    var n = Math.sin(x * 12.9898 + y * 78.233 + t * 3.71) * 43758.5453;
+    return n - Math.floor(n);
+  }
+
+  function sizeField() {
+    cell = window.innerWidth < 760 ? 9 : 7;
+    fw = Math.ceil(window.innerWidth / cell);
+    fh = Math.ceil(window.innerHeight / cell);
+    fieldCanvas.width = fw;
+    fieldCanvas.height = fh;
+    fimg = fieldCtx.createImageData(fw, fh);
+    fdata = fimg.data;
+  }
+
+  function drawField(time) {
+    if (!fieldCtx || !fdata) return;
+
+    var p = scrollP;
+    var r0 = 44, g0 = 7, b0 = 15;
+    var r1 = 186, g1 = 17, b1 = 38;
+    var cr = r0 + (r1 - r0) * p;
+    var cg = g0 + (g1 - g0) * p;
+    var cb = b0 + (b1 - b0) * p;
+
+    var px = pointer.x / cell;
+    var py = pointer.y / cell;
+
+    for (var y = 0; y < fh; y++) {
+      var ny = y / fh;
+
+      for (var x = 0; x < fw; x++) {
+        var i = (y * fw + x) * 4;
+        var nx = x / fw;
+
+        var v = Math.sin(nx * 6.4 + ny * 2.0 + time * 0.2 + p * 3.4);
+        v += Math.sin(nx * 2.1 - ny * 5.6 - time * 0.12) * 0.78;
+        v = (v + 1.78) / 3.56;
+
+        var n = hash(x, y, Math.floor(time * 2.1));
+        var val = v * 0.68 + n * 0.32;
+
+        var dx = nx - 0.5;
+        var dy = ny - 0.44;
+        var d = Math.sqrt(dx * dx * 1.25 + dy * dy);
+        val *= 1.22 - d * 1.08;
+
+        if (pointer.on) {
+          var pdx = x - px;
+          var pdy = y - py;
+          var pd = Math.sqrt(pdx * pdx + pdy * pdy);
+          if (pd < 8) val += (1 - pd / 8) * 0.7;
+        }
+
+        var bayer = BAYER[(y & 3) * 4 + (x & 3)];
+
+        if (val > 0.42 && val > bayer * 0.94) {
+          var a = Math.min(1, (val - bayer) * 1.7);
+          fdata[i] = cr;
+          fdata[i + 1] = cg;
+          fdata[i + 2] = cb;
+          fdata[i + 3] = 20 + a * 92;
+        } else {
+          fdata[i + 3] = 0;
+        }
+      }
+    }
+
+    fieldCtx.putImageData(fimg, 0, 0);
+  }
+
+  if (fieldCanvas && fieldCtx) {
+    sizeField();
+    drawField(0.4);
+
+    if (!reduced) {
+      var lastField = 0;
+      var fieldLoop = function (now) {
+        if (!document.hidden && now - lastField > 62) {
+          drawField(now / 1000);
+          lastField = now;
+        }
+        requestAnimationFrame(fieldLoop);
+      };
+      requestAnimationFrame(fieldLoop);
+    }
+
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.on = true;
+    }, { passive: true });
+
+    document.addEventListener("pointerleave", function () {
+      pointer.on = false;
+    });
+
+    window.addEventListener("resize", function () {
+      sizeField();
+      drawField(0.4);
+    });
+  }
+
+  /* ---------------- scroll ui ---------------- */
+  var progressEl = $("[data-progress]");
+  var railFill = $("[data-rail-fill]");
+  var pctEl = $("[data-pct]");
+  var sideEl = $("[data-side]");
+
+  function onScroll() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    scrollP = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+
+    if (progressEl) progressEl.style.width = (scrollP * 100).toFixed(2) + "%";
+    if (railFill) railFill.style.height = (scrollP * 100).toFixed(2) + "%";
+    if (pctEl) pctEl.textContent = String(Math.round(scrollP * 100)).padStart(2, "0");
+    if (sideEl) sideEl.textContent = scrollP > 0.52 ? "side b" : "side a";
+  }
+
+  var scrollQueued = false;
+  window.addEventListener("scroll", function () {
+    if (scrollQueued) return;
+    scrollQueued = true;
+    requestAnimationFrame(function () {
+      onScroll();
+      scrollQueued = false;
+    });
+  }, { passive: true });
+
+  onScroll();
+
+  /* ---------------- nav spy ---------------- */
+  var navLinks = $$(".hud__nav a");
+  var linkFor = {};
+
+  navLinks.forEach(function (link) {
+    var id = (link.getAttribute("href") || "").replace("#", "");
+    if (id) linkFor[id] = link;
+  });
+
+  if ("IntersectionObserver" in window && navLinks.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach(function (link) { link.classList.remove("is-here"); });
+        var link = linkFor[entry.target.id];
+        if (link) link.classList.add("is-here");
+      });
+    }, { rootMargin: "-46% 0px -50% 0px" });
+
+    $$("main section[id]").forEach(function (section) { spy.observe(section); });
+  }
+
+  /* ---------------- reveal ---------------- */
+  var revealEls = $$("[data-reveal]");
+
+  if (revealEls.length && (reduced || !("IntersectionObserver" in window))) {
+    revealEls.forEach(function (el) { el.classList.add("is-in"); });
+  } else if (revealEls.length) {
+    var reveal = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        reveal.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+
+    revealEls.forEach(function (el) { reveal.observe(el); });
+  }
+
+  /* ---------------- manifesto ---------------- */
+  var maniLines = $$("[data-lit]");
+
+  if (maniLines.length) {
+    if ("IntersectionObserver" in window) {
+      var lit = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) entry.target.classList.add("is-lit");
+        });
+      }, { rootMargin: "-16% 0px -26% 0px" });
+
+      maniLines.forEach(function (line) { lit.observe(line); });
+    } else {
+      maniLines.forEach(function (line) { line.classList.add("is-lit"); });
+    }
+  }
+
+  /* ---------------- terminal typing ---------------- */
+  var term = $("[data-term]");
+
+  if (term) {
+    var typed = $$("[data-type]", term);
+    var originals = typed.map(function (el) { return el.textContent; });
+    var started = false;
+
+    var startTyping = function () {
+      if (started) return;
+      started = true;
+
+      var index = 0;
+
+      var nextLine = function () {
+        if (index >= typed.length) return;
+
+        var el = typed[index];
+        var text = originals[index];
+        var char = 0;
+
+        var addChar = function () {
+          el.textContent = text.slice(0, char);
+          char++;
+
+          if (char <= text.length) {
+            setTimeout(addChar, 17);
+          } else {
+            index++;
+            setTimeout(nextLine, 250);
+          }
+        };
+
+        addChar();
+      };
+
+      setTimeout(nextLine, 200);
+    };
+
+    if (reduced) {
+      started = true;
+    } else {
+      typed.forEach(function (el) { el.textContent = ""; });
+
+      if ("IntersectionObserver" in window) {
+        var termWatch = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              startTyping();
+              termWatch.disconnect();
+            }
+          });
+        }, { threshold: 0.3 });
+
+        termWatch.observe(term);
+      } else {
+        startTyping();
+      }
+    }
+  }
+
+  /* ---------------- pixel art ---------------- */
+  var ART = {
+    cassette: function (g) {
+      var cream = "#e8dccb";
+      var blood = "#d8142b";
+      var shell = "#1e1013";
+
+      g.fillStyle = "#080405";
+      g.fillRect(22, 61, 84, 2);
+
+      g.fillStyle = shell;
+      g.fillRect(18, 12, 92, 48);
+      g.fillStyle = "#4a2a32";
+      g.fillRect(18, 12, 92, 1);
+      g.fillRect(18, 12, 1, 48);
+      g.fillRect(109, 12, 1, 48);
+      g.fillStyle = "#120a0c";
+      g.fillRect(18, 59, 92, 1);
+
+      g.fillStyle = cream;
+      g.fillRect(24, 17, 80, 19);
+      g.fillStyle = blood;
+      g.fillRect(24, 36, 80, 4);
+      g.fillStyle = "#6e0b16";
+      g.fillRect(24, 40, 80, 1);
+
+      g.fillStyle = "#8d1a24";
+      g.fillRect(28, 21, 34, 1);
+      g.fillStyle = "#b7a08f";
+      g.fillRect(28, 25, 22, 1);
+      g.fillRect(28, 29, 46, 1);
+
+      g.fillStyle = "#070405";
+      g.fillRect(38, 42, 52, 16);
+      g.fillStyle = "#3a1a20";
+      g.fillRect(38, 42, 52, 1);
+
+      var reel = function (cx, cy) {
+        g.fillStyle = "#0b0708";
+        for (var y = -6; y <= 6; y++) {
+          var w = Math.floor(Math.sqrt(36 - y * y));
+          g.fillRect(cx - w, cy + y, w * 2 + 1, 1);
+        }
+        g.fillStyle = "#5a2a32";
+        for (var a = 0; a < 16; a++) {
+          var ang = (a / 16) * Math.PI * 2;
+          g.fillRect(Math.round(cx + Math.cos(ang) * 6), Math.round(cy + Math.sin(ang) * 6), 1, 1);
+        }
+        g.fillStyle = cream;
+        g.fillRect(cx - 2, cy - 1, 4, 2);
+        g.fillRect(cx - 1, cy - 2, 2, 4);
+      };
+
+      reel(52, 50);
+      reel(78, 50);
+
+      g.fillStyle = "#2a0d12";
+      g.fillRect(60, 49, 10, 2);
+
+      g.fillStyle = "#4a2a32";
+      g.fillRect(21, 15, 2, 2);
+      g.fillRect(105, 15, 2, 2);
+      g.fillRect(21, 55, 2, 2);
+      g.fillRect(105, 55, 2, 2);
+
+      g.fillStyle = "#140b0e";
+      g.fillRect(52, 54, 24, 3);
+      g.fillStyle = "#2a1418";
+      g.fillRect(56, 55, 16, 1);
+    },
+
+    floppy: function (g) {
+      g.fillStyle = "#080405";
+      g.fillRect(46, 64, 36, 2);
+
+      g.fillStyle = "#1c1114";
+      g.fillRect(42, 8, 44, 56);
+      g.fillStyle = "#4a2a32";
+      g.fillRect(42, 8, 44, 1);
+      g.fillRect(42, 8, 1, 56);
+      g.fillRect(85, 8, 1, 56);
+      g.fillStyle = "#120a0c";
+      g.fillRect(42, 63, 44, 1);
+
+      g.fillStyle = "#8d8d96";
+      g.fillRect(52, 8, 24, 16);
+      g.fillStyle = "#b9b9c2";
+      g.fillRect(52, 8, 24, 1);
+      g.fillStyle = "#2a2228";
+      g.fillRect(64, 10, 8, 12);
+      g.fillStyle = "#6f6f78";
+      g.fillRect(53, 9, 4, 12);
+
+      g.fillStyle = "#e8dccb";
+      g.fillRect(48, 28, 32, 28);
+
+      g.fillStyle = "#8d1a24";
+      g.fillRect(52, 32, 18, 2);
+      g.fillStyle = "#b7a08f";
+      g.fillRect(52, 37, 24, 1);
+      g.fillRect(52, 40, 24, 1);
+      g.fillRect(52, 43, 14, 1);
+
+      g.fillStyle = "#d8142b";
+      g.fillRect(68, 48, 8, 4);
+
+      g.fillStyle = "#0b0708";
+      g.fillRect(42, 52, 4, 8);
+
+      g.fillStyle = "#3a2028";
+      g.fillRect(45, 60, 1, 1);
+    },
+
+    crt: function (g) {
+      g.fillStyle = "#080405";
+      g.fillRect(30, 64, 68, 2);
+
+      g.fillStyle = "#1d1114";
+      g.fillRect(20, 10, 88, 44);
+      g.fillStyle = "#4a2a32";
+      g.fillRect(20, 10, 88, 1);
+      g.fillStyle = "#150c0f";
+      g.fillRect(16, 52, 96, 4);
+
+      g.fillStyle = "#070405";
+      g.fillRect(26, 16, 76, 32);
+      g.fillStyle = "#3a2028";
+      g.fillRect(26, 16, 76, 1);
+      g.fillRect(26, 16, 1, 32);
+      g.fillRect(101, 16, 1, 32);
+
+      for (var y = 0; y < 32; y += 2) {
+        for (var x = 0; x < 76; x += 2) {
+          var dx = (x - 38) / 40;
+          var dy = (y - 16) / 20;
+          var v = 1 - Math.sqrt(dx * dx + dy * dy);
+          if (v > 0.05 && (v > 0.55 || (x + y) % 4 === 0)) {
+            g.fillStyle = v > 0.6 ? "#430810" : "#1f0509";
+            g.fillRect(26 + x, 16 + y, 2, 2);
+          }
+        }
+      }
+
+      for (var i = 0; i < 76; i++) {
+        var wave = Math.sin(i * 0.24) * 5 + Math.sin(i * 0.07) * 3;
+        g.fillStyle = "#ff5566";
+        g.fillRect(26 + i, 32 + Math.round(wave), 1, 1);
+      }
+
+      for (var s = 17; s < 48; s += 3) {
+        g.fillStyle = "rgba(0,0,0,0.3)";
+        g.fillRect(26, s, 76, 1);
+      }
+
+      g.fillStyle = "#6e0b16";
+      g.fillRect(30, 20, 10, 1);
+
+      g.fillStyle = "#d8142b";
+      g.fillRect(96, 53, 2, 2);
+
+      g.fillStyle = "#1d1114";
+      g.fillRect(56, 56, 16, 5);
+      g.fillStyle = "#150c0f";
+      g.fillRect(44, 61, 40, 3);
+    },
+
+    wave: function (g) {
+      g.fillStyle = "#080405";
+      g.fillRect(16, 64, 96, 2);
+
+      g.fillStyle = "#120a0c";
+      g.fillRect(10, 8, 108, 56);
+      g.fillStyle = "#43262e";
+      g.fillRect(10, 8, 108, 1);
+      g.fillRect(10, 8, 1, 56);
+      g.fillRect(117, 8, 1, 56);
+      g.fillStyle = "#0b0708";
+      g.fillRect(10, 63, 108, 1);
+
+      g.fillStyle = "rgba(216,20,43,0.14)";
+      for (var gy = 16; gy < 62; gy += 8) g.fillRect(12, gy, 104, 1);
+
+      for (var i = 0; i < 26; i++) {
+        var hgt = Math.round(6 + Math.abs(Math.sin(i * 0.8) * 18 + Math.sin(i * 0.31) * 9));
+        g.fillStyle = i % 7 === 0 ? "#f2e9e4" : (i % 5 === 0 ? "#ff5566" : "#c8162a");
+        g.fillRect(16 + i * 4, 54 - hgt, 2, hgt);
+      }
+
+      g.fillStyle = "#f2e9e4";
+      g.fillRect(74, 13, 1, 45);
+      g.fillRect(73, 13, 3, 1);
+
+      g.fillStyle = "#6e0b16";
+      g.fillRect(16, 12, 22, 1);
+      g.fillRect(100, 12, 10, 1);
+    }
+  };
+
+  $$("canvas[data-art]").forEach(function (canvas) {
+    var g = canvas.getContext("2d");
+    if (!g) return;
+    g.setTransform(2, 0, 0, 2, 0, 0);
+    var art = ART[canvas.getAttribute("data-art")];
+    if (art) art(g);
+  });
+
+  /* ---------------- sound ---------------- */
+  var hudBtn = $("[data-sound]");
+  var hudLabel = $("[data-sound-label]");
+  var mainBtn = $("[data-sound-main]");
+  var mainLabel = $("[data-sound-main-label]");
+  var mainIcon = mainBtn ? $(".btn__ico", mainBtn) : null;
+  var deck = $("[data-deck]");
+
+  function syncSound(on) {
+    if (hudBtn) {
+      hudBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      hudBtn.setAttribute("aria-label", on ? "Stop the soundtrack" : "Play the soundtrack");
+    }
+    if (hudLabel) hudLabel.textContent = on ? "sound on" : "sound off";
+    if (mainLabel) mainLabel.textContent = on ? "stop the tape" : "play the tape";
+    if (mainIcon) mainIcon.textContent = on ? "■" : "▶";
+    if (deck) deck.classList.toggle("is-playing", on);
+  }
+
+  var busy = false;
+
+  function toggleSound() {
+    if (busy) return;
+
+    if (!window.Tape || !window.Tape.supported) {
+      if (live) live.textContent = "This browser cannot play the generated sound.";
+      return;
+    }
+
+    busy = true;
+
+    window.Tape.toggle().then(function (on) {
+      busy = false;
+      syncSound(on);
+      if (live) {
+        live.textContent = on
+          ? "Sound on. A generated loop at 84 BPM, A minor."
+          : "Sound off.";
+      }
+    });
+  }
+
+  [hudBtn, mainBtn, deck].forEach(function (el) {
+    if (el) el.addEventListener("click", toggleSound);
+  });
+
+  window.addEventListener("keydown", function (e) {
+    if (e.key !== "m" && e.key !== "M") return;
+    var tag = (e.target && e.target.tagName) || "";
+    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+    if (e.target && e.target.isContentEditable) return;
+    toggleSound();
+  });
+
+  /* ---------------- vu meters + clock ---------------- */
+  var vuCells = $$(".vu__row").map(function (row) { return $$("i", row); });
+  var clockEl = $("[data-clock]");
+
+  if (vuCells.length) {
+    var deckVisible = true;
+    var heroSection = $(".hero");
+
+    if (heroSection && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        deckVisible = entries[0].isIntersecting;
+      }, { threshold: 0.02 }).observe(heroSection);
+    }
+
+    var lastVu = 0;
+
+    var vuLoop = function (now) {
+      if (deckVisible && now - lastVu > 55) {
+        lastVu = now;
+
+        var lv = window.Tape ? window.Tape.levels() : { low: 0, high: 0 };
+        var playing = window.Tape && window.Tape.isPlaying();
+        var t = now / 1000;
+
+        for (var r = 0; r < vuCells.length; r++) {
+          var level = playing
+            ? (r === 0 ? lv.low * 0.95 + 0.05 : lv.high * 1.4 + 0.07)
+            : 0.05 + 0.045 * Math.sin(t * 1.1 + r * 2.1);
+
+          var cells = vuCells[r];
+          for (var c = 0; c < cells.length; c++) {
+            var threshold = ((c + 1) / cells.length) * 0.92;
+            cells[c].style.opacity = level > threshold ? "1" : "0.12";
+          }
+        }
+      }
+
+      requestAnimationFrame(vuLoop);
+    };
+
+    requestAnimationFrame(vuLoop);
+  }
+
+  if (clockEl && window.Tape) {
+    setInterval(function () {
+      var total = Math.floor(window.Tape.clock());
+      var mm = String(Math.floor(total / 60)).padStart(2, "0");
+      var ss = String(total % 60).padStart(2, "0");
+      clockEl.textContent = mm + ":" + ss;
+    }, 250);
+  }
+
+  /* ---------------- tracker playhead ---------------- */
+  var tracker = $("[data-tracker]");
+  var trackerRows = $$("[data-row]", tracker || document);
+  var trackerInView = true;
+
+  if (tracker && trackerRows.length) {
+    if ("IntersectionObserver" in window) {
+      var trackWatch = new IntersectionObserver(function (entries) {
+        trackerInView = entries[0].isIntersecting;
+      }, { threshold: 0.15 });
+
+      trackWatch.observe(tracker);
+    }
+
+    trackerRows.forEach(function (row) {
+      row.addEventListener("mouseenter", function () {
+        trackerRows.forEach(function (r) { r.classList.remove("is-hit"); });
+        row.classList.add("is-hit");
+      });
+    });
+
+    var shownRow = -1;
+    var lastRow = 0;
+
+    var rowLoop = function (now) {
+      if (trackerInView && now - lastRow > 80) {
+        lastRow = now;
+        var index;
+
+        if (window.Tape && window.Tape.isPlaying()) {
+          index = Math.floor(window.Tape.step / 4) % trackerRows.length;
+        } else if (!reduced) {
+          index = Math.floor(performance.now() / 640) % trackerRows.length;
+        } else {
+          index = -1;
+        }
+
+        if (index !== shownRow) {
+          shownRow = index;
+          trackerRows.forEach(function (row, i) {
+            row.classList.toggle("is-hit", i === index);
+          });
+        }
+      }
+      requestAnimationFrame(rowLoop);
+    };
+
+    requestAnimationFrame(rowLoop);
+  }
+
+  /* ---------------- copy ---------------- */
+  var copyBtn = $("[data-copy]");
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      var text = copyBtn.getAttribute("data-copy") || "";
+      var note = function (ok) {
+        copyBtn.textContent = ok ? "copied" : "select it above";
+        if (live) live.textContent = ok ? "Email address copied." : "Copy did not work. Select the address.";
+        setTimeout(function () { copyBtn.textContent = "copy address"; }, 1900);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { note(true); }, function () { note(false); });
+        return;
+      }
+
+      var helper = document.createElement("textarea");
+      helper.value = text;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      helper.select();
+
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
+      document.body.removeChild(helper);
+      note(ok);
+    });
+  }
+
+  /* ---------------- local visit counter ---------------- */
+  var countEl = $("[data-count]");
+
+  if (countEl) {
+    var visits = 1;
+
+    try {
+      visits = parseInt(window.localStorage.getItem("kk-local-visits") || "0", 10) + 1;
+      window.localStorage.setItem("kk-local-visits", String(visits));
+    } catch (error) {
+      visits = 1;
+    }
+
+    countEl.textContent = String(visits).padStart(6, "0");
+  }
+})();
