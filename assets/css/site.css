@@ -520,7 +520,8 @@ html.words .hud__type {
 .hero__name {
   font-family: var(--display);
   font-weight: 500;
-  font-size: clamp(64px, 17vw, 210px);
+  font-size: clamp(56px, 17vw, 210px);
+  font-size: clamp(56px, min(17vw, 22svh), 210px);
   line-height: 0.88;
   letter-spacing: -0.045em;
   text-align: center;

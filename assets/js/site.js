@@ -744,7 +744,6 @@
     var wordQueued = false;
     var wordResize = 0;
     var wordSections = [];
-    var wordTiles = [];
     var wordDrawn = 0;
     var wordStill = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
@@ -787,19 +786,6 @@
       var cols = wordCols(text);
       if (cols.length > wordColsMax) wordColsMax = cols.length;
     });
-    /* Every cell holds the same square with the same gap, so the wall sits
-       on an even grid: no cube is bigger or closer than its neighbours. */
-    var wordBuildTiles = function () {
-      wordTiles = [];
-      var side = wordCell * 0.9;
-
-      for (var c = 0; c < wordColsMax; c += 1) {
-        for (var r = 0; r < 7; r += 1) {
-          wordTiles.push({ w: side, h: side, dx: 0, dy: 0 });
-        }
-      }
-    };
-
     var wordSizeNow = function () {
       var wide = wordCanvas.clientWidth;
       if (wide < 40 || !wordColsMax) return false;
@@ -818,7 +804,6 @@
       wordH = height;
       wordX = (wide - wordColsMax * cell) / 2;
       wordY = (height - cap) / 2;
-      wordBuildTiles();
 
       wordHead.style.setProperty("--word-h", height + "px");
 
@@ -887,34 +872,29 @@
           var is = toC ? toC[r] || 0 : 0;
           if (!was && !is) continue;
 
-          var tile = wordTiles[c * 7 + r];
+          var block = wordCell * 0.9;
           var thin = Math.max(2, wordCell * CUBE_THIN);
           var x = wordX + c * wordCell;
           var y = wordY + r * wordCell;
 
-          /* A block is an even square; a slot is thinner and runs through the
-             cell whole, so the cuts stay straight across the wall. */
-          var fromW = was === 2 ? wordCell : tile.w;
-          var fromH = was === 2 ? thin : tile.h;
-          var toW = is === 2 ? wordCell : tile.w;
-          var toH = is === 2 ? thin : tile.h;
-          var fromDx = was === 1 ? tile.dx : 0;
-          var fromDy = was === 1 ? tile.dy : 0;
-          var toDx = is === 1 ? tile.dx : 0;
-          var toDy = is === 1 ? tile.dy : 0;
+          /* Every block is an even square at the same gap; a slot is thinner
+             and runs through the cell whole, so the cuts stay straight across
+             the wall. */
+          var fromW = was === 2 ? wordCell : block;
+          var fromH = was === 2 ? thin : block;
+          var toW = is === 2 ? wordCell : block;
+          var toH = is === 2 ? thin : block;
 
           if (was && is) {
             /* A cube that stays lit only rocks and lifts: it keeps the word
                readable while the wave passes through. */
             var wx = fromW + (toW - fromW) * e;
             var hy = fromH + (toH - fromH) * e;
-            var dx = fromDx + (toDx - fromDx) * e;
-            var dy = fromDy + (toDy - fromDy) * e;
-            wordCube(x + dx, y + dy - Math.sin(e * Math.PI) * wordCell * 0.3, wx, hy, Math.sin(e * Math.PI) * 0.5, 1);
+            wordCube(x, y - Math.sin(e * Math.PI) * wordCell * 0.3, wx, hy, Math.sin(e * Math.PI) * 0.5, 1);
           } else if (was) {
-            wordCube(x + fromDx, y + fromDy, fromW * (1 - e * 0.82), fromH * (1 - e * 0.82), e * Math.PI * 0.5, 1 - e);
+            wordCube(x, y, fromW * (1 - e * 0.82), fromH * (1 - e * 0.82), e * Math.PI * 0.5, 1 - e);
           } else {
-            wordCube(x + toDx, y + toDy, toW * (0.22 + e * 0.78), toH * (0.22 + e * 0.78), (1 - e) * Math.PI * 0.5, e);
+            wordCube(x, y, toW * (0.22 + e * 0.78), toH * (0.22 + e * 0.78), (1 - e) * Math.PI * 0.5, e);
           }
         }
       }
