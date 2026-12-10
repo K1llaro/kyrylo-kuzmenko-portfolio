@@ -22,7 +22,7 @@ Personal site. Black glass, burgundy, pixel art and a soundtrack that is generat
 - The signal under the hero is drawn from maths. When the loop plays, it shows the live waveform.
 - To change the loop, edit `CHORDS` and `BPM` at the top of `assets/js/tape.js`.
 - The project cards are sample entries. Replace them in the `#work` section.
-- Fonts: Space Grotesk, JetBrains Mono, Silkscreen and VT323, from Google Fonts.
+- Fonts: Instrument Serif (the hero name), Space Grotesk, JetBrains Mono, Silkscreen and VT323, from Google Fonts.
 
 ## Publish on GitHub Pages
 

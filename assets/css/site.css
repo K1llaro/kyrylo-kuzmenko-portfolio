@@ -18,10 +18,12 @@
 
   --blood: #b01f3a;
   --blood-hi: #d9556f;
+  --blood-lite: #e8929f;
   --blood-deep: #5c0d1f;
   --wine: #260a14;
 
   --display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Instrument Serif", "Times New Roman", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --pixel: "Silkscreen", "Courier New", monospace;
   --vt: "VT323", "Courier New", monospace;
@@ -429,10 +431,7 @@ main,
   grid-template-columns: minmax(0, 1fr);
 }
 
-.hero__copy {
-  max-width: none;
-  container-type: inline-size;
-}
+.hero__copy { max-width: 1000px; }
 
 .kicker {
   display: inline-flex;
@@ -456,28 +455,35 @@ main,
 .kicker__slash { color: var(--blood-hi); }
 
 .hero__title {
-  margin: 0.3em 0 0;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: min(calc((100vw - var(--pad) * 2) / 4.76), 260px);
-  font-size: min(calc(100cqw / 4.76), 260px);
-  line-height: 0.84;
-  letter-spacing: -0.055em;
-  text-transform: uppercase;
+  margin: 0.32em 0 0 -0.012em;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(3.2rem, 15.6vw, 11rem);
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  text-transform: none;
 }
 
 .hero__first,
-.hero__last { display: block; white-space: nowrap; opacity: 1; }
+.hero__last { display: block; opacity: 1; }
 
-.hero__first { letter-spacing: 0.18em; }
+.hero__first {
+  font-style: italic;
+  letter-spacing: 0.004em;
+  color: var(--ink);
+  text-shadow: 0 0 70px rgba(242, 233, 228, 0.12);
+}
 
 .hero__last {
-  position: relative;
-  font-weight: 700;
-  color: var(--blood);
-  letter-spacing: -0.062em;
-  padding-bottom: 0.04em;
-  text-shadow: 0 0 60px rgba(176, 31, 58, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.014em;
+  padding-bottom: 0.07em;
+  background: linear-gradient(177deg, var(--blood-lite) 0%, var(--blood-hi) 46%, var(--blood) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 46px rgba(176, 31, 58, 0.3));
 }
 
 .js.is-ready .hero__first { animation: rise 1s var(--ease) 0.05s both; }
@@ -486,45 +492,6 @@ main,
 @keyframes rise {
   from { opacity: 0; transform: translateY(0.16em); }
   to { opacity: 1; transform: none; }
-}
-
-.glitch::before,
-.glitch::after {
-  content: attr(data-glitch);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.glitch::before {
-  color: #e07a8c;
-  clip-path: inset(6% 0 66% 0);
-  animation: glitch-a 9s steps(1) 2.6s infinite;
-}
-
-.glitch::after {
-  color: var(--ink);
-  clip-path: inset(58% 0 12% 0);
-  mix-blend-mode: screen;
-  animation: glitch-b 7.4s steps(1) 3.1s infinite;
-}
-
-@keyframes glitch-a {
-  0%, 93%, 100% { opacity: 0; transform: none; }
-  94% { opacity: 0.85; transform: translate(-5px, -1px); }
-  95% { opacity: 0.5; transform: translate(4px, 1px); }
-  96% { opacity: 0.9; transform: translate(-2px, 0); }
-  97% { opacity: 0; }
-}
-
-@keyframes glitch-b {
-  0%, 90%, 100% { opacity: 0; transform: none; }
-  91% { opacity: 0.45; transform: translate(4px, 1px); }
-  92% { opacity: 0.2; transform: translate(-3px, -1px); }
-  93% { opacity: 0; }
 }
 
 .hero__role {
@@ -1410,6 +1377,7 @@ main,
 
 @media (max-height: 860px) and (min-width: 961px) {
   .hero { padding-top: calc(var(--hud-h) + 26px); }
+  .hero__title { font-size: clamp(3.2rem, 8.8vw, 8rem); }
   .hero__meta { margin-top: 26px; padding-top: 16px; }
   .hero__cta { margin-top: 22px; }
   .osc { height: 76px; margin-top: 24px; }
@@ -1435,12 +1403,19 @@ main,
   .hero__last,
   .js .hero__first,
   .js .hero__last { opacity: 1; transform: none; }
-  .glitch::before,
-  .glitch::after { display: none; }
   .ticker__inner { animation: none; }
   .js [data-reveal] { opacity: 1; transform: none; }
   .mani__line { color: var(--ink); }
   .mani__line em { color: var(--blood); }
+}
+
+@media (forced-colors: active) {
+  .hero__last {
+    background: none;
+    color: var(--ink);
+    -webkit-text-fill-color: currentColor;
+    filter: none;
+  }
 }
 
 @media (prefers-contrast: more) {
