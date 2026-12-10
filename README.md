@@ -18,9 +18,7 @@ Personal site. Black glass, blood red, pixel art and a soundtrack that is genera
 ## Notes
 
 - No build step and no dependencies. Open `index.html` and it works.
-- The site starts with an envelope. Click it to open the portfolio. The **skip intro** button and **Escape** go straight to the page.
 - The sound starts only after a click. Press **M** to play or stop it.
-- The hero shows six toolkit icons on a spinning 3D plate. Each icon turns on its own axis and the set changes every 5 seconds. The dots jump to an icon.
 - The signal under the hero is drawn from maths. When the loop plays, it shows the live waveform.
 - To change the loop, edit `CHORDS` and `BPM` at the top of `assets/js/tape.js`.
 - The project cards are sample entries. Replace them in the `#work` section.

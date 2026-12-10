@@ -23,13 +23,13 @@
   <link rel="stylesheet" href="./assets/css/site.css">
   <script>
     document.documentElement.classList.add('js');
-    /* Safety net: if the intro script never runs, show the page anyway. */
+    /* Safety net: show the hero if the script fails. */
     setTimeout(function () { document.documentElement.classList.add('is-ready'); }, 6000);
   </script>
 
   <noscript>
     <style>
-      .intro, .field { display: none; }
+      .field { display: none; }
     </style>
   </noscript>
 </head>
@@ -41,35 +41,6 @@
   <canvas class="field" data-field aria-hidden="true"></canvas>
   <div class="vignette" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
-
-  <!-- ================= INTRO / ENVELOPE ================= -->
-  <div class="intro" data-intro>
-    <div class="intro__glow" aria-hidden="true"></div>
-
-    <div class="intro__stage" data-intro-stage>
-      <p class="intro__word intro__word--l" aria-hidden="true">open</p>
-
-      <button class="env" type="button" data-intro-open aria-label="Open the portfolio of Kyrylo Kuzmenko">
-        <span class="env__back" aria-hidden="true"></span>
-
-        <span class="env__letter" aria-hidden="true">
-          <span class="env__eyebrow">kyrylo kuzmenko</span>
-          <span class="env__big">portfolio</span>
-          <span class="env__rule"></span>
-          <span class="env__meta">software engineer · side a</span>
-        </span>
-
-        <span class="env__front" aria-hidden="true"></span>
-        <span class="env__flap" aria-hidden="true"></span>
-        <span class="env__seal" aria-hidden="true">K</span>
-      </button>
-
-      <p class="intro__word intro__word--r" aria-hidden="true">it</p>
-    </div>
-
-    <p class="intro__hint">click the envelope · or press enter</p>
-    <button class="intro__skip" type="button" data-intro-skip>skip intro</button>
-  </div>
 
   <div class="progress" aria-hidden="true"><span data-progress></span></div>
 
@@ -132,65 +103,23 @@
             <a class="btn btn--line" href="#work">the releases <span aria-hidden="true">↓</span></a>
           </div>
 
-          <dl class="hero__meta">
-            <div>
-              <dt>stack</dt>
-              <dd>html · css · js · python</dd>
-            </div>
-            <div>
-              <dt>studying</dt>
-              <dd>ISE · LM173 · year 1</dd>
-            </div>
-            <div>
-              <dt>writes to</dt>
-              <dd><a href="mailto:dinosaurkiril@gmail.com">dinosaurkiril@gmail.com</a></dd>
-            </div>
-          </dl>
         </div>
 
-        <div class="hero__deck">
-          <div class="orbit" data-orbit>
-            <div class="orbit__head">
-              <span class="pixel">toolkit / kk-01</span>
-              <span class="orbit__lamp" aria-hidden="true"></span>
-            </div>
-
-            <div class="orbit__stage">
-              <span class="orbit__glow" aria-hidden="true"></span>
-              <span class="orbit__floor" aria-hidden="true"></span>
-
-              <div class="orbit__slab" data-orbit-slab aria-hidden="true">
-                <div class="orbit__face orbit__face--front" data-orbit-front>
-                  <svg viewBox="0 0 100 100" focusable="false">
-                    <rect width="100" height="100" rx="23" fill="#3b4fc4"></rect>
-                    <text x="50" y="71" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="64" fill="#eef1ff">C</text>
-                  </svg>
-                </div>
-                <div class="orbit__face orbit__face--back" data-orbit-back></div>
-                <i class="orbit__edge orbit__edge--l"></i>
-                <i class="orbit__edge orbit__edge--r"></i>
-              </div>
-            </div>
-
-            <div class="orbit__foot">
-              <p class="orbit__name">
-                <span class="orbit__label" data-orbit-name>C</span>
-                <span class="orbit__meta" data-orbit-meta>language &middot; 1972</span>
-              </p>
-
-              <div class="orbit__dots" role="group" aria-label="Toolkit">
-                <button class="orbit__dot is-on" type="button" data-orbit-dot="0" aria-label="Show C" aria-pressed="true"></button>
-                <button class="orbit__dot" type="button" data-orbit-dot="1" aria-label="Show Java" aria-pressed="false"></button>
-                <button class="orbit__dot" type="button" data-orbit-dot="2" aria-label="Show REAPER" aria-pressed="false"></button>
-                <button class="orbit__dot" type="button" data-orbit-dot="3" aria-label="Show VS Code" aria-pressed="false"></button>
-                <button class="orbit__dot" type="button" data-orbit-dot="4" aria-label="Show IntelliJ IDEA" aria-pressed="false"></button>
-                <button class="orbit__dot" type="button" data-orbit-dot="5" aria-label="Show CLion" aria-pressed="false"></button>
-              </div>
-            </div>
+        <dl class="hero__meta">
+          <div>
+            <dt>stack</dt>
+            <dd>html · css · js · python</dd>
           </div>
+          <div>
+            <dt>studying</dt>
+            <dd>ISE · LM173 · year 1</dd>
+          </div>
+          <div>
+            <dt>writes to</dt>
+            <dd><a href="mailto:dinosaurkiril@gmail.com">dinosaurkiril@gmail.com</a></dd>
+          </div>
+        </dl>
 
-          <p class="orbit__caption">six tools &middot; one at a time &middot; changes every 5 s</p>
-        </div>
       </div>
 
       <!-- Live signal: harmonics, drawn with maths -->
