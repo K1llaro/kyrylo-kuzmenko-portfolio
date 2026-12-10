@@ -485,6 +485,8 @@ main,
   text-align: center;
 }
 
+/* Polished chrome: sky bands in a mirror. JS paints the same metal with a
+   shader; this gradient is the no-JS / no-WebGL fallback. */
 .hero__arc i {
   display: inline-block;
   vertical-align: top;
@@ -494,6 +496,28 @@ main,
   white-space: pre;
   transform-origin: 50% 50%;
   will-change: transform;
+  background-image: linear-gradient(
+    177deg,
+    #c9d6e2 0%,
+    #ffffff 4%,
+    #eaf4fc 9%,
+    #7d9db8 15%,
+    #1c2a37 26%,
+    #070d13 37%,
+    #6f97b6 45%,
+    #ffffff 52%,
+    #cfe3f2 58%,
+    #33485b 70%,
+    #0b141d 80%,
+    #8fb2cd 88%,
+    #ffffff 94%,
+    #a9c2d6 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0.02em 0.05em rgba(150, 205, 255, 0.35));
 }
 
 .hero__arc-space {
@@ -504,23 +528,14 @@ main,
   white-space: pre;
 }
 
-.hero__arc i.is-word-first {
-  color: var(--ink);
-  text-shadow: 0 0 0.24em rgba(242, 233, 228, 0.12);
+/* The shader paints the letters. The real text stays for layout and copy. */
+.hero__chrome {
+  filter: drop-shadow(0 0 0.035em rgba(150, 205, 255, 0.3));
 }
 
-.hero__arc i.is-word-last {
-  --gx: 0px;
-  --gw: 100%;
-  background-image: linear-gradient(100deg, var(--blood-lite) 0%, var(--blood-hi) 46%, var(--blood) 100%);
-  background-size: var(--gw) 100%;
-  background-position: var(--gx) 0;
-  background-repeat: no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 0.2em rgba(176, 31, 58, 0.34));
+html.chrome .hero__arc i {
+  background-image: none;
+  filter: none;
 }
 
 .js.is-ready .hero__title { animation: rise 1s var(--ease) 0.05s both; }
@@ -1444,12 +1459,14 @@ main,
 }
 
 @media (forced-colors: active) {
-  .hero__arc i.is-word-last {
+  .hero__arc i {
     background: none;
     color: var(--ink);
     -webkit-text-fill-color: currentColor;
     filter: none;
   }
+
+  .hero__chrome { display: none; }
 }
 
 @media (prefers-contrast: more) {

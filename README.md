@@ -12,6 +12,7 @@ Personal site. Black glass, burgundy, pixel art and a soundtrack that is generat
 | `assets/css/site.css` | All styles. Colours and fonts are at the top. |
 | `assets/js/site.js` | Pixel field, boot screen, scroll reveal, pixel art, toolkit badge, tracker. |
 | `assets/js/tape.js` | The loop. Built with the Web Audio API. No audio files. |
+| `assets/img/chrome.jpg` | Chrome photo. The hero name uses it as the metal. |
 | `assets/favicon.svg` | Browser icon. |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are. |
 
@@ -23,6 +24,7 @@ Personal site. Black glass, burgundy, pixel art and a soundtrack that is generat
 - To change the loop, edit `CHORDS` and `BPM` at the top of `assets/js/tape.js`.
 - The project cards are sample entries. Replace them in the `#work` section.
 - Fonts: Anton (the hero name, bent into one line), Space Grotesk, JetBrains Mono, Silkscreen and VT323, from Google Fonts.
+- The hero name is real text. A WebGL shader reads the letters as a height map, bends a dark seam along every letter and fills them with the chrome photo. Without WebGL the CSS gradient takes over.
 
 ## Publish on GitHub Pages
 

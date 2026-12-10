@@ -700,11 +700,32 @@
     var arcSlots = [];
     var arcSplit = false;
     var arcFont = "";
+    var arcFace = { style: "normal", weight: "400", family: '"Anton", sans-serif' };
+    var arcGeom = null;
+    var arcPaint = null;
+    var arcCanvas = null;
+    var arcGL = null;
+    var arcProg = null;
+    var arcLoc = {};
+    var arcMaskCv = null;
+    var arcHCv = null;
+    var arcOutCv = null;
+    var arcTexMask = null;
+    var arcTexH = null;
+    var arcTexChrome = null;
+    var arcTexRing = null;
+    var arcTexReady = false;
+    var arcOffX = 0;
+    var arcOffY = 0;
+    var arcBlur = 12;
+    var arcChromeTex = null;
 
     var arcFontNow = function () {
-      if (!arcTitle) return '400 100px "Anton", sans-serif';
-      var cs = window.getComputedStyle(arcTitle);
-      return cs.fontStyle + " " + cs.fontWeight + " 100px " + cs.fontFamily;
+      if (arcTitle) {
+        var cs = window.getComputedStyle(arcTitle);
+        arcFace = { style: cs.fontStyle, weight: cs.fontWeight, family: cs.fontFamily };
+      }
+      return arcFace.style + " " + arcFace.weight + " 100px " + arcFace.family;
     };
 
     var arcWidth = function (ch) {
@@ -761,6 +782,8 @@
       var spaceIndex = 0;
       var lefts = [];
       var centers = [];
+      var dys = [];
+      var angs = [];
       var laid = 0;
       var spaceCenter = 0;
       var firstCenter = 0;
@@ -823,12 +846,14 @@
          font box, so the small middle letters sit on the same axis. */
       var capTop = 0.72;
       var capGap = 0;
+      var fa = 80;
+      var fd = 20;
 
       if (arcProbe) {
         arcProbe.font = arcFont;
         var hm = arcProbe.measureText("H");
-        var fa = hm.fontBoundingBoxAscent || 80;
-        var fd = hm.fontBoundingBoxDescent || 20;
+        fa = hm.fontBoundingBoxAscent || 80;
+        fd = hm.fontBoundingBoxDescent || 20;
         var ca = hm.actualBoundingBoxAscent || 72;
         var cd = hm.actualBoundingBoxDescent || 0;
         capTop = (ca + cd) / 100;
@@ -837,20 +862,9 @@
 
       var height = fs * (capTop + 0.14 + ARC.curve);
       var midY = height / 2;
-      var firstLast = -1;
-      var lastStart = 0;
-      var lastEnd = 0;
 
       arcTitle.style.fontSize = fs + "px";
       arcTitle.style.height = height + "px";
-
-      for (i = 0; i < n; i += 1) {
-        if (firstLast < 0 && arcSlots[i].last) {
-          firstLast = i;
-          lastStart = lefts[i] * k;
-        }
-        if (arcSlots[i].last) lastEnd = (lefts[i] + widths[i]) * k;
-      }
 
       for (i = 0; i < n; i += 1) {
         var slot = arcSlots[i];
@@ -865,6 +879,8 @@
 
         if (slot.space) {
           slot.el.style.width = ((widths[i] * s + gap) * k).toFixed(2) + "px";
+          dys[i] = 0;
+          angs[i] = 0;
           continue;
         }
 
@@ -872,13 +888,428 @@
         slot.el.style.transform =
           "translateY(" + dy.toFixed(2) + "px) rotate(" + angle.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
 
-        if (slot.last) {
-          slot.el.style.setProperty("--gx", (-(lefts[i] * k - lastStart)).toFixed(2) + "px");
-          slot.el.style.setProperty("--gw", Math.max(1, lastEnd - lastStart).toFixed(2) + "px");
-        }
+        dys[i] = dy;
+        angs[i] = angle;
+      }
+
+      arcGeom = {
+        fs: fs,
+        k: k,
+        shift: Math.max(0, (avail - laid * k) / 2),
+        fa: fa,
+        fd: fd,
+        cap: capTop,
+        family: arcFace.family,
+        weight: arcFace.weight,
+        style: arcFace.style,
+        lefts: lefts,
+        widths: widths,
+        scales: scales,
+        dys: dys,
+        angs: angs,
+        slots: arcSlots
+      };
+
+      if (arcPaint) arcPaint(arcGeom);
+    };
+
+    /* ---------------- chrome paint ---------------- */
+    /* The line is rasterised twice: a colour mask and a blurred height map.
+       The shader reads the height as a bevel, reflects a banded sky off it
+       and adds rim light, so the letters read as polished metal. The DOM
+       letters stay for layout, selection and the no-WebGL fallback. */
+
+    var ARC_VS = [
+      "attribute vec2 aPos;",
+      "varying vec2 vUv;",
+      "void main() {",
+      "  vUv = aPos * 0.5 + 0.5;",
+      "  gl_Position = vec4(aPos, 0.0, 1.0);",
+      "}"
+    ].join("\n");
+
+    var ARC_FS = [
+      "#ifdef GL_FRAGMENT_PRECISION_HIGH",
+      "precision highp float;",
+      "#else",
+      "precision mediump float;",
+      "#endif",
+      "varying vec2 vUv;",
+      "uniform sampler2D uMask;",
+      "uniform sampler2D uHeight;",
+      "uniform sampler2D uChrome;",
+      "uniform sampler2D uRing;",
+      "uniform float uDetail;",
+      "uniform vec2 uStep;",
+      "uniform vec2 uSize;",
+      "uniform vec2 uBand;",
+      "uniform float uSlope;",
+      "float hash21(vec2 p) {",
+      "  return fract(sin(dot(p, vec2(41.31, 289.17))) * 43758.5453);",
+      "}",
+      "float vnoise(vec2 p) {",
+      "  vec2 i = floor(p);",
+      "  vec2 f = fract(p);",
+      "  f = f * f * (3.0 - 2.0 * f);",
+      "  float a = hash21(i);",
+      "  float b = hash21(i + vec2(1.0, 0.0));",
+      "  float c = hash21(i + vec2(0.0, 1.0));",
+      "  float d = hash21(i + vec2(1.0, 1.0));",
+      "  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);",
+      "}",
+
+      "vec3 ramp(float t) {",
+      "  vec3 c = vec3(1.00, 1.00, 1.00);",
+      "  c = mix(c, vec3(0.72, 0.86, 0.99), smoothstep(0.08, 0.16, t));",
+      "  c = mix(c, vec3(0.30, 0.47, 0.62), smoothstep(0.32, 0.42, t));",
+      "  c = mix(c, vec3(0.05, 0.10, 0.16), smoothstep(0.54, 0.62, t));",
+      "  c = mix(c, vec3(0.30, 0.52, 0.74), smoothstep(0.70, 0.76, t));",
+      "  c = mix(c, vec3(1.00, 1.00, 1.00), smoothstep(0.84, 0.92, t));",
+      "  return c;",
+      "}",
+      "void main() {",
+      "  vec2 uv = vec2(vUv.x, 1.0 - vUv.y);",
+      "  float cov = texture2D(uMask, uv).a;",
+      "  if (cov < 0.004) discard;",
+      "  float hl = texture2D(uHeight, uv - vec2(uStep.x, 0.0)).a;",
+      "  float hr = texture2D(uHeight, uv + vec2(uStep.x, 0.0)).a;",
+      "  float ht = texture2D(uHeight, uv - vec2(0.0, uStep.y)).a;",
+      "  float hb = texture2D(uHeight, uv + vec2(0.0, uStep.y)).a;",
+      "  vec3 n = normalize(vec3((hl - hr) * uSlope, (hb - ht) * uSlope, 1.0));",
+      "  float tt = (uv.y - uBand.x) / max(uBand.y - uBand.x, 0.01);",
+      "  vec2 suv = vec2(0.01 + uv.x * 0.98, 0.28 + tt * 0.44);",
+      "  suv += vec2(n.x, -n.y) * 0.035;",
+      "  vec3 tex = texture2D(uChrome, suv).rgb;",
+      "  tex = pow(max(tex, 0.0), vec3(0.72));",
+      "  tex = tex * 1.02 + vec3(0.05, 0.07, 0.10);",
+      "  tex = max(tex, vec3(0.09, 0.12, 0.16));",
+      "  vec3 col = mix(ramp(tt), tex, uDetail);",
+      "  float tilt = n.x * -0.55 + n.y * 0.80;",
+      "  float hi = smoothstep(0.08, 0.42, tilt);",
+      "  float lo = smoothstep(0.05, 0.36, -tilt);",
+      "  col = mix(col, vec3(1.00, 1.00, 1.00), hi * 0.80);",
+      "  col = mix(col, vec3(0.00, 0.00, 0.00), lo * 0.70);",
+      "  float h0 = texture2D(uHeight, uv).a;",
+      "  col = mix(vec3(0.008, 0.012, 0.018), col, smoothstep(0.03, 0.16, h0));",
+      "  float ring = texture2D(uRing, uv).a;",
+      "  col = mix(col, vec3(0.006, 0.010, 0.016), clamp(ring, 0.0, 1.0) * 0.85);",
+      "  float spec = pow(1.0 - clamp(n.z, 0.0, 1.0), 6.0);",
+      "  col += spec * 0.20;",
+      "  col = clamp(col, 0.0, 1.0);",
+      "  gl_FragColor = vec4(col * cov, cov);",
+      "}"
+    ].join("\n");
+
+    var arcShader = function (type, src) {
+      var sh = arcGL.createShader(type);
+      if (!sh) return null;
+      arcGL.shaderSource(sh, src);
+      arcGL.compileShader(sh);
+      if (!arcGL.getShaderParameter(sh, arcGL.COMPILE_STATUS)) {
+        arcGL.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    };
+
+    var arcGlStart = function () {
+      if (arcProg) return true;
+      if (!arcCanvas || !arcGL) return false;
+
+      var vs = arcShader(arcGL.VERTEX_SHADER, ARC_VS);
+      var fs = arcShader(arcGL.FRAGMENT_SHADER, ARC_FS);
+      if (!vs || !fs) return false;
+
+      var prog = arcGL.createProgram();
+      arcGL.attachShader(prog, vs);
+      arcGL.attachShader(prog, fs);
+      arcGL.linkProgram(prog);
+
+      if (!arcGL.getProgramParameter(prog, arcGL.LINK_STATUS)) return false;
+
+      arcProg = prog;
+      arcGL.useProgram(prog);
+
+      arcLoc.mask = arcGL.getUniformLocation(prog, "uMask");
+      arcLoc.height = arcGL.getUniformLocation(prog, "uHeight");
+      arcLoc.step = arcGL.getUniformLocation(prog, "uStep");
+      arcLoc.band = arcGL.getUniformLocation(prog, "uBand");
+      arcLoc.chrome = arcGL.getUniformLocation(prog, "uChrome");
+      arcLoc.detail = arcGL.getUniformLocation(prog, "uDetail");
+      arcLoc.ring = arcGL.getUniformLocation(prog, "uRing");
+      arcLoc.size = arcGL.getUniformLocation(prog, "uSize");
+      arcLoc.slope = arcGL.getUniformLocation(prog, "uSlope");
+
+      var quad = arcGL.createBuffer();
+      arcGL.bindBuffer(arcGL.ARRAY_BUFFER, quad);
+      arcGL.bufferData(arcGL.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), arcGL.STATIC_DRAW);
+
+      var at = arcGL.getAttribLocation(prog, "aPos");
+      arcGL.enableVertexAttribArray(at);
+      arcGL.vertexAttribPointer(at, 2, arcGL.FLOAT, false, 0, 0);
+
+      arcGL.disable(arcGL.DEPTH_TEST);
+      arcGL.enable(arcGL.BLEND);
+      arcGL.blendFunc(arcGL.ONE, arcGL.ONE_MINUS_SRC_ALPHA);
+      arcGL.clearColor(0, 0, 0, 0);
+
+      return true;
+    };
+
+    /* Draw every letter once, in the same place and shape the CSS puts it.
+       The stroke is a little fat, which rounds the corners like poured metal. */
+    var arcLetterPass = function (ctx, geom, colorOf, extra) {
+      var fs = geom.fs;
+      var k = geom.k;
+      var base = (fs - (geom.fa + geom.fd) * k) / 2 + geom.fa * k;
+      var weight = fs * 0.018 + (extra || 0);
+
+      ctx.lineWidth = weight;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      for (var i = 0; i < geom.slots.length; i += 1) {
+        var slot = geom.slots[i];
+        if (!slot.el || slot.space) continue;
+
+        ctx.save();
+        ctx.translate(arcOffX + geom.shift + geom.lefts[i] * k + geom.widths[i] * k / 2, arcOffY + geom.dys[i] + fs / 2);
+        ctx.rotate((geom.angs[i] * Math.PI) / 180);
+        ctx.scale(geom.scales[i], geom.scales[i]);
+        ctx.fillStyle = colorOf(slot);
+        ctx.strokeStyle = colorOf(slot);
+        ctx.strokeText(slot.ch, 0, base - fs / 2);
+        ctx.fillText(slot.ch, 0, base - fs / 2);
+        ctx.restore();
       }
     };
 
+    var arcMaskPass = function (ctx, geom, colorOf) {
+      arcLetterPass(ctx, geom, colorOf, 0);
+    };
+
+    /* Thin contour of every letter. The shader turns it into a dark seam, so
+       two letters that touch still read as two pieces of metal. */
+    var arcPaintRing = function (ctx, geom, dpr) {
+      var fs = geom.fs;
+      var k = geom.k;
+      var base = (fs - (geom.fa + geom.fd) * k) / 2 + geom.fa * k;
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.font = geom.style + " " + geom.weight + " " + fs + "px " + geom.family;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.filter = "none";
+      ctx.lineWidth = fs * 0.035;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#fff";
+
+      for (var i = 0; i < geom.slots.length; i += 1) {
+        var slot = geom.slots[i];
+        if (!slot.el || slot.space) continue;
+
+        ctx.save();
+        ctx.translate(arcOffX + geom.shift + geom.lefts[i] * k + geom.widths[i] * k / 2, arcOffY + geom.dys[i] + fs / 2);
+        ctx.rotate((geom.angs[i] * Math.PI) / 180);
+        ctx.scale(geom.scales[i], geom.scales[i]);
+        ctx.strokeText(slot.ch, 0, base - fs / 2);
+        ctx.restore();
+      }
+    };
+
+    var arcPaintMask = function (ctx, geom, dpr, isHeight) {
+      var w = ctx.canvas.width;
+      var h = ctx.canvas.height;
+      var white = function () { return "#fff"; };
+      var colors = function (slot) { return slot.last ? "#00ff00" : "#ff0000"; };
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.font = geom.style + " " + geom.weight + " " + geom.fs + "px " + geom.family;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.filter = "none";
+
+      if (!isHeight) {
+        arcMaskPass(ctx, geom, colors);
+        return;
+      }
+
+      /* One soft pass: the alpha becomes a dome, so the normals sweep
+         across the whole stroke instead of only at the edge. */
+      ctx.filter = "blur(" + (arcBlur * dpr).toFixed(1) + "px)";
+      arcMaskPass(ctx, geom, white);
+      ctx.filter = "none";
+    };
+
+    var arcUpload = function (tex, src, unit) {
+      var gl = arcGL;
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    };
+
+    var arcChrome = function (geom) {
+      if (!arcCanvas || !arcGL || !arcProg || !arcTitle || !arcTexReady) return;
+
+      var titleBox = arcTitle.getBoundingClientRect();
+      var cvBox = arcCanvas.getBoundingClientRect();
+      var cssW = cvBox.width;
+      var cssH = cvBox.height;
+
+      if (cssW < 60 || cssH < 12) return;
+
+      var dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+      var w = Math.max(2, Math.round(cssW * dpr));
+      var h = Math.max(2, Math.round(cssH * dpr));
+      var gl = arcGL;
+
+      arcOffX = titleBox.left - cvBox.left;
+      arcOffY = titleBox.top - cvBox.top;
+      arcBlur = Math.max(2.5, geom.fs * 0.04);
+
+      if (arcCanvas.width !== w || arcCanvas.height !== h) {
+        arcCanvas.width = w;
+        arcCanvas.height = h;
+      }
+
+      if (!arcMaskCv || arcMaskCv.width !== w || arcMaskCv.height !== h) {
+        arcMaskCv = document.createElement("canvas");
+        arcMaskCv.width = w;
+        arcMaskCv.height = h;
+
+        arcHCv = document.createElement("canvas");
+        arcHCv.width = w;
+        arcHCv.height = h;
+      }
+
+      if (!arcOutCv || arcOutCv.width !== w || arcOutCv.height !== h) {
+        arcOutCv = document.createElement("canvas");
+        arcOutCv.width = w;
+        arcOutCv.height = h;
+      }
+
+      arcPaintRing(arcOutCv.getContext("2d"), geom, dpr);
+      arcPaintMask(arcMaskCv.getContext("2d"), geom, dpr, false);
+      arcPaintMask(arcHCv.getContext("2d"), geom, dpr, true);
+
+      gl.viewport(0, 0, w, h);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(arcProg);
+
+      arcUpload(arcTexMask, arcMaskCv, 0);
+      arcUpload(arcTexH, arcHCv, 1);
+      arcUpload(arcTexChrome, arcChromeTex, 2);
+      arcUpload(arcTexRing, arcOutCv, 3);
+
+      gl.uniform1i(arcLoc.mask, 0);
+      gl.uniform1i(arcLoc.height, 1);
+      gl.uniform1i(arcLoc.chrome, 2);
+      gl.uniform1i(arcLoc.ring, 3);
+      var stepPx = Math.max(2, arcBlur * dpr * 0.5);
+      gl.uniform2f(arcLoc.step, stepPx / w, stepPx / h);
+      gl.uniform2f(arcLoc.size, w, h);
+
+      var bandTop = 1e9;
+      var bandBot = -1e9;
+      var sine;
+      var cosine;
+      var halfH;
+      var halfW;
+      var cy;
+
+      for (var i = 0; i < geom.slots.length; i += 1) {
+        if (!geom.slots[i].el || geom.slots[i].space) continue;
+        cy = (arcOffY + geom.dys[i] + geom.fs / 2) * dpr;
+        halfH = (geom.fs * geom.cap * geom.scales[i]) / 2 * dpr;
+        halfW = (geom.widths[i] * geom.k * geom.scales[i]) / 2 * dpr;
+        sine = Math.abs(Math.sin((geom.angs[i] * Math.PI) / 180));
+        cosine = Math.cos((geom.angs[i] * Math.PI) / 180);
+        bandTop = Math.min(bandTop, cy - halfH * cosine - halfW * sine);
+        bandBot = Math.max(bandBot, cy + halfH * cosine + halfW * sine);
+      }
+
+      gl.uniform2f(arcLoc.band, bandTop / h, bandBot / h);
+      gl.uniform1f(arcLoc.detail, Math.min(0.85, Math.max(0.5, (geom.fs - 50) / 130)));
+      gl.uniform1f(arcLoc.slope, 2.0);
+
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      if (!document.documentElement.classList.contains("chrome")) {
+        document.documentElement.classList.add("chrome");
+      }
+    };
+
+    var arcChromeStart = function () {
+      if (arcPaint) return;
+      if (!window.WebGLRenderingContext) return;
+      if (window.matchMedia && window.matchMedia("(forced-colors: active)").matches) return;
+
+      var cv = document.createElement("canvas");
+      cv.className = "hero__chrome";
+      cv.setAttribute("aria-hidden", "true");
+      cv.style.cssText =
+        "position:absolute;left:0;top:-0.12em;width:100%;height:calc(100% + 0.24em);pointer-events:none;z-index:2";
+
+      var gl = null;
+
+      try {
+        gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, depth: false }) ||
+          cv.getContext("experimental-webgl", { alpha: true, premultipliedAlpha: true });
+      } catch (error) {
+        gl = null;
+      }
+
+      if (!gl) return;
+
+      arcCanvas = cv;
+      arcGL = gl;
+
+      if (!arcGlStart()) {
+        arcCanvas = null;
+        arcGL = null;
+        return;
+      }
+
+      arcTexMask = arcGL.createTexture();
+      arcTexH = arcGL.createTexture();
+      arcTexChrome = arcGL.createTexture();
+      arcTexRing = arcGL.createTexture();
+
+      var art = new Image();
+      art.decoding = "async";
+      art.onload = function () {
+        arcChromeTex = art;
+        arcTexReady = true;
+        if (arcPaint === arcChrome) arcLayout();
+      };
+      art.src = "./assets/img/chrome.jpg";
+
+      cv.addEventListener("webglcontextlost", function (event) {
+        event.preventDefault();
+        arcPaint = null;
+        arcProg = null;
+        arcGL = null;
+        arcCanvas = null;
+        document.documentElement.classList.remove("chrome");
+        if (cv.parentNode) cv.parentNode.removeChild(cv);
+      }, false);
+
+      arcTitle.appendChild(cv);
+      arcPaint = arcChrome;
+    };
+
+    arcChromeStart();
     arcBuild();
     arcLayout();
 
