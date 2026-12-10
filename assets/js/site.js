@@ -787,33 +787,15 @@
       var cols = wordCols(text);
       if (cols.length > wordColsMax) wordColsMax = cols.length;
     });
-    /* Fixed grain for the whole wall: each cell keeps its own width, height
-       and offsets, so the letters look cut from uneven little slabs. The
-       same cell keeps the same grain in every word, like real pieces. */
-    var wordHash = function (c, r, salt) {
-      var n = Math.sin(c * 127.1 + r * 311.7 + salt * 91.3) * 43758.5453;
-      return n - Math.floor(n);
-    };
-
+    /* Every cell holds the same square with the same gap, so the wall sits
+       on an even grid: no cube is bigger or closer than its neighbours. */
     var wordBuildTiles = function () {
       wordTiles = [];
+      var side = wordCell * 0.9;
 
       for (var c = 0; c < wordColsMax; c += 1) {
         for (var r = 0; r < 7; r += 1) {
-          var a = wordHash(c, r, 1);
-          var b = wordHash(c, r, 2);
-          var d = wordHash(c, r, 3);
-          var e = wordHash(c, r, 4);
-          var chip = wordHash(c, r, 5) < 0.004;
-          var w = wordCell * (chip ? 0.82 : 0.96 + a * 0.04);
-          var h = wordCell * (chip ? 0.82 : 0.95 + b * 0.05);
-
-          wordTiles.push({
-            w: Math.max(0.8, w),
-            h: Math.max(0.8, h),
-            dx: (d - 0.5) * wordCell * 0.06,
-            dy: (e - 0.5) * wordCell * 0.05
-          });
+          wordTiles.push({ w: side, h: side, dx: 0, dy: 0 });
         }
       }
     };
@@ -891,7 +873,6 @@
       var fromStart = fromCols ? Math.round((wordColsMax - fromCols.length) / 2) : 0;
       var live = wordFrom && now - wordStart < WORD_MS;
       var T = live ? Math.max(0, (now - wordStart) / WORD_MS) : 1;
-      var calm = wordStill && wordStill.matches;
 
       ctx.clearRect(0, 0, wordCanvas.clientWidth, wordH);
 
@@ -908,12 +889,11 @@
 
           var tile = wordTiles[c * 7 + r];
           var thin = Math.max(2, wordCell * CUBE_THIN);
-          var bob = calm ? 0 : Math.sin(now * 0.0011 + c * 0.42 + r * 0.2) * wordCell * 0.07;
           var x = wordX + c * wordCell;
-          var y = wordY + r * wordCell + bob;
+          var y = wordY + r * wordCell;
 
-          /* A block keeps its grain; a slot is exact and runs through the
-             cell whole, so the cuts stay straight while the mass is rough. */
+          /* A block is an even square; a slot is thinner and runs through the
+             cell whole, so the cuts stay straight across the wall. */
           var fromW = was === 2 ? wordCell : tile.w;
           var fromH = was === 2 ? thin : tile.h;
           var toW = is === 2 ? wordCell : tile.w;
