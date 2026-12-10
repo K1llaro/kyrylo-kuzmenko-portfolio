@@ -127,7 +127,7 @@
           <div class="hero__cta">
             <button class="btn btn--blood" type="button" data-sound-main>
               <span class="btn__ico" aria-hidden="true">▶</span>
-              <span data-sound-main-label>play the tape</span>
+              <span data-sound-main-label>play the loop</span>
             </button>
             <a class="btn btn--line" href="#work">the releases <span aria-hidden="true">↓</span></a>
           </div>
@@ -149,53 +149,47 @@
         </div>
 
         <div class="hero__deck">
-          <div class="deck" data-deck title="Click the deck to play or stop">
-            <div class="deck__head">
-              <span class="pixel">tape deck / kk-01</span>
-              <span class="deck__lamp" data-lamp aria-hidden="true"></span>
+          <div class="orbit" data-orbit>
+            <div class="orbit__head">
+              <span class="pixel">toolkit / kk-01</span>
+              <span class="orbit__lamp" aria-hidden="true"></span>
             </div>
 
-            <div class="tape" data-tape>
-              <span class="tape__screw tape__screw--tl" aria-hidden="true"></span>
-              <span class="tape__screw tape__screw--tr" aria-hidden="true"></span>
-              <span class="tape__screw tape__screw--bl" aria-hidden="true"></span>
-              <span class="tape__screw tape__screw--br" aria-hidden="true"></span>
+            <div class="orbit__stage">
+              <span class="orbit__glow" aria-hidden="true"></span>
+              <span class="orbit__floor" aria-hidden="true"></span>
 
-              <div class="tape__face" aria-hidden="true">
-                <span class="tape__brand">KK—01</span>
-                <span class="tape__type">type I / normal</span>
-              </div>
-
-              <div class="tape__label">
-                <span class="tape__side" aria-hidden="true">a</span>
-                <span class="tape__stack">
-                  <span class="tape__name">blood memory</span>
-                  <span class="tape__sub">archivecore · digicore · 84 bpm</span>
-                </span>
-                <span class="tape__idx pixel" aria-hidden="true">001</span>
-              </div>
-
-              <div class="tape__window" aria-hidden="true">
-                <span class="reel"><i></i></span>
-                <span class="tape__band"></span>
-                <span class="reel reel--r"><i></i></span>
-              </div>
-
-              <div class="tape__base" aria-hidden="true">
-                <span class="tape__led"></span>
+              <div class="orbit__slab" data-orbit-slab aria-hidden="true">
+                <div class="orbit__face orbit__face--front" data-orbit-front>
+                  <svg viewBox="0 0 100 100" focusable="false">
+                    <rect width="100" height="100" rx="23" fill="#3b4fc4"></rect>
+                    <text x="50" y="71" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="64" fill="#eef1ff">C</text>
+                  </svg>
+                </div>
+                <div class="orbit__face orbit__face--back" data-orbit-back></div>
+                <i class="orbit__edge orbit__edge--l"></i>
+                <i class="orbit__edge orbit__edge--r"></i>
               </div>
             </div>
 
-            <div class="deck__foot">
-              <div class="vu" data-vu aria-hidden="true">
-                <span class="vu__row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-                <span class="vu__row vu__row--r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <div class="orbit__foot">
+              <p class="orbit__name">
+                <span class="orbit__label" data-orbit-name>C</span>
+                <span class="orbit__meta" data-orbit-meta>language &middot; 1972</span>
+              </p>
+
+              <div class="orbit__dots" role="group" aria-label="Toolkit">
+                <button class="orbit__dot is-on" type="button" data-orbit-dot="0" aria-label="Show C" aria-pressed="true"></button>
+                <button class="orbit__dot" type="button" data-orbit-dot="1" aria-label="Show Java" aria-pressed="false"></button>
+                <button class="orbit__dot" type="button" data-orbit-dot="2" aria-label="Show REAPER" aria-pressed="false"></button>
+                <button class="orbit__dot" type="button" data-orbit-dot="3" aria-label="Show VS Code" aria-pressed="false"></button>
+                <button class="orbit__dot" type="button" data-orbit-dot="4" aria-label="Show IntelliJ IDEA" aria-pressed="false"></button>
+                <button class="orbit__dot" type="button" data-orbit-dot="5" aria-label="Show CLion" aria-pressed="false"></button>
               </div>
-              <span class="deck__clock" data-clock>00:00</span>
             </div>
           </div>
 
-          <p class="deck__caption">“blood memory” — a loop made in the browser, no samples</p>
+          <p class="orbit__caption">six tools &middot; one at a time &middot; changes every 5 s</p>
         </div>
       </div>
 

@@ -610,7 +610,6 @@
   var mainBtn = $("[data-sound-main]");
   var mainLabel = $("[data-sound-main-label]");
   var mainIcon = mainBtn ? $(".btn__ico", mainBtn) : null;
-  var deck = $("[data-deck]");
 
   function syncSound(on) {
     if (hudBtn) {
@@ -618,9 +617,8 @@
       hudBtn.setAttribute("aria-label", on ? "Stop the soundtrack" : "Play the soundtrack");
     }
     if (hudLabel) hudLabel.textContent = on ? "sound on" : "sound off";
-    if (mainLabel) mainLabel.textContent = on ? "stop the tape" : "play the tape";
+    if (mainLabel) mainLabel.textContent = on ? "stop the loop" : "play the loop";
     if (mainIcon) mainIcon.textContent = on ? "■" : "▶";
-    if (deck) deck.classList.toggle("is-playing", on);
   }
 
   var busy = false;
@@ -646,7 +644,7 @@
     });
   }
 
-  [hudBtn, mainBtn, deck].forEach(function (el) {
+  [hudBtn, mainBtn].forEach(function (el) {
     if (el) el.addEventListener("click", toggleSound);
   });
 
@@ -658,56 +656,137 @@
     toggleSound();
   });
 
-  /* ---------------- vu meters + clock ---------------- */
-  var vuCells = $$(".vu__row").map(function (row) { return $$("i", row); });
-  var clockEl = $("[data-clock]");
+  /* ---------------- toolkit badge ---------------- */
+  var orbit = $("[data-orbit]");
 
-  if (vuCells.length) {
-    var deckVisible = true;
-    var heroSection = $(".hero");
+  if (orbit) {
+    var TILE = '<svg viewBox="0 0 100 100" focusable="false">';
+    var HAIR = '<rect x="1" y="1" width="98" height="98" rx="22" fill="none" stroke="#ffffff" stroke-opacity=".14"/>';
+    var FONT = 'font-family="Space Grotesk, sans-serif" font-weight="700"';
 
-    if (heroSection && "IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        deckVisible = entries[0].isIntersecting;
-      }, { threshold: 0.02 }).observe(heroSection);
-    }
-
-    var lastVu = 0;
-
-    var vuLoop = function (now) {
-      if (deckVisible && now - lastVu > 55) {
-        lastVu = now;
-
-        var lv = window.Tape ? window.Tape.levels() : { low: 0, high: 0 };
-        var playing = window.Tape && window.Tape.isPlaying();
-        var t = now / 1000;
-
-        for (var r = 0; r < vuCells.length; r++) {
-          var level = playing
-            ? (r === 0 ? lv.low * 0.95 + 0.05 : lv.high * 1.4 + 0.07)
-            : 0.05 + 0.045 * Math.sin(t * 1.1 + r * 2.1);
-
-          var cells = vuCells[r];
-          for (var c = 0; c < cells.length; c++) {
-            var threshold = ((c + 1) / cells.length) * 0.92;
-            cells[c].style.opacity = level > threshold ? "1" : "0.12";
-          }
-        }
+    var TOOLS = [
+      {
+        name: "C",
+        meta: "language · 1972",
+        glow: "#3b4fc4",
+        svg: TILE + '<rect width="100" height="100" rx="23" fill="#3b4fc4"/>' + HAIR +
+          '<text x="50" y="71" text-anchor="middle" ' + FONT + ' font-size="64" fill="#eef1ff">C</text></svg>'
+      },
+      {
+        name: "Java",
+        meta: "language · 1995",
+        glow: "#f89820",
+        svg: TILE + '<rect width="100" height="100" rx="23" fill="#1d3d52"/>' + HAIR +
+          '<path d="M28 42h38v12a19 19 0 0 1-38 0z" fill="#f6e3c8"/>' +
+          '<path d="M66 46h4a9 9 0 0 1 0 18h-5" fill="none" stroke="#f6e3c8" stroke-width="4"/>' +
+          '<path d="M37 33c0-4 4-6 4-10M47 31c0-5 4-6 4-11M57 33c0-4 4-6 4-10" fill="none" stroke="#f89820" stroke-width="3.4" stroke-linecap="round"/>' +
+          '<path d="M24 80h46" stroke="#f89820" stroke-width="4" stroke-linecap="round"/></svg>'
+      },
+      {
+        name: "REAPER",
+        meta: "daw · cockos",
+        glow: "#ff6a2a",
+        svg: TILE + '<rect width="100" height="100" rx="23" fill="#160d10"/>' + HAIR +
+          '<text x="50" y="66" text-anchor="middle" ' + FONT + ' font-size="52" fill="#ff6a2a">R</text>' +
+          '<path d="M22 81h9l5-9 6 14 6-11 5 6h25" fill="none" stroke="#d8142b" stroke-width="3.2" stroke-linejoin="round"/></svg>'
+      },
+      {
+        name: "VS Code",
+        meta: "editor · 2015",
+        glow: "#1e8fe0",
+        svg: TILE + '<rect width="100" height="100" rx="23" fill="#0d6bb8"/>' + HAIR +
+          '<path d="M25 28l25 26 25-26v16L50 72 25 44z" fill="#e8f4ff"/>' +
+          '<path d="M50 54l25-26v16L50 72z" fill="#bfe4ff" opacity=".55"/></svg>'
+      },
+      {
+        name: "IntelliJ IDEA",
+        meta: "ide · jetbrains",
+        glow: "#ff5b36",
+        svg: TILE + '<rect width="100" height="100" rx="23" fill="#171216"/>' + HAIR +
+          '<text x="37" y="68" text-anchor="middle" ' + FONT + ' font-size="50" fill="#f4eeec">I</text>' +
+          '<text x="62" y="68" text-anchor="middle" ' + FONT + ' font-size="50" fill="#ff5b36">J</text></svg>'
+      },
+      {
+        name: "CLion",
+        meta: "ide · c / c++",
+        glow: "#3ddc97",
+        svg: TILE + '<rect width="100" height="100" rx="23" fill="#14181a"/>' + HAIR +
+          '<text x="50" y="67" text-anchor="middle" ' + FONT + ' font-size="42" letter-spacing="1" fill="#3ddc97">CL</text></svg>'
       }
+    ];
 
-      requestAnimationFrame(vuLoop);
+    var obFront = $("[data-orbit-front]", orbit);
+    var obBack = $("[data-orbit-back]", orbit);
+    var obName = $("[data-orbit-name]", orbit);
+    var obMeta = $("[data-orbit-meta]", orbit);
+    var obDots = $$("[data-orbit-dot]", orbit);
+    var obIndex = 0;
+    var obTimer = null;
+    var obInView = true;
+    var obSwap = null;
+
+    var paintBadge = function (i) {
+      var item = TOOLS[i];
+      if (obFront) obFront.innerHTML = item.svg;
+      if (obBack) obBack.innerHTML = item.svg;
+      if (obName) obName.textContent = item.name;
+      if (obMeta) obMeta.textContent = item.meta;
+      orbit.style.setProperty("--glow", item.glow);
+      obDots.forEach(function (dot, k) {
+        var on = k === i;
+        dot.classList.toggle("is-on", on);
+        dot.setAttribute("aria-pressed", on ? "true" : "false");
+      });
     };
 
-    requestAnimationFrame(vuLoop);
-  }
+    var swapBadge = function (i) {
+      if (!TOOLS[i]) return;
+      obIndex = i;
+      if (obSwap) clearTimeout(obSwap);
+      orbit.classList.add("is-swap");
+      obSwap = setTimeout(function () {
+        paintBadge(obIndex);
+        orbit.classList.remove("is-swap");
+      }, 180);
+    };
 
-  if (clockEl && window.Tape) {
-    setInterval(function () {
-      var total = Math.floor(window.Tape.clock());
-      var mm = String(Math.floor(total / 60)).padStart(2, "0");
-      var ss = String(total % 60).padStart(2, "0");
-      clockEl.textContent = mm + ":" + ss;
-    }, 250);
+    var slab = $("[data-orbit-slab]", orbit);
+
+    var startBadge = function () {
+      if (obTimer) clearInterval(obTimer);
+
+      if (slab && !reduced) {
+        slab.style.animation = "none";
+        void slab.offsetWidth;
+        slab.style.animation = "";
+      }
+
+      obTimer = setInterval(function () {
+        if (document.hidden || !obInView) return;
+        swapBadge((obIndex + 1) % TOOLS.length);
+      }, 5000);
+    };
+
+    paintBadge(0);
+    startBadge();
+
+    obDots.forEach(function (dot, k) {
+      dot.addEventListener("click", function () {
+        swapBadge(k);
+        startBadge();
+      });
+    });
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        obInView = entries[0].isIntersecting;
+        orbit.classList.toggle("is-paused", !obInView || document.hidden);
+      }, { threshold: 0.05 }).observe(orbit);
+    }
+
+    document.addEventListener("visibilitychange", function () {
+      orbit.classList.toggle("is-paused", document.hidden || !obInView);
+    });
   }
 
   /* ---------------- tracker playhead ---------------- */
