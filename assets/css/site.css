@@ -28,8 +28,8 @@
   --vt: "VT323", "Courier New", monospace;
 
   --pad: clamp(20px, 5vw, 56px);
-  --word-h: 98px;
-  --hud-h: 148px;
+  --word-h: 116px;
+  --hud-h: 165px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -178,15 +178,18 @@ main,
 }
 
 .hud {
+  --paper: #f0e9d7;
+  --pen: #122932;
+  --pen-mute: rgba(18, 41, 50, 0.68);
+  --pen-line: rgba(18, 41, 50, 0.22);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 60;
-  border-bottom: 1px solid var(--line);
-  background: rgba(7, 5, 6, 0.9);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--pen-line);
+  background: var(--paper);
+  color: var(--pen);
 }
 
 .hud__in {
@@ -197,8 +200,8 @@ main,
   height: 48px;
 }
 
-/* The word above the page: white cubes on the dark glass, no plate. The
-   canvas draws it; the pixel line stays for the no-JS page. */
+/* The word above the page: ink on a paper label, no plate around it. The
+   canvas draws it; the plain line stays for the no-JS page. */
 .hud__word {
   position: relative;
   height: var(--word-h);
@@ -219,14 +222,14 @@ main,
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--pixel);
-  font-size: clamp(19px, 6.2vw, 54px);
-  font-weight: 700;
+  font-family: "Saira Stencil One", var(--display);
+  font-size: clamp(24px, 6.6vw, 78px);
+  font-weight: 400;
+  font-synthesis: none;
   line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
   white-space: nowrap;
-  color: #f7f2ec;
+  color: var(--pen);
   pointer-events: none;
 }
 
@@ -261,14 +264,14 @@ html.words .hud__type {
   line-height: 1;
 }
 
-.hud__name { color: var(--ink); }
+.hud__name { color: var(--pen); }
 .hud__name span { color: var(--blood); }
 
 .hud__tag {
   padding-left: 10px;
   margin-left: 2px;
-  border-left: 1px solid var(--line-2);
-  color: var(--muted);
+  border-left: 1px solid var(--pen-line);
+  color: var(--pen-mute);
   font-size: 9px;
 }
 
@@ -284,7 +287,7 @@ html.words .hud__type {
   font-size: 9px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--pen-mute);
   padding: 6px 0;
   transition: color 0.2s ease;
 }
@@ -300,17 +303,17 @@ html.words .hud__type {
   transition: right 0.25s ease;
 }
 
-.hud__nav a:hover { color: var(--ink); }
+.hud__nav a:hover { color: var(--pen); }
 .hud__nav a:hover::after { right: 0; }
-.hud__nav a.is-here { color: var(--blood-hi); }
+.hud__nav a.is-here { color: var(--blood); }
 
 .snd {
   display: inline-flex;
   align-items: center;
   gap: 9px;
   padding: 9px 12px;
-  border: 1px solid var(--line);
-  color: var(--ink);
+  border: 1px solid var(--pen-line);
+  color: var(--pen);
   font-family: var(--pixel);
   font-size: 9px;
   letter-spacing: 0.06em;
@@ -321,7 +324,7 @@ html.words .hud__type {
 
 .snd:hover {
   border-color: var(--blood);
-  color: var(--blood-hi);
+  color: var(--blood);
   background: rgba(176, 31, 58, 0.07);
 }
 
@@ -341,7 +344,7 @@ html.words .hud__type {
 }
 
 .snd[aria-pressed="true"] {
-  color: var(--blood-hi);
+  color: var(--blood);
   border-color: rgba(176, 31, 58, 0.55);
 }
 
@@ -1356,7 +1359,7 @@ html.words .hud__type {
 }
 
 @media (max-width: 560px) {
-  :root { --word-h: 44px; --hud-h: 94px; }
+  :root { --word-h: 48px; --hud-h: 97px; }
 
   .hero__meta { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .hero__meta div { display: flex; align-items: baseline; gap: 10px; grid-column: auto; }
