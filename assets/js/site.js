@@ -688,4 +688,352 @@
 
     countEl.textContent = String(visits).padStart(6, "0");
   }
+  /* ---------------- masthead: a wall of cubes that names the page ---------------- */
+  /* The line above the page is built from small white cubes. It stays on
+     screen and follows the sections: the name at the top, then ARCHIVE,
+     RELEASES and so on. On a change every cube turns on its own beat, so the
+     word looks rebuilt, not swapped. */
+
+  var wordCanvas = $("[data-wordmark]");
+  var wordHead = $(".hud");
+  var wordCtx = wordCanvas && wordCanvas.getContext ? wordCanvas.getContext("2d") : null;
+
+  if (wordCanvas && wordHead && wordCtx) {
+    /* A stencil face after the reference: heavy six-cell letters with thin
+       slots cut through the mass, and a light one-cell I and L among them.
+       "#" is a block, "-" a thin bar. */
+    var CUBE = {
+      A: [".####.", ".####.", "##..##", "##..##", "##--##", "##..##", "##..##"],
+      C: [".####.", "######", "##....", "##....", "##....", "######", ".####."],
+      E: ["######", "######", "##....", "##----", "##....", "######", "######"],
+      F: ["######", "######", "##....", "##----", "##....", "##....", "##...."],
+      H: ["##..##", "##..##", "##..##", "##--##", "##..##", "##..##", "##..##"],
+      I: ["#", "#", "#", "#", "#", "#", "#"],
+      K: ["##....", "##....", "##..##", "##.##.", "####..", "##.##.", "##..##"],
+      L: ["#...", "#...", "#...", "#...", "#...", "####", "####"],
+      M: ["##..##", "###.##", "######", "##..##", "##..##", "##..##", "##..##"],
+      N: ["##..##", "###.##", "###.##", "######", "##.###", "##.###", "##..##"],
+      O: [".####.", "######", "##..##", "##..##", "##..##", "######", ".####."],
+      R: ["#####.", "##..##", "##..##", "#####.", "##.##.", "##..##", "##..##"],
+      S: [".#####", "######", "##....", ".####.", "....##", "######", "#####."],
+      T: ["######", "######", "..##..", "..##..", "..##..", "..##..", "..##.."],
+      U: ["##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."],
+      V: ["##..##", "##..##", "##..##", "##..##", "######", ".####.", "..##.."],
+      Y: ["##..##", "##..##", "##..##", "######", "..##..", "..##..", "..##.."],
+      Z: ["######", "....##", "...##.", "..##..", ".##...", "##....", "######"]
+    };
+    var CUBE_CODE = { ".": 0, "#": 1, "-": 2 };
+    var CUBE_THIN = 0.6;
+    var WORD_TOP = "KYRYLO KUZMENKO";
+    var WORD_LIST = [WORD_TOP, "ARCHIVE", "RELEASES", "STACK", "MANIFESTO", "CONTACT"];
+    var WORD_MS = 660;
+    var CUBE_INK = "#f7f2ec";
+    var CUBE_SIDE = "#a7b1b7";
+
+    var wordCache = {};
+    var wordColsMax = 0;
+    var wordCell = 0;
+    var wordX = 0;
+    var wordY = 0;
+    var wordH = 0;
+    var wordDpr = 1;
+    var wordFrom = null;
+    var wordTo = WORD_TOP;
+    var wordStart = 0;
+    var wordFrame = 0;
+    var wordQueued = false;
+    var wordResize = 0;
+    var wordSections = [];
+    var wordTiles = [];
+    var wordDrawn = 0;
+    var wordStill = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
+    var wordCols = function (text) {
+      if (wordCache[text]) return wordCache[text];
+
+      var cols = [];
+      var parts = text.split(" ");
+      var p;
+      var i;
+      var c;
+      var r;
+      var g;
+
+      for (p = 0; p < parts.length; p += 1) {
+        if (p) {
+          for (i = 0; i < 4; i += 1) cols.push(null);
+        }
+
+        for (i = 0; i < parts[p].length; i += 1) {
+          if (i) cols.push(null);
+          g = CUBE[parts[p].charAt(i)];
+          if (!g) continue;
+
+          var glyphW = g[0].length;
+
+          for (c = 0; c < glyphW; c += 1) {
+            var col = [];
+            for (r = 0; r < 7; r += 1) col.push(CUBE_CODE[g[r].charAt(c)] || 0);
+            cols.push(col);
+          }
+        }
+      }
+
+      wordCache[text] = cols;
+      return cols;
+    };
+
+    WORD_LIST.forEach(function (text) {
+      var cols = wordCols(text);
+      if (cols.length > wordColsMax) wordColsMax = cols.length;
+    });
+    /* Fixed grain for the whole wall: each cell keeps its own width, height
+       and offsets, so the letters look cut from uneven little slabs. The
+       same cell keeps the same grain in every word, like real pieces. */
+    var wordHash = function (c, r, salt) {
+      var n = Math.sin(c * 127.1 + r * 311.7 + salt * 91.3) * 43758.5453;
+      return n - Math.floor(n);
+    };
+
+    var wordBuildTiles = function () {
+      wordTiles = [];
+
+      for (var c = 0; c < wordColsMax; c += 1) {
+        for (var r = 0; r < 7; r += 1) {
+          var a = wordHash(c, r, 1);
+          var b = wordHash(c, r, 2);
+          var d = wordHash(c, r, 3);
+          var e = wordHash(c, r, 4);
+          var chip = wordHash(c, r, 5) < 0.004;
+          var w = wordCell * (chip ? 0.82 : 0.96 + a * 0.04);
+          var h = wordCell * (chip ? 0.82 : 0.95 + b * 0.05);
+
+          wordTiles.push({
+            w: Math.max(0.8, w),
+            h: Math.max(0.8, h),
+            dx: (d - 0.5) * wordCell * 0.06,
+            dy: (e - 0.5) * wordCell * 0.05
+          });
+        }
+      }
+    };
+
+    var wordSizeNow = function () {
+      var wide = wordCanvas.clientWidth;
+      if (wide < 40 || !wordColsMax) return false;
+
+      wordDpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+
+      var cell = wide / wordColsMax;
+      cell = Math.floor(cell * wordDpr) / wordDpr;
+      if (cell < 2) cell = 2;
+
+      var cap = cell * 7;
+      var pad = Math.max(6, Math.round(cell * 0.5 * wordDpr) / wordDpr);
+      var height = Math.ceil(cap + pad * 2);
+
+      wordCell = cell;
+      wordH = height;
+      wordX = (wide - wordColsMax * cell) / 2;
+      wordY = (height - cap) / 2;
+      wordBuildTiles();
+
+      wordHead.style.setProperty("--word-h", height + "px");
+
+      var total = Math.round(wordHead.getBoundingClientRect().height);
+      document.documentElement.style.setProperty("--hud-h", total + "px");
+
+      var cw = Math.round(wide * wordDpr);
+      var ch = Math.round(height * wordDpr);
+
+      if (wordCanvas.width !== cw || wordCanvas.height !== ch) {
+        wordCanvas.width = cw;
+        wordCanvas.height = ch;
+      }
+
+      wordCtx.setTransform(wordDpr, 0, 0, wordDpr, 0, 0);
+      return true;
+    };
+
+    /* A cube seen from the front: the face narrows to a line, the side turns
+       into view, the face comes back. All cells use the same turn. */
+    var wordCube = function (x, y, w, h, angle, alpha) {
+      if (alpha <= 0.015 || w <= 0.3 || h <= 0.3) return;
+
+      var ctx = wordCtx;
+      var front = w * Math.abs(Math.cos(angle));
+      var side = w * Math.abs(Math.sin(angle));
+      var top = y + (wordCell - h) / 2;
+      var left = x + wordCell / 2 - (front + side) / 2;
+
+      ctx.globalAlpha = alpha;
+
+      if (side > 0.25) {
+        ctx.fillStyle = CUBE_SIDE;
+        ctx.fillRect(left, top, side, h);
+      }
+
+      if (front > 0.25) {
+        ctx.fillStyle = CUBE_INK;
+        ctx.fillRect(left + side, top, front, h);
+      }
+
+      ctx.globalAlpha = 1;
+    };
+
+    var wordDraw = function (now) {
+      if (!wordCell) return;
+
+      var ctx = wordCtx;
+      var toCols = wordCols(wordTo);
+      var fromCols = wordFrom ? wordCols(wordFrom) : null;
+      var toStart = Math.round((wordColsMax - toCols.length) / 2);
+      var fromStart = fromCols ? Math.round((wordColsMax - fromCols.length) / 2) : 0;
+      var live = wordFrom && now - wordStart < WORD_MS;
+      var T = live ? Math.max(0, (now - wordStart) / WORD_MS) : 1;
+      var calm = wordStill && wordStill.matches;
+
+      ctx.clearRect(0, 0, wordCanvas.clientWidth, wordH);
+
+      for (var c = 0; c < wordColsMax; c += 1) {
+        var p = live ? Math.min(1, Math.max(0, (T - (c / wordColsMax) * 0.34) / 0.62)) : 1;
+        var e = p * p * (3 - 2 * p);
+        var toC = c >= toStart && c < toStart + toCols.length ? toCols[c - toStart] : null;
+        var fromC = fromCols && c >= fromStart && c < fromStart + fromCols.length ? fromCols[c - fromStart] : null;
+
+        for (var r = 0; r < 7; r += 1) {
+          var was = fromC ? fromC[r] || 0 : 0;
+          var is = toC ? toC[r] || 0 : 0;
+          if (!was && !is) continue;
+
+          var tile = wordTiles[c * 7 + r];
+          var thin = Math.max(2, wordCell * CUBE_THIN);
+          var bob = calm ? 0 : Math.sin(now * 0.0011 + c * 0.42 + r * 0.2) * wordCell * 0.07;
+          var x = wordX + c * wordCell;
+          var y = wordY + r * wordCell + bob;
+
+          /* A block keeps its grain; a slot is exact and runs through the
+             cell whole, so the cuts stay straight while the mass is rough. */
+          var fromW = was === 2 ? wordCell : tile.w;
+          var fromH = was === 2 ? thin : tile.h;
+          var toW = is === 2 ? wordCell : tile.w;
+          var toH = is === 2 ? thin : tile.h;
+          var fromDx = was === 1 ? tile.dx : 0;
+          var fromDy = was === 1 ? tile.dy : 0;
+          var toDx = is === 1 ? tile.dx : 0;
+          var toDy = is === 1 ? tile.dy : 0;
+
+          if (was && is) {
+            /* A cube that stays lit only rocks and lifts: it keeps the word
+               readable while the wave passes through. */
+            var wx = fromW + (toW - fromW) * e;
+            var hy = fromH + (toH - fromH) * e;
+            var dx = fromDx + (toDx - fromDx) * e;
+            var dy = fromDy + (toDy - fromDy) * e;
+            wordCube(x + dx, y + dy - Math.sin(e * Math.PI) * wordCell * 0.3, wx, hy, Math.sin(e * Math.PI) * 0.5, 1);
+          } else if (was) {
+            wordCube(x + fromDx, y + fromDy, fromW * (1 - e * 0.82), fromH * (1 - e * 0.82), e * Math.PI * 0.5, 1 - e);
+          } else {
+            wordCube(x + toDx, y + toDy, toW * (0.22 + e * 0.78), toH * (0.22 + e * 0.78), (1 - e) * Math.PI * 0.5, e);
+          }
+        }
+      }
+    };
+    var wordPick = function () {
+      var line = (window.innerHeight || 700) * 0.44;
+      var text = WORD_TOP;
+
+      for (var i = 0; i < wordSections.length; i += 1) {
+        if (wordSections[i].el.getBoundingClientRect().top <= line) text = wordSections[i].word;
+      }
+
+      /* The last section is short: the page stops before its top reaches the
+         line, so near the bottom the page names it. */
+      if (wordSections.length) {
+        var last = wordSections[wordSections.length - 1].el;
+        var atEnd = window.innerHeight + (window.pageYOffset || 0) >= document.documentElement.scrollHeight - 4;
+
+        if (atEnd || last.getBoundingClientRect().top <= (window.innerHeight || 700) * 0.62) {
+          text = wordSections[wordSections.length - 1].word;
+        }
+      }
+
+      return text;
+    };
+
+    var wordStep = function (now) {
+      wordFrame = 0;
+
+      if (wordFrom && now - wordStart >= WORD_MS) wordFrom = null;
+
+      if (!wordFrom && now - wordDrawn < 34) {
+        wordFrame = requestAnimationFrame(wordStep);
+        return;
+      }
+
+      wordDrawn = now;
+      wordDraw(now);
+
+      if (!(wordStill && wordStill.matches)) {
+        wordFrame = requestAnimationFrame(wordStep);
+      }
+    };
+
+    var wordSet = function (text) {
+      if (!text || text === wordTo) return;
+
+      if (wordStill && wordStill.matches) {
+        wordFrom = null;
+        wordTo = text;
+        wordDraw(performance.now());
+        return;
+      }
+
+      wordFrom = wordTo;
+      wordTo = text;
+      wordStart = performance.now();
+
+      if (!wordFrame) wordFrame = requestAnimationFrame(wordStep);
+    };
+
+    var wordCheck = function () {
+      if (wordQueued) return;
+      wordQueued = true;
+      requestAnimationFrame(function () {
+        wordQueued = false;
+        wordSet(wordPick());
+      });
+    };
+
+    [["archive", "ARCHIVE"], ["work", "RELEASES"], ["stack", "STACK"], ["manifesto", "MANIFESTO"], ["contact", "CONTACT"]].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (el) wordSections.push({ el: el, word: pair[1] });
+    });
+
+    if (wordSizeNow()) {
+      wordTo = wordPick();
+      wordDrawn = performance.now();
+      wordDraw(wordDrawn);
+
+      if (!(window.matchMedia && window.matchMedia("(forced-colors: active)").matches)) {
+        document.documentElement.classList.add("words");
+      }
+
+      if (!(wordStill && wordStill.matches)) {
+        wordFrame = requestAnimationFrame(wordStep);
+      }
+    }
+
+    window.addEventListener("scroll", wordCheck, { passive: true });
+
+    window.addEventListener("resize", function () {
+      if (wordResize) return;
+      wordResize = requestAnimationFrame(function () {
+        wordResize = 0;
+        if (!wordSizeNow()) return;
+        wordDraw(performance.now());
+        wordCheck();
+      });
+    });
+  }
 })();

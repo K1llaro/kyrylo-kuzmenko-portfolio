@@ -10,8 +10,7 @@ Personal site. Black glass, burgundy, pixel art and a soundtrack that is generat
 | --- | --- |
 | `index.html` | The page. All sections. |
 | `assets/css/site.css` | All styles. Colours and fonts are at the top. |
-| `assets/js/site.js` | Pixel field, scroll reveal, pixel art, tracker, sound UI. |
-| `assets/js/masthead.js` | The paper label word and its section changes. |
+| `assets/js/site.js` | Pixel field, masthead word, scroll reveal, pixel art, tracker, sound UI. |
 | `assets/js/tape.js` | The loop. Built with the Web Audio API. No audio files. |
 | `assets/favicon.svg` | Browser icon. |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are. |
@@ -23,8 +22,8 @@ Personal site. Black glass, burgundy, pixel art and a soundtrack that is generat
 - The signal under the hero is drawn from maths. When the loop plays, it shows the live waveform.
 - To change the loop, edit `CHORDS` and `BPM` at the top of `assets/js/tape.js`.
 - The project cards are sample entries. Replace them in the `#work` section.
-- Fonts: Saira Stencil One (masthead), Space Grotesk, JetBrains Mono, Silkscreen and VT323, from Google Fonts.
-- The masthead is a paper label with the word set in Saira Stencil One, ink on cream. It stays on screen, turns into the name of the section you are in, and the letters flip one after another in a soft wave. Without JavaScript it is a plain line.
+- Fonts: Space Grotesk, JetBrains Mono, Silkscreen and VT323, from Google Fonts.
+- The masthead is a wall of white cubes in a stencil face: heavy letters with thin slots cut through them, and a light I and L. It stays on screen, turns into the name of the section you are in, and the cubes spin and move to rebuild the word. Without JavaScript it is a plain pixel line.
 
 ## Publish on GitHub Pages
 
