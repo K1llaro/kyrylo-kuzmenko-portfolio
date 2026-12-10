@@ -429,7 +429,10 @@ main,
   grid-template-columns: minmax(0, 1fr);
 }
 
-.hero__copy { max-width: 1000px; }
+.hero__copy {
+  max-width: none;
+  container-type: inline-size;
+}
 
 .kicker {
   display: inline-flex;
@@ -453,24 +456,26 @@ main,
 .kicker__slash { color: var(--blood-hi); }
 
 .hero__title {
-  margin: 0.36em 0 0 -0.02em;
+  margin: 0.3em 0 0;
   font-family: var(--display);
-  font-weight: 300;
-  font-size: clamp(3rem, 8.6vw, 7.7rem);
+  font-weight: 700;
+  font-size: min(calc((100vw - var(--pad) * 2) / 4.76), 260px);
+  font-size: min(calc(100cqw / 4.76), 260px);
   line-height: 0.84;
   letter-spacing: -0.055em;
   text-transform: uppercase;
 }
 
 .hero__first,
-.hero__last { display: block; opacity: 1; }
+.hero__last { display: block; white-space: nowrap; opacity: 1; }
+
+.hero__first { letter-spacing: 0.18em; }
 
 .hero__last {
   position: relative;
   font-weight: 700;
   color: var(--blood);
   letter-spacing: -0.062em;
-  margin-left: -0.025em;
   padding-bottom: 0.04em;
   text-shadow: 0 0 60px rgba(176, 31, 58, 0.3);
 }
@@ -1405,14 +1410,12 @@ main,
 
 @media (max-height: 860px) and (min-width: 961px) {
   .hero { padding-top: calc(var(--hud-h) + 26px); }
-  .hero__title { font-size: clamp(2.8rem, 7vw, 6.2rem); }
   .hero__meta { margin-top: 26px; padding-top: 16px; }
   .hero__cta { margin-top: 22px; }
   .osc { height: 76px; margin-top: 24px; }
 }
 
 @media (max-width: 400px) {
-  .hero__title { font-size: clamp(3rem, 14.6vw, 4.4rem); }
   .btn { padding: 14px 16px; font-size: 9px; }
 }
 
