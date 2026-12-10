@@ -987,18 +987,24 @@
     window.addEventListener("scroll", wordCheck, { passive: true });
 
     /* The masthead opens over the screen while the page sits at the top and
-       folds back into the bar on the first scroll. */
+       folds back into the bar on the first scroll. The page below is inert
+       while the cover is up, so the keyboard cannot reach it. */
     var hudOpen = document.documentElement.classList.contains("hud-open");
+    var hudBelow = [document.getElementById("main"), document.querySelector(".foot")];
 
     var hudState = function () {
       var open = (window.pageYOffset || 0) < 24;
       if (open === hudOpen) return;
       hudOpen = open;
       document.documentElement.classList.toggle("hud-open", open);
+      hudBelow.forEach(function (el) { if (el) el.inert = open; });
     };
 
     window.addEventListener("scroll", hudState, { passive: true });
-    hudState();
+    hudBelow.forEach(function (el) { if (el) el.inert = hudOpen; });
+
+    /* A deep link to a section opens on that section, not on the cover. */
+    if (!location.hash || location.hash === "#top") hudState();
 
     window.addEventListener("resize", function () {
       if (wordResize) return;
