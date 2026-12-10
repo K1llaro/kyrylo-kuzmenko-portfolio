@@ -10,9 +10,8 @@ Personal site. Black glass, burgundy, pixel art and a soundtrack that is generat
 | --- | --- |
 | `index.html` | The page. All sections. |
 | `assets/css/site.css` | All styles. Colours and fonts are at the top. |
-| `assets/js/site.js` | Pixel field, boot screen, scroll reveal, pixel art, toolkit badge, tracker. |
+| `assets/js/site.js` | Pixel field, masthead word, scroll reveal, pixel art, tracker, sound UI. |
 | `assets/js/tape.js` | The loop. Built with the Web Audio API. No audio files. |
-| `assets/img/chrome.jpg` | Chrome photo. The hero name uses it as the metal. |
 | `assets/favicon.svg` | Browser icon. |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are. |
 
@@ -23,8 +22,8 @@ Personal site. Black glass, burgundy, pixel art and a soundtrack that is generat
 - The signal under the hero is drawn from maths. When the loop plays, it shows the live waveform.
 - To change the loop, edit `CHORDS` and `BPM` at the top of `assets/js/tape.js`.
 - The project cards are sample entries. Replace them in the `#work` section.
-- Fonts: Anton (the hero name, bent into one line), Space Grotesk, JetBrains Mono, Silkscreen and VT323, from Google Fonts.
-- The hero name is real text. A WebGL shader reads the letters as a height map, bends a dark seam along every letter and fills them with the chrome photo. Without WebGL the CSS gradient takes over.
+- Fonts: Space Grotesk, JetBrains Mono, Silkscreen and VT323, from Google Fonts.
+- The masthead is a wall of white cubes. It stays on screen, turns into the name of the section you are in, and the cubes spin and move to rebuild the word. Without JavaScript it is a plain pixel line.
 
 ## Publish on GitHub Pages
 

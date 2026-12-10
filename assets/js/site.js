@@ -688,638 +688,330 @@
 
     countEl.textContent = String(visits).padStart(6, "0");
   }
+  /* ---------------- masthead: a wall of cubes that names the page ---------------- */
+  /* The line above the page is built from small white cubes. It stays on
+     screen and follows the sections: the name at the top, then ARCHIVE,
+     RELEASES and so on. On a change every cube turns on its own beat, so the
+     word looks rebuilt, not swapped. */
 
-  /* ---------------- hero name: one line, bent into a bow ---------------- */
-  var arcBox = $("[data-arc]");
+  var wordCanvas = $("[data-wordmark]");
+  var wordHead = $(".hud");
+  var wordCtx = wordCanvas && wordCanvas.getContext ? wordCanvas.getContext("2d") : null;
 
-  if (arcBox) {
-    var arcTitle = $(".hero__title", arcBox);
-    var arcLine = $(".hero__arc", arcBox);
-    var arcProbe = document.createElement("canvas").getContext("2d");
-    var ARC = { scale: 0.54, curve: 0.05, gap: 0.022, tilt: 11, max: 320 };
-    var arcSlots = [];
-    var arcSplit = false;
-    var arcFont = "";
-    var arcFace = { style: "normal", weight: "400", family: '"Anton", sans-serif' };
-    var arcGeom = null;
-    var arcPaint = null;
-    var arcCanvas = null;
-    var arcGL = null;
-    var arcProg = null;
-    var arcLoc = {};
-    var arcMaskCv = null;
-    var arcHCv = null;
-    var arcOutCv = null;
-    var arcTexMask = null;
-    var arcTexH = null;
-    var arcTexChrome = null;
-    var arcTexRing = null;
-    var arcTexReady = false;
-    var arcTexSent = false;
-    var arcOffX = 0;
-    var arcOffY = 0;
-    var arcBlur = 12;
-    var arcChromeTex = null;
-
-    var arcFontNow = function () {
-      if (arcTitle) {
-        var cs = window.getComputedStyle(arcTitle);
-        arcFace = { style: cs.fontStyle, weight: cs.fontWeight, family: cs.fontFamily };
-      }
-      return arcFace.style + " " + arcFace.weight + " 100px " + arcFace.family;
+  if (wordCanvas && wordHead && wordCtx) {
+    /* Six columns by seven rows, two cells for a stem: heavy, square and
+       close to the block letters of the reference. */
+    var CUBE = {
+      A: ["011110", "111111", "110011", "110011", "111111", "110011", "110011"],
+      C: ["011110", "111111", "110000", "110000", "110000", "111111", "011110"],
+      E: ["111111", "110000", "110000", "111110", "110000", "110000", "111111"],
+      F: ["111111", "110000", "110000", "111110", "110000", "110000", "110000"],
+      H: ["110011", "110011", "110011", "111111", "110011", "110011", "110011"],
+      I: ["111111", "001100", "001100", "001100", "001100", "001100", "111111"],
+      K: ["110011", "110110", "111100", "111000", "111100", "110110", "110011"],
+      L: ["110000", "110000", "110000", "110000", "110000", "110000", "111111"],
+      M: ["110011", "111111", "111111", "110011", "110011", "110011", "110011"],
+      N: ["110011", "111011", "111011", "111111", "110111", "110111", "110011"],
+      O: ["011110", "111111", "110011", "110011", "110011", "111111", "011110"],
+      R: ["111110", "110011", "110011", "111110", "111100", "110110", "110011"],
+      S: ["011111", "111111", "110000", "011110", "000011", "111111", "111110"],
+      T: ["111111", "001100", "001100", "001100", "001100", "001100", "001100"],
+      U: ["110011", "110011", "110011", "110011", "110011", "111111", "011110"],
+      V: ["110011", "110011", "110011", "110011", "110011", "011110", "001100"],
+      Y: ["110011", "110011", "110011", "011110", "001100", "001100", "001100"],
+      Z: ["111111", "111111", "000110", "001100", "011000", "111111", "111111"]
     };
+    var WORD_TOP = "KYRYLO KUZMENKO";
+    var WORD_LIST = [WORD_TOP, "ARCHIVE", "RELEASES", "STACK", "MANIFESTO", "CONTACT"];
+    var WORD_MS = 660;
+    var CUBE_INK = "#f7f2ec";
+    var CUBE_SIDE = "#a7b1b7";
 
-    var arcWidth = function (ch) {
-      if (!arcProbe) return 55;
-      arcProbe.font = arcFont;
-      return arcProbe.measureText(ch).width;
-    };
+    var wordCache = {};
+    var wordColsMax = 0;
+    var wordCell = 0;
+    var wordX = 0;
+    var wordY = 0;
+    var wordH = 0;
+    var wordDpr = 1;
+    var wordFrom = null;
+    var wordTo = WORD_TOP;
+    var wordStart = 0;
+    var wordFrame = 0;
+    var wordQueued = false;
+    var wordResize = 0;
+    var wordSections = [];
+    var wordTiles = [];
+    var wordDrawn = 0;
+    var wordStill = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
-    var arcBuild = function () {
-      if (!arcTitle || !arcLine || arcSplit) return;
+    var wordCols = function (text) {
+      if (wordCache[text]) return wordCache[text];
 
-      var text = arcLine.textContent.replace(/\s+/g, " ").trim();
-      if (!text) return;
-
-      arcFont = arcFontNow();
-
-      var word = 0;
-      arcLine.textContent = "";
-      arcSlots = [];
-
-      Array.prototype.forEach.call(text, function (ch) {
-        if (ch === " ") {
-          word += 1;
-          var space = document.createElement("span");
-          space.className = "hero__arc-space";
-          space.textContent = " ";
-          space.setAttribute("aria-hidden", "true");
-          arcLine.appendChild(space);
-          arcSlots.push({ ch: ch, el: space, space: true, last: false });
-          return;
-        }
-
-        var el = document.createElement("i");
-        el.textContent = ch;
-        el.setAttribute("aria-hidden", "true");
-        el.className = word === 0 ? "is-word-first" : "is-word-last";
-        arcLine.appendChild(el);
-        arcSlots.push({ ch: ch, el: el, space: false, last: word > 0 });
-      });
-
-      arcSplit = true;
-    };
-
-    var arcLayout = function () {
-      if (!arcSplit || !arcTitle) return;
-
-      var avail = arcTitle.clientWidth;
-      if (avail < 80) return;
-
-      var n = arcSlots.length;
-      var gap = ARC.gap * 100;
-      var widths = arcSlots.map(function (slot) { return Math.max(1, arcWidth(slot.ch)); });
-      var scales = widths.map(function () { return 1; });
-      var spaceIndex = 0;
-      var lefts = [];
-      var centers = [];
-      var dys = [];
-      var angs = [];
-      var laid = 0;
-      var spaceCenter = 0;
-      var firstCenter = 0;
-      var lastCenter = 0;
-      var pass;
+      var cols = [];
+      var parts = text.split(" ");
+      var p;
       var i;
+      var c;
+      var r;
+      var g;
 
-      for (i = 0; i < n; i += 1) {
-        if (arcSlots[i].space) { spaceIndex = i; break; }
-      }
-
-      /* The pinch sits on the gap between the names. The middle letters
-         shrink, so the line gets shorter: repeat until sizes and width agree. */
-      for (pass = 0; pass < 4; pass += 1) {
-        laid = 0;
-        lefts = [];
-        centers = [];
-
-        for (i = 0; i < n; i += 1) {
-          if (i) laid += gap;
-          lefts.push(laid);
-          var w = widths[i] * scales[i];
-          centers.push(laid + w / 2);
-          laid += w;
+      for (p = 0; p < parts.length; p += 1) {
+        if (p) {
+          for (i = 0; i < 4; i += 1) cols.push(null);
         }
 
-        spaceCenter = centers[spaceIndex];
-        firstCenter = centers[0];
-        lastCenter = centers[n - 1];
+        for (i = 0; i < parts[p].length; i += 1) {
+          if (i) cols.push(null);
+          g = CUBE[parts[p].charAt(i)];
+          if (!g) continue;
 
-        for (i = 0; i < n; i += 1) {
-          var t = centers[i] < spaceCenter
-            ? (centers[i] - spaceCenter) / Math.max(1, spaceCenter - firstCenter)
-            : (centers[i] - spaceCenter) / Math.max(1, lastCenter - spaceCenter);
-          scales[i] = ARC.scale + (1 - ARC.scale) * Math.pow(Math.abs(t), 1.15);
+          for (c = 0; c < 6; c += 1) {
+            var col = [];
+            for (r = 0; r < 7; r += 1) col.push(g[r].charAt(c) === "1" ? 1 : 0);
+            cols.push(col);
+          }
         }
       }
 
-      /* One last pass with the final sizes. */
-      laid = 0;
-      lefts = [];
-      centers = [];
-
-      for (i = 0; i < n; i += 1) {
-        if (i) laid += gap;
-        lefts.push(laid);
-        var w2 = widths[i] * scales[i];
-        centers.push(laid + w2 / 2);
-        laid += w2;
-      }
-
-      spaceCenter = centers[spaceIndex];
-      firstCenter = centers[0];
-      lastCenter = centers[n - 1];
-
-      var fs = Math.min(((avail * 0.94) / laid) * 100, ARC.max);
-      var k = fs / 100;
-
-      /* Line the letters up by the middle of their capitals, not by the
-         font box, so the small middle letters sit on the same axis. */
-      var capTop = 0.72;
-      var capGap = 0;
-      var fa = 80;
-      var fd = 20;
-
-      if (arcProbe) {
-        arcProbe.font = arcFont;
-        var hm = arcProbe.measureText("H");
-        fa = hm.fontBoundingBoxAscent || 80;
-        fd = hm.fontBoundingBoxDescent || 20;
-        var ca = hm.actualBoundingBoxAscent || 72;
-        var cd = hm.actualBoundingBoxDescent || 0;
-        capTop = (ca + cd) / 100;
-        capGap = (fa - fd + cd - ca) / 2;
-      }
-
-      var height = fs * (capTop + 0.14 + ARC.curve);
-      var midY = height / 2;
-
-      arcTitle.style.fontSize = fs + "px";
-      arcTitle.style.height = height + "px";
-
-      for (i = 0; i < n; i += 1) {
-        var slot = arcSlots[i];
-        if (!slot.el) continue;
-
-        var t2 = centers[i] < spaceCenter
-          ? (centers[i] - spaceCenter) / Math.max(1, spaceCenter - firstCenter)
-          : (centers[i] - spaceCenter) / Math.max(1, lastCenter - spaceCenter);
-        var s = scales[i];
-        var angle = ARC.tilt * t2;
-        var dy = (midY - fs / 2) - ARC.curve * fs * (1 - t2 * t2) - capGap * k;
-
-        if (slot.space) {
-          slot.el.style.width = ((widths[i] * s + gap) * k).toFixed(2) + "px";
-          dys[i] = 0;
-          angs[i] = 0;
-          continue;
-        }
-
-        slot.el.style.marginRight = (-(widths[i] - widths[i] * s) + (i === n - 1 ? 0 : gap)) * k + "px";
-        slot.el.style.transform =
-          "translateY(" + dy.toFixed(2) + "px) rotate(" + angle.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
-
-        dys[i] = dy;
-        angs[i] = angle;
-      }
-
-      arcGeom = {
-        fs: fs,
-        k: k,
-        shift: Math.max(0, (avail - laid * k) / 2),
-        fa: fa,
-        fd: fd,
-        cap: capTop,
-        family: arcFace.family,
-        weight: arcFace.weight,
-        style: arcFace.style,
-        lefts: lefts,
-        widths: widths,
-        scales: scales,
-        dys: dys,
-        angs: angs,
-        slots: arcSlots
-      };
-
-      if (arcPaint) arcPaint(arcGeom);
+      wordCache[text] = cols;
+      return cols;
     };
 
-    /* ---------------- chrome paint ---------------- */
-    /* The line is rasterised twice: a colour mask and a blurred height map.
-       The shader reads the height as a bevel, reflects a banded sky off it
-       and adds rim light, so the letters read as polished metal. The DOM
-       letters stay for layout, selection and the no-WebGL fallback. */
-
-    var ARC_VS = [
-      "attribute vec2 aPos;",
-      "varying vec2 vUv;",
-      "void main() {",
-      "  vUv = aPos * 0.5 + 0.5;",
-      "  gl_Position = vec4(aPos, 0.0, 1.0);",
-      "}"
-    ].join("\n");
-
-    var ARC_FS = [
-      "#ifdef GL_FRAGMENT_PRECISION_HIGH",
-      "precision highp float;",
-      "#else",
-      "precision mediump float;",
-      "#endif",
-      "varying vec2 vUv;",
-      "uniform sampler2D uMask;",
-      "uniform sampler2D uHeight;",
-      "uniform sampler2D uChrome;",
-      "uniform sampler2D uRing;",
-      "uniform float uDetail;",
-      "uniform vec2 uStep;",
-      "uniform vec2 uSize;",
-      "uniform vec2 uBand;",
-      "uniform float uSlope;",
-
-      "vec3 ramp(float t) {",
-      "  vec3 c = vec3(1.00, 1.00, 1.00);",
-      "  c = mix(c, vec3(0.72, 0.86, 0.99), smoothstep(0.08, 0.16, t));",
-      "  c = mix(c, vec3(0.42, 0.60, 0.78), smoothstep(0.32, 0.42, t));",
-      "  c = mix(c, vec3(0.10, 0.19, 0.29), smoothstep(0.54, 0.62, t));",
-      "  c = mix(c, vec3(0.44, 0.64, 0.86), smoothstep(0.70, 0.76, t));",
-      "  c = mix(c, vec3(1.00, 1.00, 1.00), smoothstep(0.84, 0.92, t));",
-      "  return c;",
-      "}",
-      "void main() {",
-      "  vec2 uv = vec2(vUv.x, 1.0 - vUv.y);",
-      "  float cov = texture2D(uMask, uv).a;",
-      "  if (cov < 0.004) discard;",
-      "  float hl = texture2D(uHeight, uv - vec2(uStep.x, 0.0)).a;",
-      "  float hr = texture2D(uHeight, uv + vec2(uStep.x, 0.0)).a;",
-      "  float ht = texture2D(uHeight, uv - vec2(0.0, uStep.y)).a;",
-      "  float hb = texture2D(uHeight, uv + vec2(0.0, uStep.y)).a;",
-      "  vec3 n = normalize(vec3((hl - hr) * uSlope, (hb - ht) * uSlope, 1.0));",
-      "  float tt = (uv.y - uBand.x) / max(uBand.y - uBand.x, 0.01);",
-      "  vec2 suv = vec2(0.01 + uv.x * 0.98, 0.28 + tt * 0.44);",
-      "  suv += vec2(n.x, -n.y) * 0.035;",
-      "  vec3 tex = texture2D(uChrome, suv).rgb;",
-      "  tex = pow(max(tex, 0.0), vec3(0.72));",
-      "  tex = tex * 1.02 + vec3(0.05, 0.07, 0.10);",
-      "  tex = max(tex, vec3(0.09, 0.12, 0.16));",
-      "  vec3 col = mix(ramp(tt), tex, uDetail);",
-      "  float tilt = n.x * -0.55 + n.y * 0.80;",
-      "  float hi = smoothstep(0.08, 0.42, tilt);",
-      "  float lo = smoothstep(0.05, 0.36, -tilt);",
-      "  col = mix(col, vec3(1.00, 1.00, 1.00), hi * 0.80);",
-      "  col = mix(col, vec3(0.00, 0.00, 0.00), lo * 0.70);",
-      "  float h0 = texture2D(uHeight, uv).a;",
-      "  col = mix(vec3(0.008, 0.012, 0.018), col, smoothstep(0.03, 0.16, h0));",
-      "  float ring = texture2D(uRing, uv).a;",
-      "  col = mix(col, vec3(0.006, 0.010, 0.016), clamp(ring, 0.0, 1.0) * 0.85);",
-      "  float spec = pow(1.0 - clamp(n.z, 0.0, 1.0), 6.0);",
-      "  col += spec * 0.20;",
-      "  col = clamp(col, 0.0, 1.0);",
-      "  gl_FragColor = vec4(col * cov, cov);",
-      "}"
-    ].join("\n");
-
-    var arcShader = function (type, src) {
-      var sh = arcGL.createShader(type);
-      if (!sh) return null;
-      arcGL.shaderSource(sh, src);
-      arcGL.compileShader(sh);
-      if (!arcGL.getShaderParameter(sh, arcGL.COMPILE_STATUS)) {
-        arcGL.deleteShader(sh);
-        return null;
-      }
-      return sh;
+    WORD_LIST.forEach(function (text) {
+      var cols = wordCols(text);
+      if (cols.length > wordColsMax) wordColsMax = cols.length;
+    });
+    /* Fixed grain for the whole wall: each cell keeps its own width, height
+       and offsets, so the letters look cut from uneven little slabs. The
+       same cell keeps the same grain in every word, like real pieces. */
+    var wordHash = function (c, r, salt) {
+      var n = Math.sin(c * 127.1 + r * 311.7 + salt * 91.3) * 43758.5453;
+      return n - Math.floor(n);
     };
 
-    var arcGlStart = function () {
-      if (arcProg) return true;
-      if (!arcCanvas || !arcGL) return false;
+    var wordBuildTiles = function () {
+      wordTiles = [];
 
-      var vs = arcShader(arcGL.VERTEX_SHADER, ARC_VS);
-      var fs = arcShader(arcGL.FRAGMENT_SHADER, ARC_FS);
-      if (!vs || !fs) return false;
+      for (var c = 0; c < wordColsMax; c += 1) {
+        for (var r = 0; r < 7; r += 1) {
+          var a = wordHash(c, r, 1);
+          var b = wordHash(c, r, 2);
+          var d = wordHash(c, r, 3);
+          var e = wordHash(c, r, 4);
+          var chip = wordHash(c, r, 5) < 0.015;
+          var w = wordCell * (chip ? 0.7 : 0.84 + a * 0.14);
+          var h = wordCell * (chip ? 0.7 : 0.82 + b * 0.16);
 
-      var prog = arcGL.createProgram();
-      arcGL.attachShader(prog, vs);
-      arcGL.attachShader(prog, fs);
-      arcGL.linkProgram(prog);
+          wordTiles.push({
+            w: Math.max(0.8, w),
+            h: Math.max(0.8, h),
+            dx: (d - 0.5) * wordCell * 0.12,
+            dy: (e - 0.5) * wordCell * 0.08
+          });
+        }
+      }
+    };
 
-      if (!arcGL.getProgramParameter(prog, arcGL.LINK_STATUS)) return false;
+    var wordSizeNow = function () {
+      var wide = wordCanvas.clientWidth;
+      if (wide < 40 || !wordColsMax) return false;
 
-      arcProg = prog;
-      arcGL.useProgram(prog);
+      wordDpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
 
-      arcLoc.mask = arcGL.getUniformLocation(prog, "uMask");
-      arcLoc.height = arcGL.getUniformLocation(prog, "uHeight");
-      arcLoc.step = arcGL.getUniformLocation(prog, "uStep");
-      arcLoc.band = arcGL.getUniformLocation(prog, "uBand");
-      arcLoc.chrome = arcGL.getUniformLocation(prog, "uChrome");
-      arcLoc.detail = arcGL.getUniformLocation(prog, "uDetail");
-      arcLoc.ring = arcGL.getUniformLocation(prog, "uRing");
-      arcLoc.size = arcGL.getUniformLocation(prog, "uSize");
-      arcLoc.slope = arcGL.getUniformLocation(prog, "uSlope");
+      var cell = wide / wordColsMax;
+      cell = Math.floor(cell * wordDpr) / wordDpr;
+      if (cell < 2) cell = 2;
 
-      var quad = arcGL.createBuffer();
-      arcGL.bindBuffer(arcGL.ARRAY_BUFFER, quad);
-      arcGL.bufferData(arcGL.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), arcGL.STATIC_DRAW);
+      var cap = cell * 7;
+      var pad = Math.max(6, Math.round(cell * 0.5 * wordDpr) / wordDpr);
+      var height = Math.ceil(cap + pad * 2);
 
-      var at = arcGL.getAttribLocation(prog, "aPos");
-      arcGL.enableVertexAttribArray(at);
-      arcGL.vertexAttribPointer(at, 2, arcGL.FLOAT, false, 0, 0);
+      wordCell = cell;
+      wordH = height;
+      wordX = (wide - wordColsMax * cell) / 2;
+      wordY = (height - cap) / 2;
+      wordBuildTiles();
 
-      arcGL.disable(arcGL.DEPTH_TEST);
-      arcGL.enable(arcGL.BLEND);
-      arcGL.blendFunc(arcGL.ONE, arcGL.ONE_MINUS_SRC_ALPHA);
-      arcGL.clearColor(0, 0, 0, 0);
+      wordHead.style.setProperty("--word-h", height + "px");
 
+      var total = Math.round(wordHead.getBoundingClientRect().height);
+      document.documentElement.style.setProperty("--hud-h", total + "px");
+
+      var cw = Math.round(wide * wordDpr);
+      var ch = Math.round(height * wordDpr);
+
+      if (wordCanvas.width !== cw || wordCanvas.height !== ch) {
+        wordCanvas.width = cw;
+        wordCanvas.height = ch;
+      }
+
+      wordCtx.setTransform(wordDpr, 0, 0, wordDpr, 0, 0);
       return true;
     };
 
-    /* Draw every letter once, in the same place and shape the CSS puts it.
-       The stroke is a little fat, which rounds the corners like poured metal. */
-    var arcLetterPass = function (ctx, geom, colorOf) {
-      var fs = geom.fs;
-      var k = geom.k;
-      var base = (fs - (geom.fa + geom.fd) * k) / 2 + geom.fa * k;
-      var weight = fs * 0.018;
+    /* A cube seen from the front: the face narrows to a line, the side turns
+       into view, the face comes back. All cells use the same turn. */
+    var wordCube = function (x, y, w, h, angle, alpha) {
+      if (alpha <= 0.015 || w <= 0.3 || h <= 0.3) return;
 
-      ctx.lineWidth = weight;
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
+      var ctx = wordCtx;
+      var front = w * Math.abs(Math.cos(angle));
+      var side = w * Math.abs(Math.sin(angle));
+      var top = y + (wordCell - h) / 2;
+      var left = x + wordCell / 2 - (front + side) / 2;
 
-      for (var i = 0; i < geom.slots.length; i += 1) {
-        var slot = geom.slots[i];
-        if (!slot.el || slot.space) continue;
+      ctx.globalAlpha = alpha;
 
-        ctx.save();
-        ctx.translate(arcOffX + geom.shift + geom.lefts[i] * k + geom.widths[i] * k / 2, arcOffY + geom.dys[i] + fs / 2);
-        ctx.rotate((geom.angs[i] * Math.PI) / 180);
-        ctx.scale(geom.scales[i], geom.scales[i]);
-        ctx.fillStyle = colorOf(slot);
-        ctx.strokeStyle = colorOf(slot);
-        ctx.strokeText(slot.ch, 0, base - fs / 2);
-        ctx.fillText(slot.ch, 0, base - fs / 2);
-        ctx.restore();
+      if (side > 0.25) {
+        ctx.fillStyle = CUBE_SIDE;
+        ctx.fillRect(left, top, side, h);
+      }
+
+      if (front > 0.25) {
+        ctx.fillStyle = CUBE_INK;
+        ctx.fillRect(left + side, top, front, h);
+      }
+
+      ctx.globalAlpha = 1;
+    };
+
+    var wordDraw = function (now) {
+      if (!wordCell) return;
+
+      var ctx = wordCtx;
+      var toCols = wordCols(wordTo);
+      var fromCols = wordFrom ? wordCols(wordFrom) : null;
+      var toStart = Math.round((wordColsMax - toCols.length) / 2);
+      var fromStart = fromCols ? Math.round((wordColsMax - fromCols.length) / 2) : 0;
+      var live = wordFrom && now - wordStart < WORD_MS;
+      var T = live ? Math.max(0, (now - wordStart) / WORD_MS) : 1;
+      var calm = wordStill && wordStill.matches;
+
+      ctx.clearRect(0, 0, wordCanvas.clientWidth, wordH);
+
+      for (var c = 0; c < wordColsMax; c += 1) {
+        var p = live ? Math.min(1, Math.max(0, (T - (c / wordColsMax) * 0.34) / 0.62)) : 1;
+        var e = p * p * (3 - 2 * p);
+        var toC = c >= toStart && c < toStart + toCols.length ? toCols[c - toStart] : null;
+        var fromC = fromCols && c >= fromStart && c < fromStart + fromCols.length ? fromCols[c - fromStart] : null;
+
+        for (var r = 0; r < 7; r += 1) {
+          var was = !!(fromC && fromC[r]);
+          var is = !!(toC && toC[r]);
+          if (!was && !is) continue;
+
+          var tile = wordTiles[c * 7 + r];
+          var bob = calm ? 0 : Math.sin(now * 0.0011 + c * 0.42 + r * 0.2) * wordCell * 0.07;
+          var x = wordX + c * wordCell + tile.dx;
+          var y = wordY + r * wordCell + tile.dy + bob;
+
+          if (was && is) {
+            /* A cube that stays lit only rocks and lifts: it keeps the word
+               readable while the wave passes through. */
+            wordCube(x, y - Math.sin(e * Math.PI) * wordCell * 0.3, tile.w, tile.h, Math.sin(e * Math.PI) * 0.5, 1);
+          } else if (was) {
+            wordCube(x, y, tile.w * (1 - e * 0.82), tile.h * (1 - e * 0.82), e * Math.PI * 0.5, 1 - e);
+          } else {
+            wordCube(x, y, tile.w * (0.22 + e * 0.78), tile.h * (0.22 + e * 0.78), (1 - e) * Math.PI * 0.5, e);
+          }
+        }
       }
     };
+    var wordPick = function () {
+      var line = (window.innerHeight || 700) * 0.44;
+      var text = WORD_TOP;
 
-    var arcMaskPass = function (ctx, geom, colorOf) {
-      arcLetterPass(ctx, geom, colorOf);
-    };
-
-    /* Thin contour of every letter. The shader turns it into a dark seam, so
-       two letters that touch still read as two pieces of metal. */
-    var arcPaintRing = function (ctx, geom, dpr) {
-      var fs = geom.fs;
-      var k = geom.k;
-      var base = (fs - (geom.fa + geom.fd) * k) / 2 + geom.fa * k;
-
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.font = geom.style + " " + geom.weight + " " + fs + "px " + geom.family;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "alphabetic";
-      ctx.filter = "none";
-      ctx.lineWidth = fs * (fs < 100 ? 0.05 : 0.035);
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
-      ctx.strokeStyle = "#fff";
-
-      for (var i = 0; i < geom.slots.length; i += 1) {
-        var slot = geom.slots[i];
-        if (!slot.el || slot.space) continue;
-
-        ctx.save();
-        ctx.translate(arcOffX + geom.shift + geom.lefts[i] * k + geom.widths[i] * k / 2, arcOffY + geom.dys[i] + fs / 2);
-        ctx.rotate((geom.angs[i] * Math.PI) / 180);
-        ctx.scale(geom.scales[i], geom.scales[i]);
-        ctx.strokeText(slot.ch, 0, base - fs / 2);
-        ctx.restore();
+      for (var i = 0; i < wordSections.length; i += 1) {
+        if (wordSections[i].el.getBoundingClientRect().top <= line) text = wordSections[i].word;
       }
+
+      /* The last section is short: the page stops before its top reaches the
+         line, so near the bottom the page names it. */
+      if (wordSections.length) {
+        var last = wordSections[wordSections.length - 1].el;
+        var atEnd = window.innerHeight + (window.pageYOffset || 0) >= document.documentElement.scrollHeight - 4;
+
+        if (atEnd || last.getBoundingClientRect().top <= (window.innerHeight || 700) * 0.62) {
+          text = wordSections[wordSections.length - 1].word;
+        }
+      }
+
+      return text;
     };
 
-    var arcPaintMask = function (ctx, geom, dpr, isHeight) {
-      var w = ctx.canvas.width;
-      var h = ctx.canvas.height;
-      var white = function () { return "#fff"; };
-      var colors = function (slot) { return slot.last ? "#00ff00" : "#ff0000"; };
+    var wordStep = function (now) {
+      wordFrame = 0;
 
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.font = geom.style + " " + geom.weight + " " + geom.fs + "px " + geom.family;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "alphabetic";
-      ctx.filter = "none";
+      if (wordFrom && now - wordStart >= WORD_MS) wordFrom = null;
 
-      if (!isHeight) {
-        arcMaskPass(ctx, geom, colors);
+      if (!wordFrom && now - wordDrawn < 34) {
+        wordFrame = requestAnimationFrame(wordStep);
         return;
       }
 
-      /* One soft pass: the alpha becomes a dome, so the normals sweep
-         across the whole stroke instead of only at the edge. */
-      ctx.filter = "blur(" + (arcBlur * dpr).toFixed(1) + "px)";
-      arcMaskPass(ctx, geom, white);
-      ctx.filter = "none";
-    };
+      wordDrawn = now;
+      wordDraw(now);
 
-    var arcUpload = function (tex, src, unit) {
-      var gl = arcGL;
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    };
-
-    var arcChrome = function (geom) {
-      if (!arcCanvas || !arcGL || !arcProg || !arcTitle || !arcTexReady) return;
-
-      var titleBox = arcTitle.getBoundingClientRect();
-      var cvBox = arcCanvas.getBoundingClientRect();
-      var cssW = cvBox.width;
-      var cssH = cvBox.height;
-
-      if (cssW < 60 || cssH < 12) return;
-
-      var dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 2);
-
-      if (cssW * dpr > 3000) dpr = 3000 / cssW;
-
-      var w = Math.max(2, Math.round(cssW * dpr));
-      var h = Math.max(2, Math.round(cssH * dpr));
-      var gl = arcGL;
-
-      arcOffX = titleBox.left - cvBox.left;
-      arcOffY = titleBox.top - cvBox.top;
-      arcBlur = Math.max(2.5, geom.fs * 0.04);
-
-      if (arcCanvas.width !== w || arcCanvas.height !== h) {
-        arcCanvas.width = w;
-        arcCanvas.height = h;
-      }
-
-      if (!arcMaskCv || arcMaskCv.width !== w || arcMaskCv.height !== h) {
-        arcMaskCv = document.createElement("canvas");
-        arcMaskCv.width = w;
-        arcMaskCv.height = h;
-
-        arcHCv = document.createElement("canvas");
-        arcHCv.width = w;
-        arcHCv.height = h;
-      }
-
-      if (!arcOutCv || arcOutCv.width !== w || arcOutCv.height !== h) {
-        arcOutCv = document.createElement("canvas");
-        arcOutCv.width = w;
-        arcOutCv.height = h;
-      }
-
-      arcPaintRing(arcOutCv.getContext("2d"), geom, dpr);
-      arcPaintMask(arcMaskCv.getContext("2d"), geom, dpr, false);
-      arcPaintMask(arcHCv.getContext("2d"), geom, dpr, true);
-
-      gl.viewport(0, 0, w, h);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(arcProg);
-
-      arcUpload(arcTexMask, arcMaskCv, 0);
-      arcUpload(arcTexH, arcHCv, 1);
-      if (!arcTexSent) {
-        arcUpload(arcTexChrome, arcChromeTex, 2);
-        arcTexSent = true;
-      }
-
-      arcUpload(arcTexRing, arcOutCv, 3);
-
-      gl.uniform1i(arcLoc.mask, 0);
-      gl.uniform1i(arcLoc.height, 1);
-      gl.uniform1i(arcLoc.chrome, 2);
-      gl.uniform1i(arcLoc.ring, 3);
-      var stepPx = Math.max(2, arcBlur * dpr * 0.5);
-      gl.uniform2f(arcLoc.step, stepPx / w, stepPx / h);
-      gl.uniform2f(arcLoc.size, w, h);
-
-      var bandTop = 1e9;
-      var bandBot = -1e9;
-      var sine;
-      var cosine;
-      var halfH;
-      var halfW;
-      var cy;
-
-      for (var i = 0; i < geom.slots.length; i += 1) {
-        if (!geom.slots[i].el || geom.slots[i].space) continue;
-        cy = (arcOffY + geom.dys[i] + geom.fs / 2) * dpr;
-        halfH = (geom.fs * geom.cap * geom.scales[i]) / 2 * dpr;
-        halfW = (geom.widths[i] * geom.k * geom.scales[i]) / 2 * dpr;
-        sine = Math.abs(Math.sin((geom.angs[i] * Math.PI) / 180));
-        cosine = Math.cos((geom.angs[i] * Math.PI) / 180);
-        bandTop = Math.min(bandTop, cy - halfH * cosine - halfW * sine);
-        bandBot = Math.max(bandBot, cy + halfH * cosine + halfW * sine);
-      }
-
-      gl.uniform2f(arcLoc.band, bandTop / h, bandBot / h);
-      gl.uniform1f(arcLoc.detail, Math.min(0.85, Math.max(0.45, (geom.fs - 50) / 130)));
-      gl.uniform1f(arcLoc.slope, 2.0);
-
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-
-      if (!document.documentElement.classList.contains("chrome")) {
-        document.documentElement.classList.add("chrome");
+      if (!(wordStill && wordStill.matches)) {
+        wordFrame = requestAnimationFrame(wordStep);
       }
     };
 
-    var arcChromeStart = function () {
-      if (arcPaint) return;
-      if (!window.WebGLRenderingContext) return;
-      if (window.matchMedia && window.matchMedia("(forced-colors: active)").matches) return;
+    var wordSet = function (text) {
+      if (!text || text === wordTo) return;
 
-      var cv = document.createElement("canvas");
-      cv.className = "hero__chrome";
-      cv.setAttribute("aria-hidden", "true");
-      cv.style.cssText =
-        "position:absolute;left:0;top:-0.12em;width:100%;height:calc(100% + 0.24em);pointer-events:none;z-index:2";
-
-      var gl = null;
-
-      try {
-        gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, depth: false }) ||
-          cv.getContext("experimental-webgl", { alpha: true, premultipliedAlpha: true });
-      } catch (error) {
-        gl = null;
-      }
-
-      if (!gl) return;
-
-      arcCanvas = cv;
-      arcGL = gl;
-
-      if (!arcGlStart()) {
-        arcCanvas = null;
-        arcGL = null;
+      if (wordStill && wordStill.matches) {
+        wordFrom = null;
+        wordTo = text;
+        wordDraw(performance.now());
         return;
       }
 
-      arcTexMask = arcGL.createTexture();
-      arcTexH = arcGL.createTexture();
-      arcTexChrome = arcGL.createTexture();
-      arcTexRing = arcGL.createTexture();
+      wordFrom = wordTo;
+      wordTo = text;
+      wordStart = performance.now();
 
-      var art = new Image();
-      art.decoding = "async";
-      art.onload = function () {
-        arcChromeTex = art;
-        arcTexReady = true;
-        if (arcPaint === arcChrome) arcLayout();
-      };
-      art.src = "./assets/img/chrome.jpg";
-
-      cv.addEventListener("webglcontextlost", function (event) {
-        event.preventDefault();
-        arcPaint = null;
-        arcProg = null;
-        arcGL = null;
-        arcCanvas = null;
-        document.documentElement.classList.remove("chrome");
-        if (cv.parentNode) cv.parentNode.removeChild(cv);
-      }, false);
-
-      arcTitle.appendChild(cv);
-      arcPaint = arcChrome;
+      if (!wordFrame) wordFrame = requestAnimationFrame(wordStep);
     };
 
-    arcChromeStart();
-    arcBuild();
-    arcLayout();
+    var wordCheck = function () {
+      if (wordQueued) return;
+      wordQueued = true;
+      requestAnimationFrame(function () {
+        wordQueued = false;
+        wordSet(wordPick());
+      });
+    };
 
-    if (document.fonts && document.fonts.load) {
-      document.fonts.load(arcFont).then(arcLayout, function () {});
-      if (document.fonts.ready) document.fonts.ready.then(arcLayout);
+    [["archive", "ARCHIVE"], ["work", "RELEASES"], ["stack", "STACK"], ["manifesto", "MANIFESTO"], ["contact", "CONTACT"]].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (el) wordSections.push({ el: el, word: pair[1] });
+    });
+
+    if (wordSizeNow()) {
+      wordTo = wordPick();
+      wordDrawn = performance.now();
+      wordDraw(wordDrawn);
+
+      if (!(window.matchMedia && window.matchMedia("(forced-colors: active)").matches)) {
+        document.documentElement.classList.add("words");
+      }
+
+      if (!(wordStill && wordStill.matches)) {
+        wordFrame = requestAnimationFrame(wordStep);
+      }
     }
 
-    var arcFrame = 0;
+    window.addEventListener("scroll", wordCheck, { passive: true });
 
     window.addEventListener("resize", function () {
-      if (arcFrame) return;
-      arcFrame = requestAnimationFrame(function () {
-        arcFrame = 0;
-        arcLayout();
+      if (wordResize) return;
+      wordResize = requestAnimationFrame(function () {
+        wordResize = 0;
+        if (!wordSizeNow()) return;
+        wordDraw(performance.now());
+        wordCheck();
       });
     });
   }
