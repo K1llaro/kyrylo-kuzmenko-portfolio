@@ -23,6 +23,7 @@
   var tone = null;
   var analyser = null;
   var spectrum = null;
+  var waveData = null;
   var reverb = null;
   var delay = null;
   var noiseBuffer = null;
@@ -108,9 +109,10 @@
     comp.release.value = 0.24;
 
     analyser = ctx.createAnalyser();
-    analyser.fftSize = 256;
+    analyser.fftSize = 512;
     analyser.smoothingTimeConstant = 0.8;
     spectrum = new Uint8Array(analyser.frequencyBinCount);
+    waveData = new Uint8Array(analyser.fftSize);
 
     reverb = ctx.createConvolver();
     reverb.buffer = makeImpulse(2.6, 2.4);
@@ -406,6 +408,11 @@
     toggle: toggle,
     isPlaying: function () { return playing; },
     levels: readLevels,
+    wave: function () {
+      if (!analyser) return null;
+      analyser.getByteTimeDomainData(waveData);
+      return waveData;
+    },
     clock: function () {
       var ms = clockBase + (playing ? performance.now() - clockFrom : 0);
       return ms / 1000;

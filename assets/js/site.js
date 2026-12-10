@@ -13,44 +13,67 @@
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var live = $("[data-live]");
 
-  /* ---------------- boot ---------------- */
-  var boot = $("[data-boot]");
+  /* ---------------- intro / envelope ---------------- */
+  var intro = $("[data-intro]");
+  var introDone = false;
+  var introOpening = false;
 
-  if (boot) {
+  function revealPage() {
+    if (introDone) return;
+    introDone = true;
+    document.documentElement.classList.add("is-ready");
+    document.body.classList.remove("is-intro");
+
+    if (intro) {
+      intro.classList.add("is-gone");
+      setTimeout(function () {
+        if (intro.parentNode) intro.remove();
+      }, 700);
+    }
+  }
+
+  function openIntro() {
+    if (!intro || introDone || introOpening) return;
+    introOpening = true;
+    intro.classList.add("is-open");
+    setTimeout(function () {
+      intro.classList.add("is-zoom");
+      document.documentElement.classList.add("is-ready");
+    }, 1750);
+    setTimeout(revealPage, 2600);
+  }
+
+  if (intro) {
     if (reduced) {
-      boot.remove();
+      revealPage();
     } else {
-      document.body.classList.add("is-booting");
+      document.body.classList.add("is-intro");
 
-      var bar = $("[data-boot-bar]", boot);
-      var loaded = 0;
-      var done = false;
+      var openBtn = $("[data-intro-open]", intro);
+      var skipBtn = $("[data-intro-skip]", intro);
 
-      var finish = function () {
-        if (done) return;
-        done = true;
-        clearInterval(ticker);
-        boot.classList.add("is-gone");
-        document.body.classList.remove("is-booting");
-        setTimeout(function () {
-          if (boot.parentNode) boot.remove();
-        }, 800);
-      };
+      if (openBtn) openBtn.addEventListener("click", openIntro);
 
-      var ticker = setInterval(function () {
-        loaded = Math.min(100, loaded + 10 + Math.random() * 16);
-        if (bar) bar.style.width = loaded + "%";
-        if (loaded >= 100) finish();
-      }, 95);
+      if (skipBtn) {
+        skipBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          revealPage();
+        });
+      }
 
-      boot.addEventListener("click", finish);
-      window.addEventListener("keydown", function skip(e) {
-        if (done) {
-          window.removeEventListener("keydown", skip);
-          return;
+      intro.addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest("[data-intro-skip]")) return;
+        openIntro();
+      });
+
+      window.addEventListener("keydown", function (e) {
+        if (introDone) return;
+        if (e.key === "Escape") {
+          revealPage();
+        } else if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openIntro();
         }
-        if (e.key === "Tab" || e.key === "Shift" || e.metaKey || e.ctrlKey || e.altKey) return;
-        finish();
       });
     }
   }
@@ -258,65 +281,110 @@
     }
   }
 
-  /* ---------------- terminal typing ---------------- */
-  var term = $("[data-term]");
+  /* ---------------- signal band ---------------- */
+  var osc = $("[data-osc]");
 
-  if (term) {
-    var typed = $$("[data-type]", term);
-    var originals = typed.map(function (el) { return el.textContent; });
-    var started = false;
+  if (osc && osc.getContext) {
+    var octx = osc.getContext("2d");
+    var OW = 0;
+    var OH = 0;
+    var oscVisible = true;
+    var lastOsc = 0;
 
-    var startTyping = function () {
-      if (started) return;
-      started = true;
-
-      var index = 0;
-
-      var nextLine = function () {
-        if (index >= typed.length) return;
-
-        var el = typed[index];
-        var text = originals[index];
-        var char = 0;
-
-        var addChar = function () {
-          el.textContent = text.slice(0, char);
-          char++;
-
-          if (char <= text.length) {
-            setTimeout(addChar, 17);
-          } else {
-            index++;
-            setTimeout(nextLine, 250);
-          }
-        };
-
-        addChar();
-      };
-
-      setTimeout(nextLine, 200);
+    var sizeOsc = function () {
+      var rect = osc.getBoundingClientRect();
+      OW = Math.max(80, Math.round(rect.width / 3));
+      OH = Math.max(24, Math.round(rect.height / 3));
+      osc.width = OW;
+      osc.height = OH;
     };
 
-    if (reduced) {
-      started = true;
-    } else {
-      typed.forEach(function (el) { el.textContent = ""; });
+    sizeOsc();
+    window.addEventListener("resize", sizeOsc);
 
-      if ("IntersectionObserver" in window) {
-        var termWatch = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              startTyping();
-              termWatch.disconnect();
-            }
-          });
-        }, { threshold: 0.3 });
-
-        termWatch.observe(term);
-      } else {
-        startTyping();
-      }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        oscVisible = entries[0].isIntersecting;
+      }, { threshold: 0.01 }).observe(osc);
     }
+
+    var plot = function (fn, color) {
+      octx.fillStyle = color;
+      for (var x = 0; x < OW; x++) {
+        var py = Math.round(OH * 0.5 - fn(x / OW));
+        if (py >= 0 && py < OH) octx.fillRect(x, py, 1, 1);
+      }
+    };
+
+    var drawOsc = function (now) {
+      var t = now / 1000;
+      octx.clearRect(0, 0, OW, OH);
+
+      octx.fillStyle = "rgba(242, 233, 228, 0.055)";
+      for (var gx = 0; gx < OW; gx += 12) octx.fillRect(gx, 0, 1, OH);
+
+      octx.fillStyle = "rgba(216, 20, 43, 0.4)";
+      octx.fillRect(0, Math.round(OH / 2), OW, 1);
+
+      var wave = null;
+      var amp = 0.4;
+      var playing = window.Tape && window.Tape.isPlaying();
+
+      if (playing) {
+        wave = window.Tape.wave();
+        amp = 0.35 + window.Tape.levels().low * 0.6;
+      }
+
+      plot(function (u) {
+        return (Math.sin(u * Math.PI * 6 + t * 1.6) * 0.6 +
+          Math.sin(u * Math.PI * 12 - t * 0.9) * 0.25) * OH * 0.34 * amp;
+      }, "#5e0a14");
+
+      plot(function (u) {
+        return Math.sin(u * Math.PI * 4 - t * 1.1) * OH * 0.26 * amp;
+      }, "#a3121f");
+
+      if (wave) {
+        var peak = 0.14;
+        for (var p = 0; p < wave.length; p += 4) {
+          var dev = Math.abs(wave[p] - 128) / 128;
+          if (dev > peak) peak = dev;
+        }
+      }
+
+      octx.fillStyle = "#ff5566";
+      for (var x = 0; x < OW; x++) {
+        var u = x / OW;
+        var v;
+
+        if (wave) {
+          var index = Math.floor(u * (wave.length - 1));
+          v = Math.max(-1, Math.min(1, ((wave[index] - 128) / 128 / peak) * 0.95));
+        } else {
+          v = Math.sin(u * Math.PI * 8 + t * 2.2) * 0.55 +
+            Math.sin(u * Math.PI * 14 - t * 1.3) * 0.2;
+        }
+
+        var py = Math.round(OH * 0.5 - v * OH * 0.36);
+        if (py >= 0 && py < OH) octx.fillRect(x, py, 1, 1);
+      }
+
+      if (playing) {
+        var head = Math.round((window.Tape.step / 32) * OW);
+        octx.fillStyle = "rgba(242, 233, 228, 0.45)";
+        octx.fillRect(head, 0, 1, OH);
+      }
+    };
+
+    var oscLoop = function (now) {
+      if (oscVisible && now - lastOsc > 40) {
+        lastOsc = now;
+        drawOsc(now);
+      }
+      requestAnimationFrame(oscLoop);
+    };
+
+    requestAnimationFrame(oscLoop);
   }
 
   /* ---------------- pixel art ---------------- */

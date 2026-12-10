@@ -18,10 +18,12 @@ Personal site. Black glass, blood red, pixel art and a soundtrack that is genera
 ## Notes
 
 - No build step and no dependencies. Open `index.html` and it works.
+- The site starts with an envelope. Click it to open the portfolio. The **skip intro** button and **Escape** go straight to the page.
 - The sound starts only after a click. Press **M** to play or stop it.
+- The signal under the hero is drawn from maths. When the tape plays, it shows the live waveform.
 - To change the loop, edit `CHORDS` and `BPM` at the top of `assets/js/tape.js`.
 - The project cards are sample entries. Replace them in the `#work` section.
-- Fonts come from Google Fonts.
+- Fonts: Space Grotesk, JetBrains Mono, Silkscreen and VT323, from Google Fonts.
 
 ## Publish on GitHub Pages
 
