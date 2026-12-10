@@ -75,21 +75,28 @@
         var d = Math.sqrt(dx * dx * 1.25 + dy * dy);
         val *= 1.22 - d * 1.08;
 
+        var glow = 0;
+
         if (pointer.on) {
           var pdx = x - px;
           var pdy = y - py;
           var pd = Math.sqrt(pdx * pdx + pdy * pdy);
-          if (pd < 8) val += (1 - pd / 8) * 0.7;
+          if (pd < 13) {
+            glow = 1 - pd / 13;
+            glow *= glow;
+            val += glow * 1.05;
+          }
         }
 
         var bayer = BAYER[(y & 3) * 4 + (x & 3)];
 
         if (val > 0.42 && val > bayer * 0.94) {
           var a = Math.min(1, (val - bayer) * 1.7);
-          fdata[i] = cr;
-          fdata[i + 1] = cg;
-          fdata[i + 2] = cb;
-          fdata[i + 3] = 20 + a * 92;
+          var gk = Math.min(1, glow * 1.2);
+          fdata[i] = cr + (238 - cr) * gk;
+          fdata[i + 1] = cg + (96 - cg) * gk;
+          fdata[i + 2] = cb + (118 - cb) * gk;
+          fdata[i + 3] = Math.min(255, 20 + a * 92 + gk * 120);
         } else {
           fdata[i + 3] = 0;
         }
