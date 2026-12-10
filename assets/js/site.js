@@ -688,4 +688,213 @@
 
     countEl.textContent = String(visits).padStart(6, "0");
   }
+
+  /* ---------------- hero name: one line, bent into a bow ---------------- */
+  var arcBox = $("[data-arc]");
+
+  if (arcBox) {
+    var arcTitle = $(".hero__title", arcBox);
+    var arcLine = $(".hero__arc", arcBox);
+    var arcProbe = document.createElement("canvas").getContext("2d");
+    var ARC = { scale: 0.54, curve: 0.05, gap: 0.022, tilt: 11, max: 320 };
+    var arcSlots = [];
+    var arcSplit = false;
+    var arcFont = "";
+
+    var arcFontNow = function () {
+      if (!arcTitle) return '400 100px "Anton", sans-serif';
+      var cs = window.getComputedStyle(arcTitle);
+      return cs.fontStyle + " " + cs.fontWeight + " 100px " + cs.fontFamily;
+    };
+
+    var arcWidth = function (ch) {
+      if (!arcProbe) return 55;
+      arcProbe.font = arcFont;
+      return arcProbe.measureText(ch).width;
+    };
+
+    var arcBuild = function () {
+      if (!arcTitle || !arcLine || arcSplit) return;
+
+      var text = arcLine.textContent.replace(/\s+/g, " ").trim();
+      if (!text) return;
+
+      arcFont = arcFontNow();
+
+      var word = 0;
+      arcLine.textContent = "";
+      arcSlots = [];
+
+      Array.prototype.forEach.call(text, function (ch) {
+        if (ch === " ") {
+          word += 1;
+          var space = document.createElement("span");
+          space.className = "hero__arc-space";
+          space.textContent = " ";
+          space.setAttribute("aria-hidden", "true");
+          arcLine.appendChild(space);
+          arcSlots.push({ ch: ch, el: space, space: true, last: false });
+          return;
+        }
+
+        var el = document.createElement("i");
+        el.textContent = ch;
+        el.setAttribute("aria-hidden", "true");
+        el.className = word === 0 ? "is-word-first" : "is-word-last";
+        arcLine.appendChild(el);
+        arcSlots.push({ ch: ch, el: el, space: false, last: word > 0 });
+      });
+
+      arcSplit = true;
+    };
+
+    var arcLayout = function () {
+      if (!arcSplit || !arcTitle) return;
+
+      var avail = arcTitle.clientWidth;
+      if (avail < 80) return;
+
+      var n = arcSlots.length;
+      var gap = ARC.gap * 100;
+      var widths = arcSlots.map(function (slot) { return Math.max(1, arcWidth(slot.ch)); });
+      var scales = widths.map(function () { return 1; });
+      var spaceIndex = 0;
+      var lefts = [];
+      var centers = [];
+      var laid = 0;
+      var spaceCenter = 0;
+      var firstCenter = 0;
+      var lastCenter = 0;
+      var pass;
+      var i;
+
+      for (i = 0; i < n; i += 1) {
+        if (arcSlots[i].space) { spaceIndex = i; break; }
+      }
+
+      /* The pinch sits on the gap between the names. The middle letters
+         shrink, so the line gets shorter: repeat until sizes and width agree. */
+      for (pass = 0; pass < 4; pass += 1) {
+        laid = 0;
+        lefts = [];
+        centers = [];
+
+        for (i = 0; i < n; i += 1) {
+          if (i) laid += gap;
+          lefts.push(laid);
+          var w = widths[i] * scales[i];
+          centers.push(laid + w / 2);
+          laid += w;
+        }
+
+        spaceCenter = centers[spaceIndex];
+        firstCenter = centers[0];
+        lastCenter = centers[n - 1];
+
+        for (i = 0; i < n; i += 1) {
+          var t = centers[i] < spaceCenter
+            ? (centers[i] - spaceCenter) / Math.max(1, spaceCenter - firstCenter)
+            : (centers[i] - spaceCenter) / Math.max(1, lastCenter - spaceCenter);
+          scales[i] = ARC.scale + (1 - ARC.scale) * Math.pow(Math.abs(t), 1.15);
+        }
+      }
+
+      /* One last pass with the final sizes. */
+      laid = 0;
+      lefts = [];
+      centers = [];
+
+      for (i = 0; i < n; i += 1) {
+        if (i) laid += gap;
+        lefts.push(laid);
+        var w2 = widths[i] * scales[i];
+        centers.push(laid + w2 / 2);
+        laid += w2;
+      }
+
+      spaceCenter = centers[spaceIndex];
+      firstCenter = centers[0];
+      lastCenter = centers[n - 1];
+
+      var fs = Math.min(((avail * 0.94) / laid) * 100, ARC.max);
+      var k = fs / 100;
+
+      /* Line the letters up by the middle of their capitals, not by the
+         font box, so the small middle letters sit on the same axis. */
+      var capTop = 0.72;
+      var capGap = 0;
+
+      if (arcProbe) {
+        arcProbe.font = arcFont;
+        var hm = arcProbe.measureText("H");
+        var fa = hm.fontBoundingBoxAscent || 80;
+        var fd = hm.fontBoundingBoxDescent || 20;
+        var ca = hm.actualBoundingBoxAscent || 72;
+        var cd = hm.actualBoundingBoxDescent || 0;
+        capTop = (ca + cd) / 100;
+        capGap = (fa - fd + cd - ca) / 2;
+      }
+
+      var height = fs * (capTop + 0.14 + ARC.curve);
+      var midY = height / 2;
+      var firstLast = -1;
+      var lastStart = 0;
+      var lastEnd = 0;
+
+      arcTitle.style.fontSize = fs + "px";
+      arcTitle.style.height = height + "px";
+
+      for (i = 0; i < n; i += 1) {
+        if (firstLast < 0 && arcSlots[i].last) {
+          firstLast = i;
+          lastStart = lefts[i] * k;
+        }
+        if (arcSlots[i].last) lastEnd = (lefts[i] + widths[i]) * k;
+      }
+
+      for (i = 0; i < n; i += 1) {
+        var slot = arcSlots[i];
+        if (!slot.el) continue;
+
+        var t2 = centers[i] < spaceCenter
+          ? (centers[i] - spaceCenter) / Math.max(1, spaceCenter - firstCenter)
+          : (centers[i] - spaceCenter) / Math.max(1, lastCenter - spaceCenter);
+        var s = scales[i];
+        var angle = ARC.tilt * t2;
+        var dy = (midY - fs / 2) - ARC.curve * fs * (1 - t2 * t2) - capGap * k;
+
+        if (slot.space) {
+          slot.el.style.width = ((widths[i] * s + gap) * k).toFixed(2) + "px";
+          continue;
+        }
+
+        slot.el.style.marginRight = (-(widths[i] - widths[i] * s) + (i === n - 1 ? 0 : gap)) * k + "px";
+        slot.el.style.transform =
+          "translateY(" + dy.toFixed(2) + "px) rotate(" + angle.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
+
+        if (slot.last) {
+          slot.el.style.setProperty("--gx", (-(lefts[i] * k - lastStart)).toFixed(2) + "px");
+          slot.el.style.setProperty("--gw", Math.max(1, lastEnd - lastStart).toFixed(2) + "px");
+        }
+      }
+    };
+
+    arcBuild();
+    arcLayout();
+
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load(arcFont).then(arcLayout, function () {});
+      if (document.fonts.ready) document.fonts.ready.then(arcLayout);
+    }
+
+    var arcFrame = 0;
+
+    window.addEventListener("resize", function () {
+      if (arcFrame) return;
+      arcFrame = requestAnimationFrame(function () {
+        arcFrame = 0;
+        arcLayout();
+      });
+    });
+  }
 })();

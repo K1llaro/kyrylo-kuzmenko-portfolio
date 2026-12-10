@@ -23,7 +23,7 @@
   --wine: #260a14;
 
   --display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --serif: "Instrument Serif", "Times New Roman", Georgia, serif;
+  --poster: "Anton", "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --pixel: "Silkscreen", "Courier New", monospace;
   --vt: "VT323", "Courier New", monospace;
@@ -454,40 +454,76 @@ main,
 
 .kicker__slash { color: var(--blood-hi); }
 
+.hero__eyebrow { display: flex; }
+
+.hero__sign {
+  margin-top: clamp(10px, 1.4vw, 18px);
+  margin-bottom: clamp(22px, 3.2vw, 40px);
+  padding-inline: clamp(6px, 1.5vw, 22px);
+}
+
+/* One line, all caps, bent into a bow. JS spaces the letters on the curve;
+   without JS this is still a readable line. */
 .hero__title {
-  margin: 0.32em 0 0 -0.012em;
-  font-family: var(--serif);
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  font-family: var(--poster);
   font-weight: 400;
-  font-size: clamp(3.2rem, 15.6vw, 11rem);
-  line-height: 1.14;
-  letter-spacing: -0.015em;
-  text-transform: none;
-}
-
-.hero__first,
-.hero__last { display: block; opacity: 1; }
-
-.hero__first {
-  font-style: italic;
-  letter-spacing: 0.004em;
-  color: var(--ink);
-  text-shadow: 0 0 70px rgba(242, 233, 228, 0.12);
-}
-
-.hero__last {
+  font-size: clamp(1.5rem, 10.2vw, 8.4rem);
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
   text-transform: uppercase;
-  letter-spacing: 0.014em;
-  padding-bottom: 0.07em;
-  background: linear-gradient(177deg, var(--blood-lite) 0%, var(--blood-hi) 46%, var(--blood) 100%);
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.hero__arc {
+  display: block;
+  text-align: center;
+}
+
+.hero__arc i {
+  display: inline-block;
+  vertical-align: top;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  white-space: pre;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.hero__arc-space {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: top;
+  white-space: pre;
+}
+
+.hero__arc i.is-word-first {
+  color: var(--ink);
+  text-shadow: 0 0 0.24em rgba(242, 233, 228, 0.12);
+}
+
+.hero__arc i.is-word-last {
+  --gx: 0px;
+  --gw: 100%;
+  background-image: linear-gradient(100deg, var(--blood-lite) 0%, var(--blood-hi) 46%, var(--blood) 100%);
+  background-size: var(--gw) 100%;
+  background-position: var(--gx) 0;
+  background-repeat: no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 46px rgba(176, 31, 58, 0.3));
+  filter: drop-shadow(0 0 0.2em rgba(176, 31, 58, 0.34));
 }
 
-.js.is-ready .hero__first { animation: rise 1s var(--ease) 0.05s both; }
-.js.is-ready .hero__last { animation: rise 1s var(--ease) 0.2s both; }
+.js.is-ready .hero__title { animation: rise 1s var(--ease) 0.05s both; }
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(0.16em); }
@@ -1325,7 +1361,7 @@ main,
 .code__ok { color: #a98f92; }
 
 /* ---------- 19. Responsive ---------- */
-@media (max-width: 1120px) {
+@media (max-width: 1320px) {
   .rail { display: none; }
 }
 
@@ -1377,7 +1413,7 @@ main,
 
 @media (max-height: 860px) and (min-width: 961px) {
   .hero { padding-top: calc(var(--hud-h) + 26px); }
-  .hero__title { font-size: clamp(3.2rem, 8.8vw, 8rem); }
+  .hero__sign { margin-bottom: 24px; }
   .hero__meta { margin-top: 26px; padding-top: 16px; }
   .hero__cta { margin-top: 22px; }
   .osc { height: 76px; margin-top: 24px; }
@@ -1399,10 +1435,8 @@ main,
     transition-duration: 0.001ms !important;
   }
 
-  .hero__first,
-  .hero__last,
-  .js .hero__first,
-  .js .hero__last { opacity: 1; transform: none; }
+  .hero__title,
+  .js .hero__title { opacity: 1; transform: none; }
   .ticker__inner { animation: none; }
   .js [data-reveal] { opacity: 1; transform: none; }
   .mani__line { color: var(--ink); }
@@ -1410,7 +1444,7 @@ main,
 }
 
 @media (forced-colors: active) {
-  .hero__last {
+  .hero__arc i.is-word-last {
     background: none;
     color: var(--ink);
     -webkit-text-fill-color: currentColor;
