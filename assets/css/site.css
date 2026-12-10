@@ -486,7 +486,7 @@ main,
 }
 
 /* Polished chrome: sky bands in a mirror. JS paints the same metal with a
-   shader; this gradient is the no-JS / no-WebGL fallback. */
+   shader; this gradient is the fallback when WebGL is not there. */
 .hero__arc i {
   display: inline-block;
   vertical-align: top;

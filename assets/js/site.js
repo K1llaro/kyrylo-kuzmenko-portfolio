@@ -715,6 +715,7 @@
     var arcTexChrome = null;
     var arcTexRing = null;
     var arcTexReady = false;
+    var arcTexSent = false;
     var arcOffX = 0;
     var arcOffY = 0;
     var arcBlur = 12;
@@ -944,26 +945,13 @@
       "uniform vec2 uSize;",
       "uniform vec2 uBand;",
       "uniform float uSlope;",
-      "float hash21(vec2 p) {",
-      "  return fract(sin(dot(p, vec2(41.31, 289.17))) * 43758.5453);",
-      "}",
-      "float vnoise(vec2 p) {",
-      "  vec2 i = floor(p);",
-      "  vec2 f = fract(p);",
-      "  f = f * f * (3.0 - 2.0 * f);",
-      "  float a = hash21(i);",
-      "  float b = hash21(i + vec2(1.0, 0.0));",
-      "  float c = hash21(i + vec2(0.0, 1.0));",
-      "  float d = hash21(i + vec2(1.0, 1.0));",
-      "  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);",
-      "}",
 
       "vec3 ramp(float t) {",
       "  vec3 c = vec3(1.00, 1.00, 1.00);",
       "  c = mix(c, vec3(0.72, 0.86, 0.99), smoothstep(0.08, 0.16, t));",
-      "  c = mix(c, vec3(0.30, 0.47, 0.62), smoothstep(0.32, 0.42, t));",
-      "  c = mix(c, vec3(0.05, 0.10, 0.16), smoothstep(0.54, 0.62, t));",
-      "  c = mix(c, vec3(0.30, 0.52, 0.74), smoothstep(0.70, 0.76, t));",
+      "  c = mix(c, vec3(0.42, 0.60, 0.78), smoothstep(0.32, 0.42, t));",
+      "  c = mix(c, vec3(0.10, 0.19, 0.29), smoothstep(0.54, 0.62, t));",
+      "  c = mix(c, vec3(0.44, 0.64, 0.86), smoothstep(0.70, 0.76, t));",
       "  c = mix(c, vec3(1.00, 1.00, 1.00), smoothstep(0.84, 0.92, t));",
       "  return c;",
       "}",
@@ -1058,11 +1046,11 @@
 
     /* Draw every letter once, in the same place and shape the CSS puts it.
        The stroke is a little fat, which rounds the corners like poured metal. */
-    var arcLetterPass = function (ctx, geom, colorOf, extra) {
+    var arcLetterPass = function (ctx, geom, colorOf) {
       var fs = geom.fs;
       var k = geom.k;
       var base = (fs - (geom.fa + geom.fd) * k) / 2 + geom.fa * k;
-      var weight = fs * 0.018 + (extra || 0);
+      var weight = fs * 0.018;
 
       ctx.lineWidth = weight;
       ctx.lineJoin = "round";
@@ -1085,7 +1073,7 @@
     };
 
     var arcMaskPass = function (ctx, geom, colorOf) {
-      arcLetterPass(ctx, geom, colorOf, 0);
+      arcLetterPass(ctx, geom, colorOf);
     };
 
     /* Thin contour of every letter. The shader turns it into a dark seam, so
@@ -1102,7 +1090,7 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "alphabetic";
       ctx.filter = "none";
-      ctx.lineWidth = fs * 0.035;
+      ctx.lineWidth = fs * (fs < 100 ? 0.05 : 0.035);
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
       ctx.strokeStyle = "#fff";
@@ -1169,7 +1157,10 @@
 
       if (cssW < 60 || cssH < 12) return;
 
-      var dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+      var dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 2);
+
+      if (cssW * dpr > 3000) dpr = 3000 / cssW;
+
       var w = Math.max(2, Math.round(cssW * dpr));
       var h = Math.max(2, Math.round(cssH * dpr));
       var gl = arcGL;
@@ -1209,7 +1200,11 @@
 
       arcUpload(arcTexMask, arcMaskCv, 0);
       arcUpload(arcTexH, arcHCv, 1);
-      arcUpload(arcTexChrome, arcChromeTex, 2);
+      if (!arcTexSent) {
+        arcUpload(arcTexChrome, arcChromeTex, 2);
+        arcTexSent = true;
+      }
+
       arcUpload(arcTexRing, arcOutCv, 3);
 
       gl.uniform1i(arcLoc.mask, 0);
@@ -1240,7 +1235,7 @@
       }
 
       gl.uniform2f(arcLoc.band, bandTop / h, bandBot / h);
-      gl.uniform1f(arcLoc.detail, Math.min(0.85, Math.max(0.5, (geom.fs - 50) / 130)));
+      gl.uniform1f(arcLoc.detail, Math.min(0.85, Math.max(0.45, (geom.fs - 50) / 130)));
       gl.uniform1f(arcLoc.slope, 2.0);
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
