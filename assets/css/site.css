@@ -73,7 +73,7 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 em { font-style: italic; }
 
-::selection { background: var(--blood); color: #0a0305; }
+::selection { background: var(--blood); color: var(--ink); }
 
 :focus-visible {
   outline: 2px solid var(--blood-hi);
@@ -89,7 +89,7 @@ section[id] { scroll-margin-top: calc(var(--hud-h) + 10px); }
   z-index: 200;
   padding: 10px 16px;
   background: var(--blood);
-  color: #0a0305;
+  color: var(--ink);
   font-family: var(--pixel);
   font-size: 10px;
   transform: translateY(-160%);
@@ -379,7 +379,7 @@ main,
 .btn--blood {
   background: var(--blood);
   border-color: var(--blood);
-  color: #0a0305;
+  color: var(--ink);
 }
 
 .btn--blood:hover {
@@ -450,7 +450,7 @@ main,
   animation: blink 2.2s steps(1) infinite;
 }
 
-.kicker__slash { color: var(--blood); }
+.kicker__slash { color: var(--blood-hi); }
 
 .hero__title {
   margin: 0.36em 0 0 -0.02em;
@@ -807,7 +807,7 @@ main,
 .term__bar .pixel {
   font-size: 8px;
   letter-spacing: 0.06em;
-  color: #8f6e72;
+  color: #ab8b90;
 }
 
 .term__rec {
@@ -1269,13 +1269,13 @@ main,
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  color: #7a5c60;
+  color: #a98a90;
   font-size: 7px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
-.osc__tags--r { color: #b0304a; }
+.osc__tags--r { color: #d9556f; }
 
 /* ---------- 18c. Code window ---------- */
 .code {
@@ -1302,7 +1302,7 @@ main,
   padding-right: 1.1em;
   border-right: 1px solid rgba(242, 233, 228, 0.07);
   text-align: right;
-  color: #5c4548;
+  color: #997a80;
   user-select: none;
 }
 
@@ -1312,7 +1312,7 @@ main,
 .tk-v { color: var(--ink); }
 .tk-s { color: #e8dccb; }
 .tk-p { color: #9c7e82; }
-.tk-c { color: #6b5054; }
+.tk-c { color: #9c7c82; }
 
 .code__cursor {
   display: inline-block;
@@ -1331,7 +1331,7 @@ main,
   padding: 9px 14px;
   border-top: 1px solid #2d141d;
   background: #0c070b;
-  color: #7a5c60;
+  color: #a98a90;
 }
 
 .code__foot .pixel {
