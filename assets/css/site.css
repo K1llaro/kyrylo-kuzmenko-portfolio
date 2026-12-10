@@ -465,9 +465,6 @@ main,
 .hero__first,
 .hero__last { display: block; opacity: 1; }
 
-.js .hero__first,
-.js .hero__last { opacity: 0; }
-
 .hero__last {
   position: relative;
   font-weight: 700;

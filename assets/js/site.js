@@ -13,8 +13,6 @@
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var live = $("[data-live]");
 
-  document.documentElement.classList.add("is-ready");
-
   /* ---------------- the field ---------------- */
   var fieldCanvas = $("[data-field]");
   var fieldCtx = fieldCanvas && fieldCanvas.getContext("2d");
