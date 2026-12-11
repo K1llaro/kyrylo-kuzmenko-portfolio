@@ -69,7 +69,7 @@ body {
   overflow-x: hidden;
 }
 
-h1, h2, h3, p, dl, dd, figure { margin: 0; }
+h1, h2, h3, h4, p, dl, dd, figure { margin: 0; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 img, svg, canvas { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
@@ -1227,6 +1227,8 @@ html.words .hud__type {
   font-style: italic;
 }
 
+.txt { color: var(--ink-dim); }
+
 .link {
   display: inline-flex;
   align-items: center;
@@ -1417,21 +1419,14 @@ html.menu-open { overflow: hidden; }
   line-height: 1.9;
 }
 
+.about__bio .txt {
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 1.78;
+}
+
 .about__bio .specs { margin-top: 26px; }
 .about__bio .hero__cta { margin-top: 26px; }
-.about__note {
-  max-width: 56ch;
-  margin-top: clamp(26px, 3vw, 36px);
-  font-size: 15px;
-  line-height: 1.8;
-  color: var(--ink-dim);
-}
-
-.about__note a {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
-}
-
-.about__note a:hover { color: var(--blood-hi); }
 
 /* ---------- Values ---------- */
 .values {
@@ -1488,6 +1483,8 @@ html.menu-open { overflow: hidden; }
 .value .meta { margin-top: 20px; }
 .value .draft { margin-top: 6px; font-size: 12px; line-height: 1.8; }
 .value .draft + .meta { margin-top: 16px; }
+.value .txt { margin-top: 6px; font-size: 13px; line-height: 1.78; }
+.value .txt + .meta { margin-top: 16px; }
 .value .tag { margin-top: 20px; align-self: flex-start; }
 
 /* ---------- Split / evidence ---------- */
@@ -1504,7 +1501,7 @@ html.menu-open { overflow: hidden; }
 
 .marks {
   display: grid;
-  gap: 8px;
+  gap: 16px;
   margin-bottom: 18px;
 }
 
@@ -1524,6 +1521,21 @@ html.menu-open { overflow: hidden; }
   font-family: var(--pixel);
   font-size: 9px;
   color: var(--blood);
+}
+
+.marks h4 {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.marks p {
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.72;
 }
 
 .split .draft { font-size: 12.5px; line-height: 1.85; }
@@ -1843,6 +1855,7 @@ html.menu-open { overflow: hidden; }
 
 .goal .meta { margin-top: 16px; }
 .goal .draft { margin-top: 6px; font-size: 12px; line-height: 1.8; }
+.goal .txt { margin-top: 6px; font-size: 13.5px; line-height: 1.72; }
 .goal .tag { margin-top: 22px; }
 
 /* ---------- Reading ---------- */
