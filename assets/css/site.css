@@ -169,6 +169,8 @@ main,
   z-index: 70;
   height: 2px;
   background: rgba(255, 255, 255, 0.04);
+  /* Sits on the header edge, so it flips with the header tone. */
+  mix-blend-mode: difference;
 }
 
 .progress span {
@@ -2351,6 +2353,19 @@ html.menu-open { overflow: hidden; }
   background: #000;
   filter: invert(1);
 }
+
+/* The header takes the opposite tone of the band under it: white paper on
+   the black sections, black glass on the white ones. */
+.hud--light {
+  background: #fff;
+  border-bottom-color: rgba(0, 0, 0, 0.14);
+  color: #000;
+}
+.hud--light .hud__menu,
+.hud--light .hud__menu:hover { color: #000; }
+.hud--light .hud__canvas { filter: invert(1); }
+.hud--light .hud__type { color: #090909; }
+.hud--light :focus-visible { outline-color: #000; }
 
 /* Photos must not turn into negatives: invert them back. */
 .sec--light img,

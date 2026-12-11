@@ -161,6 +161,7 @@
     scrollQueued = true;
     requestAnimationFrame(function () {
       onScroll();
+      toneUpdate();
       scrollQueued = false;
     });
   }, { passive: true });
@@ -970,12 +971,66 @@
     hudBelow.forEach(function (el) { if (el) el.inert = hudOpen || menuOpen; });
   }
 
+  /* The bar takes the opposite tone of the band under it: white paper on
+     the black sections, black glass on the white ones. The wordmark folds
+     out of the cover first, so the tone waits for that move to finish. */
+  var hudEl = $(".hud");
+  var hudWord = $(".hud__word");
+  var toneBands = $$("main > section, .foot");
+  var toneTimer = 0;
+  var toneReady = false;
+
+  var toneNow = function () {
+    if (!hudEl || !toneBands.length) return;
+
+    var probe = 97;
+    if (hudWord) {
+      probe = hudEl.getBoundingClientRect().top + hudWord.offsetTop + hudWord.offsetHeight / 2;
+    }
+
+    var dark = true;
+    for (var i = 0; i < toneBands.length; i += 1) {
+      var r = toneBands[i].getBoundingClientRect();
+      if (r.top <= probe && r.bottom > probe) {
+        dark = !toneBands[i].classList.contains("sec--light") &&
+               !toneBands[i].classList.contains("foot--light");
+        break;
+      }
+    }
+
+    hudEl.classList.toggle("hud--light", dark);
+  };
+
+  var toneUpdate = function () {
+    if (!hudEl) return;
+    if (hudOpen) {
+      clearTimeout(toneTimer);
+      toneReady = false;
+      hudEl.classList.remove("hud--light");
+      return;
+    }
+    if (toneReady) toneNow();
+  };
+
+  var toneArm = function () {
+    clearTimeout(toneTimer);
+    toneTimer = setTimeout(function () {
+      toneReady = true;
+      toneNow();
+    }, 620);
+  };
+
   var hudState = function () {
     var open = (window.pageYOffset || 0) < 24;
     if (open === hudOpen) return;
     hudOpen = open;
     document.documentElement.classList.toggle("hud-open", open);
     setMainInert();
+    if (open) {
+      toneUpdate();
+    } else {
+      toneArm();
+    }
   };
 
   window.addEventListener("scroll", hudState, { passive: true });
@@ -983,6 +1038,25 @@
 
   /* A deep link to a section opens on that section, not on the cover. */
   if (!location.hash || location.hash === "#top") hudState();
+
+  if (!hudOpen) {
+    toneReady = true;
+    toneNow();
+  }
+
+  window.addEventListener("resize", function () {
+    if (toneReady) toneNow();
+  });
+
+  window.addEventListener("load", function () {
+    if (toneReady) toneNow();
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      if (toneReady) toneNow();
+    });
+  }
 
   /* ---------------- section menu ---------------- */
   var menuBtn = $("[data-menu]");
