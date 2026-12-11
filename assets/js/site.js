@@ -1019,6 +1019,46 @@
   window.addEventListener("scroll", hudState, { passive: true });
   setMainInert();
 
+  /* The first scroll leaves the cover in one step. The page stops at the top
+     of the About slide and holds there until the gesture ends, so one flick
+     cannot run past the whole slide. */
+  var gateHead = $("#about .sec__head");
+  var gateBar = $(".hud");
+
+  if (gateHead && gateBar && !reduced) {
+    var gateHeld = false;
+    var gateTimer = 0;
+
+    var gateRelease = function () {
+      window.clearTimeout(gateTimer);
+      gateTimer = window.setTimeout(function () { gateHeld = false; }, 460);
+    };
+
+    window.addEventListener("wheel", function (event) {
+      if (event.ctrlKey || event.deltaY <= 0) {
+        gateHeld = false;
+        return;
+      }
+
+      var atTop = (window.pageYOffset || 0) < 2;
+
+      if (!atTop && !gateHeld) return;
+
+      event.preventDefault();
+
+      if (atTop && !gateHeld) {
+        gateHeld = true;
+        var stop = gateHead.getBoundingClientRect().top +
+                   (window.pageYOffset || 0) -
+                   gateBar.getBoundingClientRect().bottom -
+                   18;
+        window.scrollTo({ top: Math.max(0, stop), behavior: "smooth" });
+      }
+
+      gateRelease();
+    }, { passive: false });
+  }
+
   /* A deep link to a section opens on that section, not on the cover. */
   if (!location.hash || location.hash === "#top") hudState();
 

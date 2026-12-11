@@ -435,29 +435,6 @@ html.words .hud__type {
 
 .hero__copy { max-width: 1000px; }
 
-.kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--pixel);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.kicker__dot {
-  width: 6px;
-  height: 6px;
-  background: var(--blood);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16);
-  animation: blink 2.2s steps(1) infinite;
-}
-
-.kicker__slash { color: var(--blood-hi); }
-
-.hero__eyebrow { display: flex; }
-
 .hero__role {
   display: flex;
   flex-wrap: wrap;
@@ -2005,7 +1982,7 @@ html.menu-open { overflow: hidden; }
 .talk__head .meta, .rel__body .meta, .reading__head .meta { font-size: 8px; }
 
 /* ---- Flush left ---- */
-.hero__eyebrow, .sec__head, .about, .hero__meta, .split, .talks,
+.sec__head, .about, .hero__meta, .split, .talks,
 .steps, .quotes, .required, .releases, .goals, .reading,
 .closing, .contact, .foot__in, .menu-panel__in { text-align: left; }
 
