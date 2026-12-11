@@ -362,6 +362,8 @@ html.words .hud__type {
   gap: 14px;
   transform: translateY(-50%);
   pointer-events: none;
+  /* Floats over both bands: difference keeps it visible on black and white. */
+  mix-blend-mode: difference;
 }
 
 .rail__side {
@@ -370,14 +372,15 @@ html.words .hud__type {
   font-size: 8px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted);
+  /* Pure white so difference gives pure black on the light bands. */
+  color: #fff;
 }
 
 .rail__bar {
   position: relative;
   width: 1px;
   height: 120px;
-  background: var(--line-2);
+  background: rgba(255, 255, 255, 0.45);
 }
 
 .rail__bar i {
@@ -2339,6 +2342,24 @@ html.menu-open { overflow: hidden; }
   .menu-panel__nav a { font-size: 1.1rem; }
 }
 
+/* ---------- 19. Alternating bands ----------
+   Every other section flips to white paper with black ink. The whole
+   section is inverted, so every existing monochrome token, border and
+   canvas keeps working without a second palette. */
+.sec--light,
+.foot--light {
+  background: #000;
+  filter: invert(1);
+}
+
+/* Photos must not turn into negatives: invert them back. */
+.sec--light img,
+.sec--light video,
+.sec--light picture,
+.foot--light img,
+.foot--light video,
+.foot--light picture { filter: invert(1); }
+
 /* ---------- Print / PDF archive copy ---------- */
 @media print {
   @page { margin: 16mm 14mm; }
@@ -2369,6 +2390,14 @@ html.menu-open { overflow: hidden; }
   .wrap { width: 100%; max-width: none; margin: 0; }
 
   .foot, .foot__in, .foot .contact, .declaration { background: #fff !important; }
+
+  /* Paper is already white: drop the screen inversion. */
+  .sec--light, .foot--light {
+    background: #fff !important;
+    filter: none !important;
+  }
+  .sec--light img, .sec--light video, .sec--light picture,
+  .foot--light img, .foot--light video, .foot--light picture { filter: none !important; }
   .contact__panel .btn { display: none !important; }
 
   .hero { padding-top: 0 !important; }
