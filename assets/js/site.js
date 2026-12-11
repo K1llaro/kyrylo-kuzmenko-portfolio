@@ -1044,24 +1044,23 @@
     var spawnDust = function () {
       if (!dustLayer) return;
       dustLayer.textContent = "";
-      var count = 48;
+      var count = 34;
       var vh = window.innerHeight || 900;
       for (var i = 0; i < count; i++) {
         var bit = document.createElement("i");
-        var size = 8 + Math.random() * 30;
+        var size = 4 + Math.random() * 16;
         var rot = (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 720);
-        var col = (i + 0.5) / count;
-        var x = (col + (Math.random() - 0.5) * (0.9 / count)) * 100;
-        var y0 = Math.random() * 0.72 * vh;
+        var x = Math.random() * 100;
+        var y0 = Math.random() * 0.85 * vh;
         bit.style.left = x.toFixed(3) + "vw";
         bit.style.width = size + "px";
         bit.style.height = size + "px";
         bit.style.setProperty("--y0", y0.toFixed(0) + "px");
         bit.style.setProperty("--y1", "calc(100vh + " + size + "px)");
-        bit.style.setProperty("--dx", ((Math.random() - 0.5) * 90).toFixed(0) + "px");
+        bit.style.setProperty("--dx", ((Math.random() - 0.5) * 160).toFixed(0) + "px");
         bit.style.setProperty("--rot", rot.toFixed(0) + "deg");
-        bit.style.setProperty("--dur", (1.35 + Math.random() * 0.65).toFixed(2) + "s");
-        bit.style.setProperty("--delay", (Math.random() * 0.2).toFixed(2) + "s");
+        bit.style.setProperty("--dur", (1.2 + Math.random() * 0.9).toFixed(2) + "s");
+        bit.style.setProperty("--delay", (Math.random() * 0.4).toFixed(2) + "s");
         dustLayer.appendChild(bit);
       }
       void dustLayer.offsetWidth;

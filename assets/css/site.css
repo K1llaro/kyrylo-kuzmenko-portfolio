@@ -160,7 +160,7 @@ section[id] { scroll-margin-top: calc(var(--hud-h) + 10px); }
 .dust {
   position: fixed;
   inset: 0;
-  z-index: 65;
+  z-index: 56;
   pointer-events: none;
   overflow: hidden;
   mix-blend-mode: difference;
