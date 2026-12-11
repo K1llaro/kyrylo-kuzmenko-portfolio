@@ -2361,10 +2361,9 @@ html.menu-open { overflow: hidden; }
   border-bottom-color: rgba(0, 0, 0, 0.14);
   color: #000;
 }
-.hud--light .hud__menu,
-.hud--light .hud__menu:hover { color: #000; }
+.hud--light .hud__menu { color: #000; }
+.hud--light .hud__menu:hover { color: #555; }
 .hud--light .hud__canvas { filter: invert(1); }
-.hud--light .hud__type { color: #090909; }
 .hud--light :focus-visible { outline-color: #000; }
 
 /* Photos must not turn into negatives: invert them back. */

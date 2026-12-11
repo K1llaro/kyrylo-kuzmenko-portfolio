@@ -1001,10 +1001,16 @@
     hudEl.classList.toggle("hud--light", dark);
   };
 
+  var toneEnd = null;
+
   var toneUpdate = function () {
     if (!hudEl) return;
     if (hudOpen) {
       clearTimeout(toneTimer);
+      if (toneEnd && hudWord) {
+        hudWord.removeEventListener("transitionend", toneEnd);
+        toneEnd = null;
+      }
       toneReady = false;
       hudEl.classList.remove("hud--light");
       return;
@@ -1012,12 +1018,39 @@
     if (toneReady) toneNow();
   };
 
+  /* The tone waits until the wordmark has folded into the bar. The event
+     keeps the wait tied to the CSS transition; the timer is the fallback
+     for reduced motion and for an interrupted transition. */
   var toneArm = function () {
     clearTimeout(toneTimer);
-    toneTimer = setTimeout(function () {
+    if (toneEnd && hudWord) {
+      hudWord.removeEventListener("transitionend", toneEnd);
+      toneEnd = null;
+    }
+
+    if (!hudWord || reduced) {
       toneReady = true;
       toneNow();
-    }, 620);
+      return;
+    }
+
+    var toneDone = function () {
+      clearTimeout(toneTimer);
+      if (toneEnd) {
+        hudWord.removeEventListener("transitionend", toneEnd);
+        toneEnd = null;
+      }
+      if (hudOpen) return;
+      toneReady = true;
+      toneNow();
+    };
+
+    toneEnd = function (event) {
+      if (event.target === hudWord && event.propertyName === "transform") toneDone();
+    };
+
+    hudWord.addEventListener("transitionend", toneEnd);
+    toneTimer = setTimeout(toneDone, 700);
   };
 
   var hudState = function () {
@@ -1044,18 +1077,15 @@
     toneNow();
   }
 
-  window.addEventListener("resize", function () {
+  var toneRefresh = function () {
     if (toneReady) toneNow();
-  });
+  };
 
-  window.addEventListener("load", function () {
-    if (toneReady) toneNow();
-  });
+  window.addEventListener("resize", toneRefresh);
+  window.addEventListener("load", toneRefresh);
 
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () {
-      if (toneReady) toneNow();
-    });
+    document.fonts.ready.then(toneRefresh);
   }
 
   /* ---------------- section menu ---------------- */
