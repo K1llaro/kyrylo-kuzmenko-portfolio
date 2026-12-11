@@ -972,8 +972,10 @@
   }
 
   /* The bar takes the opposite tone of the band under it: white paper on
-     the black sections, black glass on the white ones. The wordmark folds
-     out of the cover first, so the tone waits for that move to finish. */
+     the black sections, black glass on the white ones. The probe is the
+     last row of the bar, so the flip lands on the exact pixel where the
+     next band touches the header. The wordmark folds out of the cover
+     first, so the tone waits for that move to finish. */
   var hudEl = $(".hud");
   var hudWord = $(".hud__word");
   var toneBands = $$("main > section, .foot");
@@ -983,10 +985,7 @@
   var toneNow = function () {
     if (!hudEl || !toneBands.length) return;
 
-    var probe = 97;
-    if (hudWord) {
-      probe = hudEl.getBoundingClientRect().top + hudWord.offsetTop + hudWord.offsetHeight / 2;
-    }
+    var probe = hudEl.getBoundingClientRect().bottom - 1;
 
     var dark = true;
     for (var i = 0; i < toneBands.length; i += 1) {
