@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@300..700&family=VT323&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=34">
+  <link rel="stylesheet" href="./assets/css/site.css?v=38">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -47,12 +47,6 @@
 
   <header class="hud">
     <div class="wrap hud__in">
-      <a class="hud__brand" href="#top">
-        <span class="hud__mark" aria-hidden="true">▚</span>
-        <span class="hud__name">kk<span aria-hidden="true">/</span>01</span>
-        <span class="hud__tag pixel">archive tape</span>
-      </a>
-
       <nav class="hud__nav" aria-label="Sections">
         <a href="#archive">archive</a>
         <a href="#work">releases</a>
@@ -60,11 +54,6 @@
         <a href="#manifesto">manifesto</a>
         <a href="#contact">contact</a>
       </nav>
-
-      <button class="snd" type="button" data-sound aria-pressed="false" aria-label="Play the generated soundtrack">
-        <span class="snd__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="snd__txt" data-sound-label>sound off</span>
-      </button>
     </div>
 
     <h1 class="wrap hud__word" aria-label="Kyrylo Kuzmenko">
@@ -74,6 +63,7 @@
   </header>
 
   <div class="hud-veil" aria-hidden="true"></div>
+  <canvas class="intro-wave" data-intro-wave aria-hidden="true"></canvas>
 
   <aside class="rail" aria-hidden="true">
     <span class="rail__side" data-side>side a</span>
@@ -101,10 +91,6 @@
           </p>
 
           <div class="hero__cta">
-            <button class="btn btn--blood" type="button" data-sound-main>
-              <span class="btn__ico" aria-hidden="true">▶</span>
-              <span data-sound-main-label>play the loop</span>
-            </button>
             <a class="btn btn--line" href="#work">the releases <span aria-hidden="true">↓</span></a>
           </div>
 
@@ -240,7 +226,7 @@
             </div>
             <div class="rel__body">
               <h3 class="rel__title">Night tapes <span class="rel__arrow" aria-hidden="true">↗</span></h3>
-              <p class="rel__text">Loops built in the browser with the Web Audio API. Press play at the top: the drums, the pad and the hiss are generated live.</p>
+              <p class="rel__text">Loops built in the browser with the Web Audio API. Drums, pad and hiss, all generated live.</p>
               <ul class="chips"><li>web audio</li><li>synth</li><li>no samples</li></ul>
             </div>
           </a>
@@ -406,7 +392,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/tape.js?v=8" defer></script>
-  <script src="./assets/js/site.js?v=58" defer></script>
+  <script src="./assets/js/site.js?v=67" defer></script>
 </body>
 </html>

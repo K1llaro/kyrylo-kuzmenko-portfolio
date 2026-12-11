@@ -10,15 +10,14 @@ Personal site. Black glass, burgundy, pixel art and a soundtrack that is generat
 | --- | --- |
 | `index.html` | The page. All sections. |
 | `assets/css/site.css` | All styles. Colours and fonts are at the top. |
-| `assets/js/site.js` | Pixel field, masthead word, scroll reveal, pixel art, tracker, sound UI. |
-| `assets/js/tape.js` | The loop. Built with the Web Audio API. No audio files. |
+| `assets/js/site.js` | Pixel field, masthead word and signal wave, scroll reveal, pixel art, tracker. |
 | `assets/favicon.svg` | Browser icon. |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are. |
 
 ## Notes
 
 - No build step and no dependencies. Open `index.html` and it works.
-- The sound starts only after a click. Press **M** to play or stop it.
+- There is no soundtrack. The page is silent.
 - The signal under the hero is drawn from maths. When the loop plays, it shows the live waveform.
 - To change the loop, edit `CHORDS` and `BPM` at the top of `assets/js/tape.js`.
 - The project cards are sample entries. Replace them in the `#work` section.

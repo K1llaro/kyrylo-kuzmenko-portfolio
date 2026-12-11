@@ -539,58 +539,6 @@
     if (art) art(g);
   });
 
-  /* ---------------- sound ---------------- */
-  var hudBtn = $("[data-sound]");
-  var hudLabel = $("[data-sound-label]");
-  var mainBtn = $("[data-sound-main]");
-  var mainLabel = $("[data-sound-main-label]");
-  var mainIcon = mainBtn ? $(".btn__ico", mainBtn) : null;
-
-  function syncSound(on) {
-    if (hudBtn) {
-      hudBtn.setAttribute("aria-pressed", on ? "true" : "false");
-      hudBtn.setAttribute("aria-label", on ? "Stop the soundtrack" : "Play the soundtrack");
-    }
-    if (hudLabel) hudLabel.textContent = on ? "sound on" : "sound off";
-    if (mainLabel) mainLabel.textContent = on ? "stop the loop" : "play the loop";
-    if (mainIcon) mainIcon.textContent = on ? "■" : "▶";
-  }
-
-  var busy = false;
-
-  function toggleSound() {
-    if (busy) return;
-
-    if (!window.Tape || !window.Tape.supported) {
-      if (live) live.textContent = "This browser cannot play the generated sound.";
-      return;
-    }
-
-    busy = true;
-
-    window.Tape.toggle().then(function (on) {
-      busy = false;
-      syncSound(on);
-      if (live) {
-        live.textContent = on
-          ? "Sound on. A generated loop at 84 BPM, A minor."
-          : "Sound off.";
-      }
-    });
-  }
-
-  [hudBtn, mainBtn].forEach(function (el) {
-    if (el) el.addEventListener("click", toggleSound);
-  });
-
-  window.addEventListener("keydown", function (e) {
-    if (e.key !== "m" && e.key !== "M") return;
-    var tag = (e.target && e.target.tagName) || "";
-    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
-    if (e.target && e.target.isContentEditable) return;
-    toggleSound();
-  });
-
   /* ---------------- tracker playhead ---------------- */
   var tracker = $("[data-tracker]");
   var trackerRows = $$("[data-row]", tracker || document);
@@ -711,7 +659,7 @@
       I: ["#", "#", "#", "#", "#", "#", "#"],
       K: ["##..##", "##.##.", "##.##.", "####..", "##.##.", "##.##.", "##..##"],
       L: ["#...", "#...", "#...", "#...", "#...", "####", "####"],
-      M: ["##..##", "###.##", "######", "##..##", "##..##", "##..##", "##..##"],
+      M: ["##...##", "###.###", "##.#.##", "##...##", "##...##", "##...##", "##...##"],
       N: ["##..##", "###.##", "###.##", "######", "##.###", "##.###", "##..##"],
       O: [".####.", "######", "##..##", "##..##", "##..##", "######", ".####."],
       R: ["#####.", "##..##", "##..##", "#####.", "##.##.", "##..##", "##..##"],
@@ -1014,6 +962,154 @@
         wordDraw(performance.now());
         wordCheck();
       });
+    });
+  }
+
+  /* ---------------- cover signal ---------------- */
+  /* A slow, detailed music wave across the whole screen. It lives only on
+     the cover with the name, and fades out with the black page underneath. */
+  var waveCv = document.querySelector("[data-intro-wave]");
+  var waveCtx = waveCv && waveCv.getContext ? waveCv.getContext("2d") : null;
+
+  if (waveCv && waveCtx) {
+    var waveW = 0;
+    var waveH = 0;
+    var waveDpr = 1;
+    var waveRaf = 0;
+    var waveLast = 0;
+    var waveStill = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
+    var waveSize = function () {
+      waveDpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+      waveW = window.innerWidth;
+      waveH = window.innerHeight;
+      waveCv.width = Math.round(waveW * waveDpr);
+      waveCv.height = Math.round(waveH * waveDpr);
+      waveCtx.setTransform(waveDpr, 0, 0, waveDpr, 0, 0);
+    };
+
+    var waveAmp = function (x, t) {
+      var env = 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(x * 0.0041 + t * 0.32));
+      var body = Math.sin(x * 0.055 + t * 1.15) * 0.5
+        + Math.sin(x * 0.137 - t * 1.7) * 0.27
+        + Math.sin(x * 0.303 + t * 0.75) * 0.13
+        + Math.sin(x * 0.019 - t * 0.4) * 0.1
+        + Math.sin(x * 0.71 + t * 2.2) * 0.05;
+      return Math.abs(body) * env;
+    };
+
+    var waveDraw = function (now) {
+      if (!waveW || !waveH) waveSize();
+
+      var word = document.querySelector(".hud__word");
+      var cy = waveH * 0.5;
+      var maxH = Math.max(22, Math.min(46, waveH * 0.051));
+
+      if (word) {
+        var r = word.getBoundingClientRect();
+        if (r.height > 2) {
+          cy = r.top + r.height / 2;
+          maxH = waveW < 620
+            ? Math.max(6, Math.min(10, r.height * 0.22))
+            : Math.min(maxH, Math.max(22, r.height * 0.38));
+        }
+      }
+      var t = now * 0.001;
+      var step = 2;
+      var x;
+      var h;
+
+      waveCtx.clearRect(0, 0, waveW, waveH);
+      waveCtx.beginPath();
+
+      for (x = 0; x <= waveW; x += step) {
+        h = waveAmp(x, t) * maxH;
+        if (x === 0) waveCtx.moveTo(x, cy - h);
+        else waveCtx.lineTo(x, cy - h);
+      }
+
+      for (x = waveW; x >= 0; x -= step) {
+        h = waveAmp(x, t) * maxH;
+        waveCtx.lineTo(x, cy + h);
+      }
+
+      waveCtx.closePath();
+
+      var g = waveCtx.createLinearGradient(0, cy - maxH, 0, cy + maxH);
+      g.addColorStop(0, "rgba(86, 6, 20, 0.1)");
+      g.addColorStop(0.26, "rgba(196, 22, 52, 0.72)");
+      g.addColorStop(0.5, "rgba(255, 61, 92, 0.98)");
+      g.addColorStop(0.74, "rgba(196, 22, 52, 0.72)");
+      g.addColorStop(1, "rgba(86, 6, 20, 0.1)");
+
+      waveCtx.fillStyle = g;
+      waveCtx.fill();
+
+      var edge = function (down) {
+        waveCtx.beginPath();
+        for (var i = 0; i <= waveW; i += step) {
+          var y = cy + (down ? 1 : -1) * waveAmp(i, t) * maxH;
+          if (i === 0) waveCtx.moveTo(i, y);
+          else waveCtx.lineTo(i, y);
+        }
+        waveCtx.stroke();
+      };
+
+      waveCtx.strokeStyle = "rgba(255, 104, 128, 0.8)";
+      waveCtx.lineWidth = 1;
+      edge(false);
+      edge(true);
+    };
+
+    var waveLoop = function (now) {
+      if (!document.documentElement.classList.contains("hud-open")) {
+        waveRaf = 0;
+        waveCtx.clearRect(0, 0, waveW, waveH);
+        return;
+      }
+
+      if (now - waveLast > 32) {
+        waveLast = now;
+        waveDraw(now);
+      }
+
+      if (waveStill && waveStill.matches) {
+        waveRaf = 0;
+        return;
+      }
+
+      waveRaf = requestAnimationFrame(waveLoop);
+    };
+
+    var waveStart = function () {
+      if (waveRaf) return;
+      waveLast = 0;
+      waveRaf = requestAnimationFrame(waveLoop);
+    };
+
+    var waveStop = function () {
+      if (waveRaf) cancelAnimationFrame(waveRaf);
+      waveRaf = 0;
+      waveCtx.clearRect(0, 0, waveW, waveH);
+    };
+
+    waveSize();
+
+    if (document.documentElement.classList.contains("hud-open")) waveStart();
+
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        if (document.documentElement.classList.contains("hud-open")) waveStart();
+        else waveStop();
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    }
+
+    window.addEventListener("resize", function () {
+      waveSize();
+      if (document.documentElement.classList.contains("hud-open")) {
+        waveStop();
+        waveStart();
+      }
     });
   }
 })();

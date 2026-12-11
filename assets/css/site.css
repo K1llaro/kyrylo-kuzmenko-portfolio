@@ -184,9 +184,7 @@ main,
   right: 0;
   z-index: 60;
   border-bottom: 1px solid var(--line);
-  background: rgba(7, 5, 6, 0.9);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
+  background: #000;
   transition: border-color 0.4s var(--ease);
 }
 
@@ -196,7 +194,7 @@ main,
   position: fixed;
   inset: 0;
   z-index: 55;
-  background: rgba(7, 5, 6, 0.94);
+  background: #000;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.5s var(--ease);
@@ -207,12 +205,27 @@ html.hud-open .hud-veil {
   pointer-events: auto;
 }
 
+/* The music wave on the cover: full width, under the name. */
+.intro-wave {
+  position: fixed;
+  inset: 0;
+  z-index: 56;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.5s var(--ease);
+}
+
+html.hud-open .intro-wave { opacity: 1; }
+
 html.hud-open .hud { border-bottom-color: transparent; }
 
 .hud__in {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 22px;
   height: 48px;
 }
