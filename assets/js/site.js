@@ -974,11 +974,10 @@
   /* The bar takes the opposite tone of the band under it: white paper on
      the black sections, black glass on the white ones. The probe is the
      last row of the bar, so the flip lands on the exact pixel where the
-     next band touches the header. Leaving or entering the cover fades the
-     two tones into each other; the section seams stay sharp. */
+     next band touches the header. Every tone change fades, so the bar
+     slides between the two looks instead of snapping. */
   var hudEl = $(".hud");
   var toneBands = $$("main > section, .foot");
-  var toneTimer = 0;
   var toneReady = false;
 
   var toneNow = function () {
@@ -999,16 +998,6 @@
     hudEl.classList.toggle("hud--light", dark);
   };
 
-  /* Only the cover hand-off fades. The seam flips keep a zero duration. */
-  var toneFade = function () {
-    if (!hudEl) return;
-    hudEl.style.setProperty("--hud-fade", "450ms");
-    clearTimeout(toneTimer);
-    toneTimer = setTimeout(function () {
-      hudEl.style.removeProperty("--hud-fade");
-    }, 600);
-  };
-
   var toneUpdate = function () {
     if (!hudEl) return;
     if (hudOpen) {
@@ -1025,7 +1014,6 @@
     hudOpen = open;
     document.documentElement.classList.toggle("hud-open", open);
     setMainInert();
-    toneFade();
     if (open) {
       toneUpdate();
     } else {
