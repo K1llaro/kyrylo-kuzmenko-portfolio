@@ -156,30 +156,6 @@ section[id] { scroll-margin-top: calc(var(--hud-h) + 10px); }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.55'/%3E%3C/svg%3E");
 }
 
-/* Dust from the header push: white squares that invert what they cover. */
-.dust {
-  position: fixed;
-  inset: 0;
-  z-index: 56;
-  pointer-events: none;
-  overflow: hidden;
-  mix-blend-mode: difference;
-}
-
-.dust i {
-  position: absolute;
-  top: 0;
-  display: block;
-  background: #fff;
-  will-change: transform, opacity;
-  animation: dust-fall var(--dur, 2s) linear var(--delay, 0s) both;
-}
-
-@keyframes dust-fall {
-  0% { transform: translate3d(0, var(--y0, 0px), 0) rotate(0deg); opacity: 1; }
-  55% { opacity: 1; }
-  100% { transform: translate3d(var(--dx, 0px), var(--y1, 100vh), 0) rotate(var(--rot, 360deg)); opacity: 0; }
-}
 
 main,
 .foot { position: relative; z-index: 1; }
