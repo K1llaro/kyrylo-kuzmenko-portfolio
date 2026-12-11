@@ -229,12 +229,10 @@ html.hud-open .hud { border-bottom-color: transparent; }
 /* One push on the cover: the bar dips and settles like a suspension. */
 @keyframes hud-sway {
   0% { transform: translate3d(0, 0, 0); }
-  12% { transform: translate3d(0, 6px, 0); }
-  28% { transform: translate3d(0, -4.5px, 0); }
-  44% { transform: translate3d(0, 3px, 0); }
-  60% { transform: translate3d(0, -2px, 0); }
-  76% { transform: translate3d(0, 1.2px, 0); }
-  90% { transform: translate3d(0, -0.5px, 0); }
+  16% { transform: translate3d(0, 6px, 0); }
+  38% { transform: translate3d(0, -4px, 0); }
+  62% { transform: translate3d(0, 2.2px, 0); }
+  84% { transform: translate3d(0, -0.8px, 0); }
   100% { transform: translate3d(0, 0, 0); }
 }
 
