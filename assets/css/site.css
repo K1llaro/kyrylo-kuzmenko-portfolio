@@ -518,41 +518,6 @@ html.words .hud__type {
   position: relative;
   max-width: 920px;
   margin-bottom: clamp(30px, 4.2vw, 52px);
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-}
-
-.sec__head::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 64px;
-  height: 2px;
-  background: var(--blood);
-}
-
-.sec__kicker {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 14px;
-}
-
-.sec__num {
-  font-family: var(--mono);
-  font-size: 1rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  color: var(--blood-hi);
-}
-
-.sec__kicker .pixel {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
 
 .sec__title {
@@ -1977,7 +1942,6 @@ html.menu-open { overflow: hidden; }
 .reading__head h3 { font-size: clamp(1.15rem, 1.6vw, 1.35rem); letter-spacing: -0.015em; }
 .talk__title { font-size: clamp(1.02rem, 1.35vw, 1.18rem); line-height: 1.25; letter-spacing: -0.01em; }
 .menu-panel__nav a { font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.2; letter-spacing: -0.03em; }
-.sec__num { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.02em; }
 .meta { font-size: 9px; }
 .talk__head .meta, .rel__body .meta, .reading__head .meta { font-size: 8px; }
 
@@ -2093,7 +2057,7 @@ html.menu-open { overflow: hidden; }
 
   .hero { padding-top: 0 !important; }
   .sec, .hero { padding-block: 14px !important; }
-  .sec__head { max-width: none; margin-bottom: 14px; padding-top: 10px; }
+  .sec__head { max-width: none; margin-bottom: 14px; }
   .sec__sub { max-width: none; margin-top: 8px; color: #333 !important; }
 
   .sec__title, .contact__title { font-size: 20pt; color: #111 !important; }
@@ -2101,7 +2065,7 @@ html.menu-open { overflow: hidden; }
 
   h1, h2, h3, p, li, dd, dt, .read__title, .draft { color: #111 !important; }
   .draft { color: #444 !important; font-style: italic; }
-  .meta, .pixel, .sec__kicker, .sec__num, .tag, .foot .pixel,
+  .meta, .pixel, .tag, .foot .pixel,
   .contact__links a span, .quote footer, .reading__head .meta,
   .rel__no, .step__no,
   .value__no, .goal__no, .talk__no { color: #555 !important; }
