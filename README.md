@@ -1,6 +1,6 @@
 # kyrylo-kuzmenko-portfolio
 
-Personal site. Black glass, burgundy, pixel art and a blackletter cover.
+Personal site. Black glass, burgundy, pixel art and a soundtrack that is generated in the browser.
 
 **Site:** https://k1llaro.github.io/kyrylo-kuzmenko-portfolio/
 
@@ -10,7 +10,7 @@ Personal site. Black glass, burgundy, pixel art and a blackletter cover.
 | --- | --- |
 | `index.html` | The page. All sections. |
 | `assets/css/site.css` | All styles. Colours and fonts are at the top. |
-| `assets/js/site.js` | Pixel field, cover behaviour, scroll reveal, pixel art, tracker. |
+| `assets/js/site.js` | Pixel field, masthead word, scroll reveal, pixel art, tracker. |
 | `assets/favicon.svg` | Browser icon. |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are. |
 
@@ -18,9 +18,11 @@ Personal site. Black glass, burgundy, pixel art and a blackletter cover.
 
 - No build step and no dependencies. Open `index.html` and it works.
 - There is no soundtrack. The page is silent.
+- The signal under the hero is drawn from maths. When the loop plays, it shows the live waveform.
+- To change the loop, edit `CHORDS` and `BPM` at the top of `assets/js/tape.js`.
 - The project cards are sample entries. Replace them in the `#work` section.
-- Fonts: UnifrakturCook, Space Grotesk, JetBrains Mono, Silkscreen and VT323, from Google Fonts.
-- The cover shows the name in blackletter: black ink, a hot orange rim and a blue hazy cloud with film grain, on a pure black screen. The name stays on screen and the first scroll folds the cover back into the bar. Without JavaScript the name is plain text.
+- Fonts: Space Grotesk, JetBrains Mono, Silkscreen and VT323, from Google Fonts.
+- The masthead is a wall of white cubes in a stencil face: heavy letters with thin slots cut through them, and a light I and L. It stays on screen, turns into the name of the section you are in, and the cubes spin and move to rebuild the word. Every cube is the same square with the same gap, so the wall sits on an even grid. At the top of the page the masthead opens over the whole screen with the word in the middle; the first scroll folds it back into the bar. Without JavaScript it is a plain pixel line.
 
 ## Publish on GitHub Pages
 
