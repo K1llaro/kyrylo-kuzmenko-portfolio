@@ -195,6 +195,18 @@ main,
     color 0.45s var(--ease);
 }
 
+/* The bar can dip below the viewport edge; this keeps its top filled. */
+.hud::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 16px;
+  background: inherit;
+  pointer-events: none;
+}
+
 /* The open masthead: the veil covers the page and the word sits in the
    middle of the screen. The first scroll folds both back into the bar. */
 .hud-veil {
@@ -214,21 +226,19 @@ html.hud-open .hud-veil {
 
 html.hud-open .hud { border-bottom-color: transparent; }
 
-/* One push on the cover: the bar takes the blow and settles back. */
+/* One push on the cover: the bar dips and settles like a suspension. */
 @keyframes hud-sway {
   0% { transform: translate3d(0, 0, 0); }
-  12% { transform: translate3d(-10px, 3px, 0); }
-  30% { transform: translate3d(8px, -3px, 0); }
-  50% { transform: translate3d(-6px, 2px, 0); }
-  70% { transform: translate3d(4px, -1px, 0); }
-  85% { transform: translate3d(-2px, 0, 0); }
+  12% { transform: translate3d(0, 6px, 0); }
+  28% { transform: translate3d(0, -4.5px, 0); }
+  44% { transform: translate3d(0, 3px, 0); }
+  60% { transform: translate3d(0, -2px, 0); }
+  76% { transform: translate3d(0, 1.2px, 0); }
+  90% { transform: translate3d(0, -0.5px, 0); }
   100% { transform: translate3d(0, 0, 0); }
 }
 
-.hud.is-sway .hud__in,
-.hud.is-sway .hud__canvas {
-  animation: hud-sway 0.4s var(--ease) 0.6s both;
-}
+.hud.is-sway { animation: hud-sway 0.5s linear both; }
 
 .hud__in {
   position: relative;
