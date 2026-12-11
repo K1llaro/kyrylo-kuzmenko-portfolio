@@ -81,10 +81,10 @@
           var pdx = x - px;
           var pdy = y - py;
           var pd = Math.sqrt(pdx * pdx + pdy * pdy);
-          if (pd < 13) {
-            glow = 1 - pd / 13;
+          if (pd < 34) {
+            glow = 1 - pd / 34;
             glow *= glow;
-            val += glow * 1.05;
+            val += glow * 0.55;
           }
         }
 
@@ -92,11 +92,11 @@
 
         if (val > 0.42 && val > bayer * 0.94) {
           var a = Math.min(1, (val - bayer) * 1.7);
-          var gk = Math.min(1, glow * 1.2);
+          var gk = Math.min(1, glow * 0.5);
           fdata[i] = cr + (245 - cr) * gk;
           fdata[i + 1] = cg + (245 - cg) * gk;
           fdata[i + 2] = cb + (245 - cb) * gk;
-          fdata[i + 3] = Math.min(255, 20 + a * 92 + gk * 120);
+          fdata[i + 3] = Math.min(255, 20 + a * 92 + gk * 60);
         } else {
           fdata[i + 3] = 0;
         }
