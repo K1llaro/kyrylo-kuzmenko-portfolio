@@ -26,11 +26,10 @@ No build step: plain HTML, CSS and JS.
 1. Replace every `.draft` paragraph and `.slot` tile with real content and evidence.
 2. Add the LinkedIn URL to every `data-linkedin` link (header menu, about, contact).
 3. Add the CV file and point every `data-cv` link to it.
-4. Add a professional photograph in the hero portrait frame.
-5. Fill the print-only declaration at the end of the footer, then print to PDF
+4. Fill the print-only declaration at the end of the footer, then print to PDF
    for the Brightspace archive copy. The print stylesheet opens all reflections,
    hides the navigation and shows the declaration.
-6. Keep the total reflective text between 1,500 and 2,000 words.
+5. Keep the total reflective text between 1,500 and 2,000 words.
 
 ## Local preview
 

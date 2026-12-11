@@ -18,9 +18,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@300..700&family=VT323&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=212">
+  <link rel="stylesheet" href="./assets/css/site.css?v=213">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -86,12 +86,6 @@
     </div>
   </div>
 
-  <aside class="rail" aria-hidden="true">
-    <span class="rail__side" data-side>side a</span>
-    <span class="rail__bar"><i data-rail-fill></i></span>
-    <span class="rail__pct" data-pct>00</span>
-  </aside>
-
   <main id="main">
 
     <!-- ================= 01 / ABOUT ================= -->
@@ -126,39 +120,9 @@
               <a class="btn btn--line" href="#" data-cv data-placeholder>CV <span class="btn__ico" aria-hidden="true">↗</span></a>
             </div>
 
-            <div class="term term--code" data-reveal aria-label="Profile code card">
-              <div class="term__bar">
-                <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="pixel">profile.js</span>
-                <span class="term__rec">saved</span>
-              </div>
-              <div class="term__body code">
-                <p class="code__line"><span class="code__n">1</span><span class="code__src"><span class="tk-c">// side a · careers lab</span></span></p>
-                <p class="code__line"><span class="code__n">2</span><span class="code__src"><span class="tk-k">const</span> <span class="tk-v">kyrylo</span> <span class="tk-p">=</span> <span class="tk-p">{</span></span></p>
-                <p class="code__line"><span class="code__n">3</span><span class="code__src">  <span class="tk-p">role:</span> <span class="tk-s">"software engineering student"</span><span class="tk-p">,</span></span></p>
-                <p class="code__line"><span class="code__n">4</span><span class="code__src">  <span class="tk-p">focus:</span> <span class="tk-p">[</span><span class="tk-s">"front-end"</span><span class="tk-p">,</span> <span class="tk-s">"interfaces"</span><span class="tk-p">,</span> <span class="tk-s">"web audio"</span><span class="tk-p">],</span></span></p>
-                <p class="code__line"><span class="code__n">5</span><span class="code__src">  <span class="tk-p">stack:</span> <span class="tk-p">[</span><span class="tk-s">"html"</span><span class="tk-p">,</span> <span class="tk-s">"css"</span><span class="tk-p">,</span> <span class="tk-s">"js"</span><span class="tk-p">,</span> <span class="tk-s">"python"</span><span class="tk-p">],</span></span></p>
-                <p class="code__line"><span class="code__n">6</span><span class="code__src">  <span class="tk-p">study:</span> <span class="tk-s">"ISE · LM173 · year 1"</span><span class="tk-p">,</span></span></p>
-                <p class="code__line"><span class="code__n">7</span><span class="code__src">  <span class="tk-p">now:</span> <span class="tk-s">"careers lab portfolio"</span><span class="tk-p">,</span></span></p>
-                <p class="code__line"><span class="code__n">8</span><span class="code__src">  <span class="tk-p">contact:</span> <span class="tk-s">"dinosaurkiril@gmail.com"</span></span></p>
-                <p class="code__line"><span class="code__n">9</span><span class="code__src"><span class="tk-p">};</span><span class="code__cursor" aria-hidden="true"></span></span></p>
-              </div>
-              <div class="code__foot">
-                <span class="pixel">$ npm run dev</span>
-                <span class="pixel code__ok">0 errors · 0 warnings</span>
-              </div>
-            </div>
+            <p class="about__note" data-reveal>I am Kyrylo, a software engineering student in the ISE · LM173 programme. I build front-end interfaces and small web-audio experiments with HTML, CSS, JavaScript and Python. Right now I am building this careers lab portfolio.</p>
           </div>
 
-          <div class="about__side">
-            <figure class="portrait" data-reveal>
-              <div class="portrait__frame">
-                <span class="portrait__mono" aria-hidden="true">KK</span>
-                <span class="portrait__hint">add a professional photograph</span>
-              </div>
-              <figcaption>Kyrylo Kuzmenko · ISE · LM173 · year 1</figcaption>
-            </figure>
-          </div>
         </div>
 
         <dl class="hero__meta" data-reveal>
@@ -181,16 +145,6 @@
         </dl>
       </div>
 
-      <div class="ticker" aria-hidden="true">
-        <div class="ticker__inner">
-          <div class="ticker__track">
-            <span>careers lab</span><b>✳</b><span>ise · lm173</span><b>✳</b><span>front-end</span><b>✳</b><span>pixel art</span><b>✳</b><span>web audio</span><b>✳</b><span>year 1</span><b>✳</b><span>side a</span><b>✳</b>
-          </div>
-          <div class="ticker__track">
-            <span>careers lab</span><b>✳</b><span>ise · lm173</span><b>✳</b><span>front-end</span><b>✳</b><span>pixel art</span><b>✳</b><span>web audio</span><b>✳</b><span>year 1</span><b>✳</b><span>side a</span><b>✳</b>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- ================= 02 / LEARN MORE ================= -->
@@ -694,6 +648,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=212" defer></script>
+  <script src="./assets/js/site.js?v=213" defer></script>
 </body>
 </html>

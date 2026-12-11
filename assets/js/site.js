@@ -141,18 +141,12 @@
 
   /* ---------------- scroll ui ---------------- */
   var progressEl = $("[data-progress]");
-  var railFill = $("[data-rail-fill]");
-  var pctEl = $("[data-pct]");
-  var sideEl = $("[data-side]");
 
   function onScroll() {
     var max = document.documentElement.scrollHeight - window.innerHeight;
     scrollP = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
 
     if (progressEl) progressEl.style.width = (scrollP * 100).toFixed(2) + "%";
-    if (railFill) railFill.style.height = (scrollP * 100).toFixed(2) + "%";
-    if (pctEl) pctEl.textContent = String(Math.round(scrollP * 100)).padStart(2, "0");
-    if (sideEl) sideEl.textContent = scrollP > 0.52 ? "side b" : "side a";
   }
 
   var scrollQueued = false;
