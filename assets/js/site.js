@@ -1034,6 +1034,33 @@
       gateBar.classList.remove("is-sway");
       void gateBar.offsetWidth;
       gateBar.classList.add("is-sway");
+      void gateBar.offsetWidth;
+    };
+
+    var dustLayer = $("[data-dust]");
+    var dustTimer = 0;
+
+    var spawnDust = function () {
+      if (!dustLayer) return;
+      dustLayer.textContent = "";
+      for (var i = 0; i < 16; i++) {
+        var bit = document.createElement("i");
+        var size = 8 + Math.random() * 30;
+        var rot = (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 720);
+        bit.style.left = (Math.random() * 100) + "vw";
+        bit.style.width = size + "px";
+        bit.style.height = size + "px";
+        bit.style.setProperty("--y0", (Math.random() * 140) + "px");
+        bit.style.setProperty("--y1", "calc(100vh + " + size + "px)");
+        bit.style.setProperty("--dx", ((Math.random() - 0.5) * 90) + "px");
+        bit.style.setProperty("--rot", rot + "deg");
+        bit.style.setProperty("--dur", (1.6 + Math.random() * 0.8) + "s");
+        bit.style.setProperty("--delay", (Math.random() * 0.2) + "s");
+        dustLayer.appendChild(bit);
+      }
+      void dustLayer.offsetWidth;
+      window.clearTimeout(dustTimer);
+      dustTimer = window.setTimeout(function () { dustLayer.textContent = ""; }, 3200);
     };
 
     window.addEventListener("wheel", function (event) {
@@ -1053,6 +1080,7 @@
       if (atTop && !gateHeld) {
         gateHeld = true;
         gateSway();
+        spawnDust();
         var stop = gateHead.getBoundingClientRect().top +
                    (window.pageYOffset || 0) -
                    gateBar.getBoundingClientRect().bottom -
