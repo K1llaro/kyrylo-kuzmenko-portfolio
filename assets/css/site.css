@@ -257,7 +257,7 @@ html.hud-open .hud { border-bottom-color: transparent; }
 }
 
 html.hud-open .hud__word {
-  transform: translateY(calc(50svh - 48px - var(--word-h) / 2));
+  transform: translateY(calc(50svh - 48px - var(--word-h) / 2)) scaleY(1.35);
 }
 
 .hud__canvas {
