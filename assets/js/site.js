@@ -1,9 +1,11 @@
 /* ============================================================
-   site.js — the living parts of the page.
-   Field, boot, reveal, terminal, pixel art, tape UI, tracker.
+   Kyrylo Kuzmenko — professional portfolio
+   Menu, scroll spy, progress, reveals, testimonials.
    ============================================================ */
 (function () {
   "use strict";
+
+  document.documentElement.classList.add("js");
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) {
@@ -11,958 +13,196 @@
   };
 
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var live = $("[data-live]");
 
-  /* ---------------- the field ---------------- */
-  var fieldCanvas = $("[data-field]");
-  var fieldCtx = fieldCanvas && fieldCanvas.getContext("2d");
-  var fw = 0;
-  var fh = 0;
-  var fimg = null;
-  var fdata = null;
-  var cell = 7;
-  var scrollP = 0;
-  var pointer = { x: -9999, y: -9999, on: false };
+  /* ---------------- progress ---------------- */
+  var bar = $("[data-progress]");
 
-  var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) {
-    return (v + 0.5) / 16;
-  });
-
-  function hash(x, y, t) {
-    var n = Math.sin(x * 12.9898 + y * 78.233 + t * 3.71) * 43758.5453;
-    return n - Math.floor(n);
-  }
-
-  function sizeField() {
-    cell = window.innerWidth < 760 ? 9 : 7;
-    fw = Math.ceil(window.innerWidth / cell);
-    fh = Math.ceil(window.innerHeight / cell);
-    fieldCanvas.width = fw;
-    fieldCanvas.height = fh;
-    fimg = fieldCtx.createImageData(fw, fh);
-    fdata = fimg.data;
-  }
-
-  function drawField(time) {
-    if (!fieldCtx || !fdata) return;
-
-    var p = scrollP;
-    var r0 = 44, g0 = 7, b0 = 15;
-    var r1 = 186, g1 = 17, b1 = 38;
-    var cr = r0 + (r1 - r0) * p;
-    var cg = g0 + (g1 - g0) * p;
-    var cb = b0 + (b1 - b0) * p;
-
-    var px = pointer.x / cell;
-    var py = pointer.y / cell;
-
-    for (var y = 0; y < fh; y++) {
-      var ny = y / fh;
-
-      for (var x = 0; x < fw; x++) {
-        var i = (y * fw + x) * 4;
-        var nx = x / fw;
-
-        var v = Math.sin(nx * 6.4 + ny * 2.0 + time * 0.2 + p * 3.4);
-        v += Math.sin(nx * 2.1 - ny * 5.6 - time * 0.12) * 0.78;
-        v = (v + 1.78) / 3.56;
-
-        var n = hash(x, y, Math.floor(time * 2.1));
-        var val = v * 0.68 + n * 0.32;
-
-        var dx = nx - 0.5;
-        var dy = ny - 0.44;
-        var d = Math.sqrt(dx * dx * 1.25 + dy * dy);
-        val *= 1.22 - d * 1.08;
-
-        var glow = 0;
-
-        if (pointer.on) {
-          var pdx = x - px;
-          var pdy = y - py;
-          var pd = Math.sqrt(pdx * pdx + pdy * pdy);
-          if (pd < 13) {
-            glow = 1 - pd / 13;
-            glow *= glow;
-            val += glow * 1.05;
-          }
-        }
-
-        var bayer = BAYER[(y & 3) * 4 + (x & 3)];
-
-        if (val > 0.42 && val > bayer * 0.94) {
-          var a = Math.min(1, (val - bayer) * 1.7);
-          var gk = Math.min(1, glow * 1.2);
-          fdata[i] = cr + (238 - cr) * gk;
-          fdata[i + 1] = cg + (96 - cg) * gk;
-          fdata[i + 2] = cb + (118 - cb) * gk;
-          fdata[i + 3] = Math.min(255, 20 + a * 92 + gk * 120);
-        } else {
-          fdata[i + 3] = 0;
-        }
-      }
-    }
-
-    fieldCtx.putImageData(fimg, 0, 0);
-  }
-
-  if (fieldCanvas && fieldCtx) {
-    sizeField();
-    drawField(0.4);
-
-    if (!reduced) {
-      var lastField = 0;
-      var fieldLoop = function (now) {
-        if (!document.hidden && now - lastField > 62) {
-          drawField(now / 1000);
-          lastField = now;
-        }
-        requestAnimationFrame(fieldLoop);
-      };
-      requestAnimationFrame(fieldLoop);
-    }
-
-    window.addEventListener("pointermove", function (e) {
-      if (e.pointerType && e.pointerType !== "mouse") return;
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      pointer.on = true;
-    }, { passive: true });
-
-    document.addEventListener("pointerleave", function () {
-      pointer.on = false;
-    });
-
-    window.addEventListener("resize", function () {
-      sizeField();
-      drawField(0.4);
-    });
-  }
-
-  /* ---------------- scroll ui ---------------- */
-  var progressEl = $("[data-progress]");
-  var railFill = $("[data-rail-fill]");
-  var pctEl = $("[data-pct]");
-  var sideEl = $("[data-side]");
-
-  function onScroll() {
+  var progress = function () {
+    if (!bar) return;
     var max = document.documentElement.scrollHeight - window.innerHeight;
-    scrollP = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    var done = max > 0 ? Math.min(1, Math.max(0, window.pageYOffset / max)) : 0;
+    bar.style.width = (done * 100).toFixed(2) + "%";
+  };
 
-    if (progressEl) progressEl.style.width = (scrollP * 100).toFixed(2) + "%";
-    if (railFill) railFill.style.height = (scrollP * 100).toFixed(2) + "%";
-    if (pctEl) pctEl.textContent = String(Math.round(scrollP * 100)).padStart(2, "0");
-    if (sideEl) sideEl.textContent = scrollP > 0.52 ? "side b" : "side a";
+  window.addEventListener("scroll", progress, { passive: true });
+  window.addEventListener("resize", progress);
+  progress();
+
+  /* ---------------- menu ---------------- */
+  var rail = $("#rail");
+  var menuBtn = $("[data-menu]");
+  var closeBtn = $("[data-close]");
+  var scrim = $("[data-scrim]");
+  var main = $("main");
+  var lastFocus = null;
+
+  var isMobile = function () {
+    return window.matchMedia("(max-width: 1023px)").matches;
+  };
+
+  var setMenu = function (open) {
+    if (!rail || !menuBtn) return;
+    rail.classList.toggle("is-open", open);
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    document.body.classList.toggle("menu-open", open);
+    if (scrim) scrim.hidden = !open;
+
+    if (isMobile()) {
+      rail.inert = !open;
+      if (open) rail.removeAttribute("aria-hidden");
+      else rail.setAttribute("aria-hidden", "true");
+      if (main) main.inert = open;
+    } else {
+      rail.inert = false;
+      rail.removeAttribute("aria-hidden");
+      if (main) main.inert = false;
+    }
+
+    if (open) {
+      lastFocus = document.activeElement;
+      var first = $(".rail__close", rail) || $(".rail__nav a", rail);
+      if (first) first.focus();
+    } else if (lastFocus && lastFocus.focus) {
+      lastFocus.focus();
+    }
+  };
+
+  if (menuBtn) {
+    menuBtn.addEventListener("click", function () {
+      setMenu(menuBtn.getAttribute("aria-expanded") !== "true");
+    });
+  }
+  if (closeBtn) closeBtn.addEventListener("click", function () { setMenu(false); });
+  if (scrim) scrim.addEventListener("click", function () { setMenu(false); });
+  if (rail) {
+    rail.addEventListener("click", function (event) {
+      if (isMobile() && event.target.closest("a")) setMenu(false);
+    });
   }
 
-  var scrollQueued = false;
-  window.addEventListener("scroll", function () {
-    if (scrollQueued) return;
-    scrollQueued = true;
-    requestAnimationFrame(function () {
-      onScroll();
-      scrollQueued = false;
-    });
-  }, { passive: true });
-
-  onScroll();
-
-  /* ---------------- nav spy ---------------- */
-  var navLinks = $$(".hud__nav a");
-  var linkFor = {};
-
-  navLinks.forEach(function (link) {
-    var id = (link.getAttribute("href") || "").replace("#", "");
-    if (id) linkFor[id] = link;
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && rail && rail.classList.contains("is-open")) {
+      setMenu(false);
+    }
   });
 
-  if ("IntersectionObserver" in window && navLinks.length) {
+  /* keep keyboard focus inside the open menu */
+  if (rail) {
+    rail.addEventListener("keydown", function (event) {
+      if (event.key !== "Tab" || !rail.classList.contains("is-open")) return;
+      var focusable = $$("a[href], button:not([disabled])", rail).filter(function (el) {
+        return el.offsetParent !== null;
+      });
+      if (!focusable.length) return;
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+  }
+
+  if (rail && isMobile()) {
+    rail.inert = true;
+    rail.setAttribute("aria-hidden", "true");
+  }
+
+  window.addEventListener("resize", function () {
+    if (!isMobile()) {
+      if (rail && rail.classList.contains("is-open")) setMenu(false);
+      if (rail) {
+        rail.inert = false;
+        rail.removeAttribute("aria-hidden");
+      }
+      if (main) main.inert = false;
+    } else if (rail && !rail.classList.contains("is-open")) {
+      rail.inert = true;
+      rail.setAttribute("aria-hidden", "true");
+    }
+  });
+
+  /* ---------------- scroll spy ---------------- */
+  var navLinks = $$("[data-nav]");
+  var sections = $$("[data-section]");
+
+  if (navLinks.length && sections.length && "IntersectionObserver" in window) {
+    var setActive = function (id) {
+      navLinks.forEach(function (link) {
+        var on = link.getAttribute("href") === "#" + id;
+        link.classList.toggle("is-active", on);
+        if (on) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+    };
+
     var spy = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        navLinks.forEach(function (link) { link.classList.remove("is-here"); });
-        var link = linkFor[entry.target.id];
-        if (link) link.classList.add("is-here");
+        if (entry.isIntersecting) setActive(entry.target.id);
       });
-    }, { rootMargin: "-46% 0px -50% 0px" });
+    }, { rootMargin: "-30% 0px -60% 0px", threshold: 0 });
 
-    $$("main section[id]").forEach(function (section) { spy.observe(section); });
+    sections.forEach(function (section) { spy.observe(section); });
   }
 
-  /* ---------------- reveal ---------------- */
-  var revealEls = $$("[data-reveal]");
+  /* ---------------- reveal on scroll ---------------- */
+  var reveals = $$("[data-reveal]");
 
-  if (revealEls.length && (reduced || !("IntersectionObserver" in window))) {
-    revealEls.forEach(function (el) { el.classList.add("is-in"); });
-  } else if (revealEls.length) {
+  if (reduced || !("IntersectionObserver" in window)) {
+    reveals.forEach(function (el) { el.classList.add("is-in"); });
+  } else {
     var reveal = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         entry.target.classList.add("is-in");
         reveal.unobserve(entry.target);
       });
-    }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
 
-    revealEls.forEach(function (el) { reveal.observe(el); });
+    reveals.forEach(function (el) { reveal.observe(el); });
   }
 
-  /* ---------------- manifesto ---------------- */
-  var maniLines = $$("[data-lit]");
+  /* ---------------- testimonials ---------------- */
+  var box = $("[data-quotes]");
 
-  if (maniLines.length) {
-    if ("IntersectionObserver" in window) {
-      var lit = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) entry.target.classList.add("is-lit");
-        });
-      }, { rootMargin: "-16% 0px -26% 0px" });
+  if (box) {
+    var slides = $$(".quote", box);
+    var count = $("[data-count]", box);
+    var prev = $("[data-prev]", box);
+    var next = $("[data-next]", box);
+    var index = 0;
 
-      maniLines.forEach(function (line) { lit.observe(line); });
-    } else {
-      maniLines.forEach(function (line) { line.classList.add("is-lit"); });
-    }
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+
+    var show = function (n) {
+      if (!slides.length) return;
+      index = (n + slides.length) % slides.length;
+      slides.forEach(function (slide, i) {
+        slide.classList.toggle("is-active", i === index);
+      });
+      if (count) count.textContent = pad(index + 1) + " / " + pad(slides.length);
+    };
+
+    if (prev) prev.addEventListener("click", function () { show(index - 1); });
+    if (next) next.addEventListener("click", function () { show(index + 1); });
+
+    show(0);
   }
 
-  /* ---------------- signal band ---------------- */
-  var osc = $("[data-osc]");
+  /* ---------------- print: open every reflection ---------------- */
+  var allDetails = $$("details");
+  var printOpened = [];
 
-  if (osc && osc.getContext) {
-    var octx = osc.getContext("2d");
-    var OW = 0;
-    var OH = 0;
-    var oscVisible = true;
-    var lastOsc = 0;
-
-    var sizeOsc = function () {
-      var rect = osc.getBoundingClientRect();
-      OW = Math.max(80, Math.round(rect.width / 3));
-      OH = Math.max(24, Math.round(rect.height / 3));
-      osc.width = OW;
-      osc.height = OH;
-    };
-
-    sizeOsc();
-    window.addEventListener("resize", sizeOsc);
-
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        oscVisible = entries[0].isIntersecting;
-      }, { threshold: 0.01 }).observe(osc);
-    }
-
-    var plot = function (fn, color) {
-      octx.fillStyle = color;
-      for (var x = 0; x < OW; x++) {
-        var py = Math.round(OH * 0.5 - fn(x / OW));
-        if (py >= 0 && py < OH) octx.fillRect(x, py, 1, 1);
-      }
-    };
-
-    var drawOsc = function (now) {
-      var t = now / 1000;
-      octx.clearRect(0, 0, OW, OH);
-
-      octx.fillStyle = "rgba(242, 233, 228, 0.055)";
-      for (var gx = 0; gx < OW; gx += 12) octx.fillRect(gx, 0, 1, OH);
-
-      octx.fillStyle = "rgba(176, 31, 58, 0.4)";
-      octx.fillRect(0, Math.round(OH / 2), OW, 1);
-
-      var wave = null;
-      var amp = 0.4;
-      var playing = window.Tape && window.Tape.isPlaying();
-
-      if (playing) {
-        wave = window.Tape.wave();
-        amp = 0.35 + window.Tape.levels().low * 0.6;
-      }
-
-      plot(function (u) {
-        return (Math.sin(u * Math.PI * 6 + t * 1.6) * 0.6 +
-          Math.sin(u * Math.PI * 12 - t * 0.9) * 0.25) * OH * 0.34 * amp;
-      }, "#4a0a18");
-
-      plot(function (u) {
-        return Math.sin(u * Math.PI * 4 - t * 1.1) * OH * 0.26 * amp;
-      }, "#8f1a30");
-
-      if (wave) {
-        var peak = 0.14;
-        for (var p = 0; p < wave.length; p += 4) {
-          var dev = Math.abs(wave[p] - 128) / 128;
-          if (dev > peak) peak = dev;
-        }
-      }
-
-      octx.fillStyle = "#d9556f";
-      for (var x = 0; x < OW; x++) {
-        var u = x / OW;
-        var v;
-
-        if (wave) {
-          var index = Math.floor(u * (wave.length - 1));
-          v = Math.max(-1, Math.min(1, ((wave[index] - 128) / 128 / peak) * 0.95));
-        } else {
-          v = Math.sin(u * Math.PI * 8 + t * 2.2) * 0.55 +
-            Math.sin(u * Math.PI * 14 - t * 1.3) * 0.2;
-        }
-
-        var py = Math.round(OH * 0.5 - v * OH * 0.36);
-        if (py >= 0 && py < OH) octx.fillRect(x, py, 1, 1);
-      }
-
-      if (playing) {
-        var head = Math.round((window.Tape.step / 32) * OW);
-        octx.fillStyle = "rgba(242, 233, 228, 0.45)";
-        octx.fillRect(head, 0, 1, OH);
-      }
-    };
-
-    var oscLoop = function (now) {
-      if (oscVisible && now - lastOsc > 40) {
-        lastOsc = now;
-        drawOsc(now);
-      }
-      requestAnimationFrame(oscLoop);
-    };
-
-    if (reduced) {
-      drawOsc(600);
-    } else {
-      requestAnimationFrame(oscLoop);
-    }
-  }
-
-  /* ---------------- pixel art ---------------- */
-  var ART = {
-    cassette: function (g) {
-      var cream = "#e8dccb";
-      var blood = "#b01f3a";
-      var shell = "#1e1016";
-
-      g.fillStyle = "#080407";
-      g.fillRect(22, 61, 84, 2);
-
-      g.fillStyle = shell;
-      g.fillRect(18, 12, 92, 48);
-      g.fillStyle = "#4a2836";
-      g.fillRect(18, 12, 92, 1);
-      g.fillRect(18, 12, 1, 48);
-      g.fillRect(109, 12, 1, 48);
-      g.fillStyle = "#120a10";
-      g.fillRect(18, 59, 92, 1);
-
-      g.fillStyle = cream;
-      g.fillRect(24, 17, 80, 19);
-      g.fillStyle = blood;
-      g.fillRect(24, 36, 80, 4);
-      g.fillStyle = "#5c0d1f";
-      g.fillRect(24, 40, 80, 1);
-
-      g.fillStyle = "#7d1a2e";
-      g.fillRect(28, 21, 34, 1);
-      g.fillStyle = "#b7a08f";
-      g.fillRect(28, 25, 22, 1);
-      g.fillRect(28, 29, 46, 1);
-
-      g.fillStyle = "#070406";
-      g.fillRect(38, 42, 52, 16);
-      g.fillStyle = "#3a1a24";
-      g.fillRect(38, 42, 52, 1);
-
-      var reel = function (cx, cy) {
-        g.fillStyle = "#0b070a";
-        for (var y = -6; y <= 6; y++) {
-          var w = Math.floor(Math.sqrt(36 - y * y));
-          g.fillRect(cx - w, cy + y, w * 2 + 1, 1);
-        }
-        g.fillStyle = "#5a2838";
-        for (var a = 0; a < 16; a++) {
-          var ang = (a / 16) * Math.PI * 2;
-          g.fillRect(Math.round(cx + Math.cos(ang) * 6), Math.round(cy + Math.sin(ang) * 6), 1, 1);
-        }
-        g.fillStyle = cream;
-        g.fillRect(cx - 2, cy - 1, 4, 2);
-        g.fillRect(cx - 1, cy - 2, 2, 4);
-      };
-
-      reel(52, 50);
-      reel(78, 50);
-
-      g.fillStyle = "#2a0b14";
-      g.fillRect(60, 49, 10, 2);
-
-      g.fillStyle = "#4a2836";
-      g.fillRect(21, 15, 2, 2);
-      g.fillRect(105, 15, 2, 2);
-      g.fillRect(21, 55, 2, 2);
-      g.fillRect(105, 55, 2, 2);
-
-      g.fillStyle = "#140b10";
-      g.fillRect(52, 54, 24, 3);
-      g.fillStyle = "#2a1219";
-      g.fillRect(56, 55, 16, 1);
-    },
-
-    floppy: function (g) {
-      g.fillStyle = "#080407";
-      g.fillRect(46, 64, 36, 2);
-
-      g.fillStyle = "#1c1016";
-      g.fillRect(42, 8, 44, 56);
-      g.fillStyle = "#4a2836";
-      g.fillRect(42, 8, 44, 1);
-      g.fillRect(42, 8, 1, 56);
-      g.fillRect(85, 8, 1, 56);
-      g.fillStyle = "#120a10";
-      g.fillRect(42, 63, 44, 1);
-
-      g.fillStyle = "#8d8d96";
-      g.fillRect(52, 8, 24, 16);
-      g.fillStyle = "#b9b9c2";
-      g.fillRect(52, 8, 24, 1);
-      g.fillStyle = "#2a2228";
-      g.fillRect(64, 10, 8, 12);
-      g.fillStyle = "#6f6f78";
-      g.fillRect(53, 9, 4, 12);
-
-      g.fillStyle = "#e8dccb";
-      g.fillRect(48, 28, 32, 28);
-
-      g.fillStyle = "#7d1a2e";
-      g.fillRect(52, 32, 18, 2);
-      g.fillStyle = "#b7a08f";
-      g.fillRect(52, 37, 24, 1);
-      g.fillRect(52, 40, 24, 1);
-      g.fillRect(52, 43, 14, 1);
-
-      g.fillStyle = "#b01f3a";
-      g.fillRect(68, 48, 8, 4);
-
-      g.fillStyle = "#0b070a";
-      g.fillRect(42, 52, 4, 8);
-
-      g.fillStyle = "#3a1e2a";
-      g.fillRect(45, 60, 1, 1);
-    },
-
-    crt: function (g) {
-      g.fillStyle = "#080407";
-      g.fillRect(30, 64, 68, 2);
-
-      g.fillStyle = "#1c1016";
-      g.fillRect(20, 10, 88, 44);
-      g.fillStyle = "#4a2836";
-      g.fillRect(20, 10, 88, 1);
-      g.fillStyle = "#150b11";
-      g.fillRect(16, 52, 96, 4);
-
-      g.fillStyle = "#070406";
-      g.fillRect(26, 16, 76, 32);
-      g.fillStyle = "#3a1e2a";
-      g.fillRect(26, 16, 76, 1);
-      g.fillRect(26, 16, 1, 32);
-      g.fillRect(101, 16, 1, 32);
-
-      for (var y = 0; y < 32; y += 2) {
-        for (var x = 0; x < 76; x += 2) {
-          var dx = (x - 38) / 40;
-          var dy = (y - 16) / 20;
-          var v = 1 - Math.sqrt(dx * dx + dy * dy);
-          if (v > 0.05 && (v > 0.55 || (x + y) % 4 === 0)) {
-            g.fillStyle = v > 0.6 ? "#3a0a18" : "#1c0509";
-            g.fillRect(26 + x, 16 + y, 2, 2);
-          }
-        }
-      }
-
-      for (var i = 0; i < 76; i++) {
-        var wave = Math.sin(i * 0.24) * 5 + Math.sin(i * 0.07) * 3;
-        g.fillStyle = "#d9556f";
-        g.fillRect(26 + i, 32 + Math.round(wave), 1, 1);
-      }
-
-      for (var s = 17; s < 48; s += 3) {
-        g.fillStyle = "rgba(0,0,0,0.3)";
-        g.fillRect(26, s, 76, 1);
-      }
-
-      g.fillStyle = "#5c0d1f";
-      g.fillRect(30, 20, 10, 1);
-
-      g.fillStyle = "#b01f3a";
-      g.fillRect(96, 53, 2, 2);
-
-      g.fillStyle = "#1c1016";
-      g.fillRect(56, 56, 16, 5);
-      g.fillStyle = "#150b11";
-      g.fillRect(44, 61, 40, 3);
-    },
-
-    wave: function (g) {
-      g.fillStyle = "#080407";
-      g.fillRect(16, 64, 96, 2);
-
-      g.fillStyle = "#120a10";
-      g.fillRect(10, 8, 108, 56);
-      g.fillStyle = "#432434";
-      g.fillRect(10, 8, 108, 1);
-      g.fillRect(10, 8, 1, 56);
-      g.fillRect(117, 8, 1, 56);
-      g.fillStyle = "#0b070a";
-      g.fillRect(10, 63, 108, 1);
-
-      g.fillStyle = "rgba(176,31,58,0.14)";
-      for (var gy = 16; gy < 62; gy += 8) g.fillRect(12, gy, 104, 1);
-
-      for (var i = 0; i < 26; i++) {
-        var hgt = Math.round(6 + Math.abs(Math.sin(i * 0.8) * 18 + Math.sin(i * 0.31) * 9));
-        g.fillStyle = i % 7 === 0 ? "#f2e9e4" : (i % 5 === 0 ? "#d9556f" : "#b01f3a");
-        g.fillRect(16 + i * 4, 54 - hgt, 2, hgt);
-      }
-
-      g.fillStyle = "#f2e9e4";
-      g.fillRect(74, 13, 1, 45);
-      g.fillRect(73, 13, 3, 1);
-
-      g.fillStyle = "#5c0d1f";
-      g.fillRect(16, 12, 22, 1);
-      g.fillRect(100, 12, 10, 1);
-    }
-  };
-
-  $$("canvas[data-art]").forEach(function (canvas) {
-    var g = canvas.getContext("2d");
-    if (!g) return;
-    g.setTransform(2, 0, 0, 2, 0, 0);
-    var art = ART[canvas.getAttribute("data-art")];
-    if (art) art(g);
+  window.addEventListener("beforeprint", function () {
+    printOpened = allDetails.filter(function (item) { return !item.open; });
+    printOpened.forEach(function (item) { item.open = true; });
   });
 
-  /* ---------------- tracker playhead ---------------- */
-  var tracker = $("[data-tracker]");
-  var trackerRows = $$("[data-row]", tracker || document);
-  var trackerInView = true;
-
-  if (tracker && trackerRows.length) {
-    if ("IntersectionObserver" in window) {
-      var trackWatch = new IntersectionObserver(function (entries) {
-        trackerInView = entries[0].isIntersecting;
-      }, { threshold: 0.15 });
-
-      trackWatch.observe(tracker);
-    }
-
-    trackerRows.forEach(function (row) {
-      row.addEventListener("mouseenter", function () {
-        trackerRows.forEach(function (r) { r.classList.remove("is-hit"); });
-        row.classList.add("is-hit");
-      });
-    });
-
-    var shownRow = -1;
-    var lastRow = 0;
-
-    var rowLoop = function (now) {
-      if (trackerInView && now - lastRow > 80) {
-        lastRow = now;
-        var index;
-
-        if (window.Tape && window.Tape.isPlaying()) {
-          index = Math.floor(window.Tape.step / 4) % trackerRows.length;
-        } else if (!reduced) {
-          index = Math.floor(performance.now() / 640) % trackerRows.length;
-        } else {
-          index = -1;
-        }
-
-        if (index !== shownRow) {
-          shownRow = index;
-          trackerRows.forEach(function (row, i) {
-            row.classList.toggle("is-hit", i === index);
-          });
-        }
-      }
-      requestAnimationFrame(rowLoop);
-    };
-
-    requestAnimationFrame(rowLoop);
-  }
-
-  /* ---------------- copy ---------------- */
-  var copyBtn = $("[data-copy]");
-
-  if (copyBtn) {
-    copyBtn.addEventListener("click", function () {
-      var text = copyBtn.getAttribute("data-copy") || "";
-      var note = function (ok) {
-        copyBtn.textContent = ok ? "copied" : "select it above";
-        if (live) live.textContent = ok ? "Email address copied." : "Copy did not work. Select the address.";
-        setTimeout(function () { copyBtn.textContent = "copy address"; }, 1900);
-      };
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { note(true); }, function () { note(false); });
-        return;
-      }
-
-      var helper = document.createElement("textarea");
-      helper.value = text;
-      helper.setAttribute("readonly", "");
-      helper.style.position = "fixed";
-      helper.style.opacity = "0";
-      document.body.appendChild(helper);
-      helper.select();
-
-      var ok = false;
-      try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
-      document.body.removeChild(helper);
-      note(ok);
-    });
-  }
-
-  /* ---------------- local visit counter ---------------- */
-  var countEl = $("[data-count]");
-
-  if (countEl) {
-    var visits = 1;
-
-    try {
-      visits = parseInt(window.localStorage.getItem("kk-local-visits") || "0", 10) + 1;
-      window.localStorage.setItem("kk-local-visits", String(visits));
-    } catch (error) {
-      visits = 1;
-    }
-
-    countEl.textContent = String(visits).padStart(6, "0");
-  }
-  /* ---------------- masthead: a wall of cubes that names the page ---------------- */
-  /* The line above the page is built from small white cubes. It stays on
-     screen and follows the sections: the name at the top, then ARCHIVE,
-     RELEASES and so on. On a change every cube turns on its own beat, so the
-     word looks rebuilt, not swapped. */
-
-  var wordCanvas = $("[data-wordmark]");
-  var wordHead = $(".hud");
-  var wordCtx = wordCanvas && wordCanvas.getContext ? wordCanvas.getContext("2d") : null;
-
-  if (wordCanvas && wordHead && wordCtx) {
-    /* A stencil face after the reference: heavy six-cell letters with thin
-       slots cut through the mass, and a light one-cell I and L among them.
-       "#" is a block, "-" a thin bar. */
-    var CUBE = {
-      A: [".####.", ".####.", "##..##", "##..##", "##--##", "##..##", "##..##"],
-      C: [".####.", "######", "##....", "##....", "##....", "######", ".####."],
-      E: ["######", "######", "##....", "##----", "##....", "######", "######"],
-      F: ["######", "######", "##....", "##----", "##....", "##....", "##...."],
-      H: ["##..##", "##..##", "##..##", "##--##", "##..##", "##..##", "##..##"],
-      I: ["#", "#", "#", "#", "#", "#", "#"],
-      K: ["##..##", "##.##.", "##.##.", "####..", "##.##.", "##.##.", "##..##"],
-      L: ["#...", "#...", "#...", "#...", "#...", "####", "####"],
-      M: ["##...##", "###.###", "##.#.##", "##...##", "##...##", "##...##", "##...##"],
-      N: ["##..##", "###.##", "###.##", "######", "##.###", "##.###", "##..##"],
-      O: [".####.", "######", "##..##", "##..##", "##..##", "######", ".####."],
-      R: ["#####.", "##..##", "##..##", "#####.", "##.##.", "##..##", "##..##"],
-      S: [".#####", "######", "##....", ".####.", "....##", "######", "#####."],
-      T: ["######", "######", "..##..", "..##..", "..##..", "..##..", "..##.."],
-      U: ["##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."],
-      V: ["##..##", "##..##", "##..##", "##..##", "######", ".####.", "..##.."],
-      Y: ["##..##", "##..##", "##..##", "######", "..##..", "..##..", "..##.."],
-      Z: ["######", "....##", "...##.", "..##..", ".##...", "##....", "######"]
-    };
-    var CUBE_CODE = { ".": 0, "#": 1, "-": 2 };
-    var CUBE_THIN = 0.6;
-    var WORD_TOP = "KYRYLO KUZMENKO";
-    var WORD_LIST = [WORD_TOP, "ARCHIVE", "RELEASES", "STACK", "MANIFESTO", "CONTACT"];
-    var WORD_MS = 660;
-    var CUBE_INK = "#f7f2ec";
-    var CUBE_SIDE = "#a7b1b7";
-
-    var wordCache = {};
-    var wordColsMax = 0;
-    var wordCell = 0;
-    var wordX = 0;
-    var wordY = 0;
-    var wordH = 0;
-    var wordDpr = 1;
-    var wordFrom = null;
-    var wordTo = WORD_TOP;
-    var wordStart = 0;
-    var wordFrame = 0;
-    var wordQueued = false;
-    var wordResize = 0;
-    var wordSections = [];
-    var wordDrawn = 0;
-    var wordStill = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-
-    var wordCols = function (text) {
-      if (wordCache[text]) return wordCache[text];
-
-      var cols = [];
-      var parts = text.split(" ");
-      var p;
-      var i;
-      var c;
-      var r;
-      var g;
-
-      for (p = 0; p < parts.length; p += 1) {
-        if (p) {
-          for (i = 0; i < 4; i += 1) cols.push(null);
-        }
-
-        for (i = 0; i < parts[p].length; i += 1) {
-          if (i) cols.push(null);
-          g = CUBE[parts[p].charAt(i)];
-          if (!g) continue;
-
-          var glyphW = g[0].length;
-
-          for (c = 0; c < glyphW; c += 1) {
-            var col = [];
-            for (r = 0; r < 7; r += 1) col.push(CUBE_CODE[g[r].charAt(c)] || 0);
-            cols.push(col);
-          }
-        }
-      }
-
-      wordCache[text] = cols;
-      return cols;
-    };
-
-    WORD_LIST.forEach(function (text) {
-      var cols = wordCols(text);
-      if (cols.length > wordColsMax) wordColsMax = cols.length;
-    });
-    var wordSizeNow = function () {
-      var wide = wordCanvas.clientWidth;
-      if (wide < 40 || !wordColsMax) return false;
-
-      wordDpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-
-      var cell = wide / wordColsMax;
-      cell = Math.floor(cell * wordDpr) / wordDpr;
-      if (cell < 2) cell = 2;
-
-      var cap = cell * 7;
-      var pad = Math.max(6, Math.round(cell * 0.5 * wordDpr) / wordDpr);
-      var height = Math.ceil(cap + pad * 2);
-
-      wordCell = cell;
-      wordH = height;
-      wordX = (wide - wordColsMax * cell) / 2;
-      wordY = (height - cap) / 2;
-
-      wordHead.style.setProperty("--word-h", height + "px");
-
-      var total = Math.round(wordHead.getBoundingClientRect().height);
-      document.documentElement.style.setProperty("--hud-h", total + "px");
-
-      var cw = Math.round(wide * wordDpr);
-      var ch = Math.round(height * wordDpr);
-
-      if (wordCanvas.width !== cw || wordCanvas.height !== ch) {
-        wordCanvas.width = cw;
-        wordCanvas.height = ch;
-      }
-
-      wordCtx.setTransform(wordDpr, 0, 0, wordDpr, 0, 0);
-      return true;
-    };
-
-    /* A cube seen from the front: the face narrows to a line, the side turns
-       into view, the face comes back. All cells use the same turn. */
-    var wordCube = function (x, y, w, h, angle, alpha) {
-      if (alpha <= 0.015 || w <= 0.3 || h <= 0.3) return;
-
-      var ctx = wordCtx;
-      var front = w * Math.abs(Math.cos(angle));
-      var side = w * Math.abs(Math.sin(angle));
-      var top = y + (wordCell - h) / 2;
-      var left = x + wordCell / 2 - (front + side) / 2;
-
-      ctx.globalAlpha = alpha;
-
-      if (side > 0.25) {
-        ctx.fillStyle = CUBE_SIDE;
-        ctx.fillRect(left, top, side, h);
-      }
-
-      if (front > 0.25) {
-        ctx.fillStyle = CUBE_INK;
-        ctx.fillRect(left + side, top, front, h);
-      }
-
-      ctx.globalAlpha = 1;
-    };
-
-    var wordDraw = function (now) {
-      if (!wordCell) return;
-
-      var ctx = wordCtx;
-      var toCols = wordCols(wordTo);
-      var fromCols = wordFrom ? wordCols(wordFrom) : null;
-      var toStart = Math.round((wordColsMax - toCols.length) / 2);
-      var fromStart = fromCols ? Math.round((wordColsMax - fromCols.length) / 2) : 0;
-      var live = wordFrom && now - wordStart < WORD_MS;
-      var T = live ? Math.max(0, (now - wordStart) / WORD_MS) : 1;
-
-      ctx.clearRect(0, 0, wordCanvas.clientWidth, wordH);
-
-      for (var c = 0; c < wordColsMax; c += 1) {
-        var p = live ? Math.min(1, Math.max(0, (T - (c / wordColsMax) * 0.34) / 0.62)) : 1;
-        var e = p * p * (3 - 2 * p);
-        var toC = c >= toStart && c < toStart + toCols.length ? toCols[c - toStart] : null;
-        var fromC = fromCols && c >= fromStart && c < fromStart + fromCols.length ? fromCols[c - fromStart] : null;
-
-        for (var r = 0; r < 7; r += 1) {
-          var was = fromC ? fromC[r] || 0 : 0;
-          var is = toC ? toC[r] || 0 : 0;
-          if (!was && !is) continue;
-
-          var block = wordCell * 0.9;
-          var thin = Math.max(2, wordCell * CUBE_THIN);
-          var x = wordX + c * wordCell;
-          var y = wordY + r * wordCell;
-
-          /* Every block is an even square at the same gap; a slot is thinner
-             and runs through the cell whole, so the cuts stay straight across
-             the wall. */
-          var fromW = was === 2 ? wordCell : block;
-          var fromH = was === 2 ? thin : block;
-          var toW = is === 2 ? wordCell : block;
-          var toH = is === 2 ? thin : block;
-
-          if (was && is) {
-            /* A cube that stays lit only rocks and lifts: it keeps the word
-               readable while the wave passes through. */
-            var wx = fromW + (toW - fromW) * e;
-            var hy = fromH + (toH - fromH) * e;
-            wordCube(x, y - Math.sin(e * Math.PI) * wordCell * 0.3, wx, hy, Math.sin(e * Math.PI) * 0.5, 1);
-          } else if (was) {
-            wordCube(x, y, fromW * (1 - e * 0.82), fromH * (1 - e * 0.82), e * Math.PI * 0.5, 1 - e);
-          } else {
-            wordCube(x, y, toW * (0.22 + e * 0.78), toH * (0.22 + e * 0.78), (1 - e) * Math.PI * 0.5, e);
-          }
-        }
-      }
-    };
-    var wordPick = function () {
-      var line = (window.innerHeight || 700) * 0.44;
-      var text = WORD_TOP;
-
-      for (var i = 0; i < wordSections.length; i += 1) {
-        if (wordSections[i].el.getBoundingClientRect().top <= line) text = wordSections[i].word;
-      }
-
-      /* The last section is short: the page stops before its top reaches the
-         line, so near the bottom the page names it. */
-      if (wordSections.length) {
-        var last = wordSections[wordSections.length - 1].el;
-        var atEnd = window.innerHeight + (window.pageYOffset || 0) >= document.documentElement.scrollHeight - 4;
-
-        if (atEnd || last.getBoundingClientRect().top <= (window.innerHeight || 700) * 0.62) {
-          text = wordSections[wordSections.length - 1].word;
-        }
-      }
-
-      return text;
-    };
-
-    var wordStep = function (now) {
-      wordFrame = 0;
-
-      if (wordFrom && now - wordStart >= WORD_MS) wordFrom = null;
-
-      if (!wordFrom && now - wordDrawn < 34) {
-        wordFrame = requestAnimationFrame(wordStep);
-        return;
-      }
-
-      wordDrawn = now;
-      wordDraw(now);
-
-      if (!(wordStill && wordStill.matches)) {
-        wordFrame = requestAnimationFrame(wordStep);
-      }
-    };
-
-    var wordSet = function (text) {
-      if (!text || text === wordTo) return;
-
-      if (wordStill && wordStill.matches) {
-        wordFrom = null;
-        wordTo = text;
-        wordDraw(performance.now());
-        return;
-      }
-
-      wordFrom = wordTo;
-      wordTo = text;
-      wordStart = performance.now();
-
-      if (!wordFrame) wordFrame = requestAnimationFrame(wordStep);
-    };
-
-    var wordCheck = function () {
-      if (wordQueued) return;
-      wordQueued = true;
-      requestAnimationFrame(function () {
-        wordQueued = false;
-        wordSet(wordPick());
-      });
-    };
-
-    [["archive", "ARCHIVE"], ["work", "RELEASES"], ["stack", "STACK"], ["manifesto", "MANIFESTO"], ["contact", "CONTACT"]].forEach(function (pair) {
-      var el = document.getElementById(pair[0]);
-      if (el) wordSections.push({ el: el, word: pair[1] });
-    });
-
-    if (wordSizeNow()) {
-      wordTo = wordPick();
-      wordDrawn = performance.now();
-      wordDraw(wordDrawn);
-
-      if (!(window.matchMedia && window.matchMedia("(forced-colors: active)").matches)) {
-        document.documentElement.classList.add("words");
-      }
-
-      if (!(wordStill && wordStill.matches)) {
-        wordFrame = requestAnimationFrame(wordStep);
-      }
-    }
-
-    window.addEventListener("scroll", wordCheck, { passive: true });
-
-    window.addEventListener("resize", function () {
-      if (wordResize) return;
-      wordResize = requestAnimationFrame(function () {
-        wordResize = 0;
-        if (!wordSizeNow()) return;
-        wordDraw(performance.now());
-        wordCheck();
-      });
-    });
-  }
-
-  /* The masthead opens over the screen while the page sits at the top and
-     folds back into the bar on the first scroll. The page below is inert
-     while the cover is up, so the keyboard cannot reach it. */
-  var hudOpen = document.documentElement.classList.contains("hud-open");
-  var hudBelow = [document.getElementById("main"), document.querySelector(".foot")];
-
-  var hudState = function () {
-    var open = (window.pageYOffset || 0) < 24;
-    if (open === hudOpen) return;
-    hudOpen = open;
-    document.documentElement.classList.toggle("hud-open", open);
-    hudBelow.forEach(function (el) { if (el) el.inert = open; });
-  };
-
-  window.addEventListener("scroll", hudState, { passive: true });
-  hudBelow.forEach(function (el) { if (el) el.inert = hudOpen; });
-
-  /* A deep link to a section opens on that section, not on the cover. */
-  if (!location.hash || location.hash === "#top") hudState();
-
+  window.addEventListener("afterprint", function () {
+    printOpened.forEach(function (item) { item.open = false; });
+    printOpened = [];
+  });
 })();
