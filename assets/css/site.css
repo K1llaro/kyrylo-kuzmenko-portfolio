@@ -189,7 +189,11 @@ main,
   z-index: 60;
   border-bottom: 1px solid var(--line);
   background: #000;
-  transition: border-color 0.4s var(--ease);
+  /* The cover hand-off fades; the section seams keep a zero duration. */
+  transition:
+    background-color var(--hud-fade, 0s) var(--ease),
+    border-color var(--hud-fade, 0s) var(--ease),
+    color var(--hud-fade, 0s) var(--ease);
 }
 
 /* The open masthead: the veil covers the page and the word sits in the
@@ -239,6 +243,8 @@ html.hud-open .hud__word {
   display: block;
   width: 100%;
   height: 100%;
+  filter: invert(0);
+  transition: filter var(--hud-fade, 0s) var(--ease);
 }
 
 .hud__type {
@@ -1504,6 +1510,7 @@ html.words .hud__type {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink);
+  transition: color var(--hud-fade, 0s) var(--ease);
 }
 
 .hud__menu:hover { color: var(--blood-hi); }

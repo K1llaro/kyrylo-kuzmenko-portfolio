@@ -974,10 +974,9 @@
   /* The bar takes the opposite tone of the band under it: white paper on
      the black sections, black glass on the white ones. The probe is the
      last row of the bar, so the flip lands on the exact pixel where the
-     next band touches the header. The wordmark folds out of the cover
-     first, so the tone waits for that move to finish. */
+     next band touches the header. Leaving or entering the cover fades the
+     two tones into each other; the section seams stay sharp. */
   var hudEl = $(".hud");
-  var hudWord = $(".hud__word");
   var toneBands = $$("main > section, .foot");
   var toneTimer = 0;
   var toneReady = false;
@@ -1000,56 +999,24 @@
     hudEl.classList.toggle("hud--light", dark);
   };
 
-  var toneEnd = null;
+  /* Only the cover hand-off fades. The seam flips keep a zero duration. */
+  var toneFade = function () {
+    if (!hudEl) return;
+    hudEl.style.setProperty("--hud-fade", "450ms");
+    clearTimeout(toneTimer);
+    toneTimer = setTimeout(function () {
+      hudEl.style.removeProperty("--hud-fade");
+    }, 600);
+  };
 
   var toneUpdate = function () {
     if (!hudEl) return;
     if (hudOpen) {
-      clearTimeout(toneTimer);
-      if (toneEnd && hudWord) {
-        hudWord.removeEventListener("transitionend", toneEnd);
-        toneEnd = null;
-      }
       toneReady = false;
       hudEl.classList.remove("hud--light");
       return;
     }
     if (toneReady) toneNow();
-  };
-
-  /* The tone waits until the wordmark has folded into the bar. The event
-     keeps the wait tied to the CSS transition; the timer is the fallback
-     for reduced motion and for an interrupted transition. */
-  var toneArm = function () {
-    clearTimeout(toneTimer);
-    if (toneEnd && hudWord) {
-      hudWord.removeEventListener("transitionend", toneEnd);
-      toneEnd = null;
-    }
-
-    if (!hudWord || reduced) {
-      toneReady = true;
-      toneNow();
-      return;
-    }
-
-    var toneDone = function () {
-      clearTimeout(toneTimer);
-      if (toneEnd) {
-        hudWord.removeEventListener("transitionend", toneEnd);
-        toneEnd = null;
-      }
-      if (hudOpen) return;
-      toneReady = true;
-      toneNow();
-    };
-
-    toneEnd = function (event) {
-      if (event.target === hudWord && event.propertyName === "transform") toneDone();
-    };
-
-    hudWord.addEventListener("transitionend", toneEnd);
-    toneTimer = setTimeout(toneDone, 700);
   };
 
   var hudState = function () {
@@ -1058,10 +1025,12 @@
     hudOpen = open;
     document.documentElement.classList.toggle("hud-open", open);
     setMainInert();
+    toneFade();
     if (open) {
       toneUpdate();
     } else {
-      toneArm();
+      toneReady = true;
+      toneNow();
     }
   };
 
