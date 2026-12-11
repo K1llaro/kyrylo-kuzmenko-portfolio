@@ -3,571 +3,719 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kyrylo Kuzmenko — Professional Portfolio</title>
-  <meta name="description" content="Professional portfolio of Kyrylo Kuzmenko, software engineering student: about me, values, learning from industry, community, growth and the next twelve months.">
-  <meta name="theme-color" content="#090607">
+  <title>Kyrylo Kuzmenko — Portfolio</title>
+  <meta name="description" content="Professional portfolio of Kyrylo Kuzmenko, software engineering student: about me, values, learning from others, industry, community, growth and the next twelve months.">
+  <meta name="theme-color" content="#080507">
   <meta name="author" content="Kyrylo Kuzmenko">
   <link rel="canonical" href="https://k1llaro.github.io/kyrylo-kuzmenko-portfolio/">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Kyrylo Kuzmenko — Professional Portfolio">
-  <meta property="og:description" content="Software engineering student. Interfaces, clear thinking and the sound in between.">
+  <meta property="og:title" content="Kyrylo Kuzmenko — Portfolio">
+  <meta property="og:description" content="Software engineering student. Small, clear interfaces and the sound that goes with them.">
+  <meta property="og:url" content="https://k1llaro.github.io/kyrylo-kuzmenko-portfolio/">
 
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@300..700&family=VT323&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=102">
+  <link rel="stylesheet" href="./assets/css/site.css?v=200">
+  <script>
+    document.documentElement.classList.add('js');
+    if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
+      document.documentElement.classList.add('hud-open');
+    }
+  </script>
+
+  <noscript>
+    <style>
+      .field { display: none; }
+      .hud__menu { display: none !important; }
+      .hud__type { position: static; }
+    </style>
+  </noscript>
 </head>
 <body>
 
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#about">Skip to content</a>
+
+  <!-- Living pixel field. Redrawn on scroll and pointer move. -->
+  <canvas class="field" data-field aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
   <div class="progress" aria-hidden="true"><span data-progress></span></div>
 
-  <header class="topbar">
-    <a class="topbar__brand" href="#about"><span aria-hidden="true">KK</span> Kyrylo Kuzmenko</a>
-    <button class="menu" type="button" data-menu aria-expanded="false" aria-controls="rail">
-      <span class="menu__label">Menu</span>
-      <span class="menu__icon" aria-hidden="true"><i></i><i></i></span>
-    </button>
+  <header class="hud">
+    <div class="wrap hud__in">
+      <nav class="hud__nav" aria-label="Portfolio sections">
+        <a href="#about"><span class="hud__no">01</span>about</a>
+        <a href="#learn"><span class="hud__no">02</span>learn</a>
+        <a href="#voices"><span class="hud__no">03</span>others</a>
+        <a href="#industry"><span class="hud__no">04</span>industry</a>
+        <a href="#community"><span class="hud__no">05</span>beyond</a>
+        <a href="#growth"><span class="hud__no">06</span>growth</a>
+        <a href="#next"><span class="hud__no">07</span>next</a>
+      </nav>
+
+      <button class="hud__menu" type="button" data-menu aria-expanded="false" aria-controls="menu">
+        <span class="hud__menu-txt">sections</span>
+        <span class="hud__menu-ico" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+
+    <h1 class="wrap hud__word" aria-label="Kyrylo Kuzmenko">
+      <span class="hud__type" data-word-text>KYRYLO KUZMENKO</span>
+      <canvas class="hud__canvas" data-wordmark aria-hidden="true"></canvas>
+    </h1>
   </header>
 
-  <div class="scrim" data-scrim hidden></div>
+  <div class="hud-veil" aria-hidden="true"></div>
 
-  <aside class="rail" id="rail" aria-label="Portfolio">
-    <div class="rail__top">
-      <a class="rail__brand" href="#about">
-        <span class="rail__mark" aria-hidden="true">KK</span>
-        <span class="rail__name">Kyrylo<br>Kuzmenko</span>
-      </a>
-      <button class="rail__close" type="button" data-close aria-label="Close menu"><i></i><i></i></button>
+  <div class="menu-panel" id="menu" data-menu-panel role="dialog" aria-modal="true" aria-label="Portfolio sections" aria-hidden="true" inert>
+    <div class="wrap menu-panel__in">
+      <button class="menu-panel__close" type="button" data-menu-close aria-label="Close section menu"><i></i><i></i></button>
+
+      <p class="pixel">index / side a</p>
+      <nav class="menu-panel__nav" aria-label="Portfolio sections">
+        <a href="#about"><span>01</span>About me</a>
+        <a href="#learn"><span>02</span>Learn more</a>
+        <a href="#voices"><span>03</span>From others</a>
+        <a href="#industry"><span>04</span>Industry</a>
+        <a href="#community"><span>05</span>Beyond class</a>
+        <a href="#growth"><span>06</span>Growth</a>
+        <a href="#next"><span>07</span>Next</a>
+      </nav>
+
+      <div class="menu-panel__links">
+        <a class="btn btn--line btn--sm" href="#" data-linkedin data-placeholder>LinkedIn <span aria-hidden="true">↗</span></a>
+        <a class="btn btn--line btn--sm" href="#" data-cv data-placeholder>Download CV</a>
+        <a class="menu-panel__mail" href="mailto:dinosaurkiril@gmail.com">dinosaurkiril@gmail.com</a>
+      </div>
     </div>
+  </div>
 
-    <p class="rail__role">Software engineering student<br>front-end · interfaces · sound</p>
-
-    <nav class="rail__nav" aria-label="Portfolio sections">
-      <a href="#about" data-nav><span class="rail__no">01</span><span>About me</span></a>
-      <a href="#learn" data-nav><span class="rail__no">02</span><span>Learn more</span></a>
-      <a href="#voices" data-nav><span class="rail__no">03</span><span>From others</span></a>
-      <a href="#industry" data-nav><span class="rail__no">04</span><span>Industry</span></a>
-      <a href="#community" data-nav><span class="rail__no">05</span><span>Beyond class</span></a>
-      <a href="#growth" data-nav><span class="rail__no">06</span><span>Growth</span></a>
-      <a href="#next" data-nav><span class="rail__no">07</span><span>Next</span></a>
-    </nav>
-
-    <div class="rail__foot">
-      <!-- EDIT: put your LinkedIn profile URL in every data-linkedin link. -->
-      <a class="btn btn--accent" href="#" data-linkedin>LinkedIn <span aria-hidden="true">↗</span></a>
-      <!-- EDIT: link your CV PDF here. -->
-      <a class="btn btn--ghost" href="#" data-cv>Download CV</a>
-      <a class="rail__mail" href="mailto:dinosaurkiril@gmail.com">dinosaurkiril@gmail.com</a>
-      <p class="rail__note">Careers Lab · ISE 2026</p>
-    </div>
+  <aside class="rail" aria-hidden="true">
+    <span class="rail__side" data-side>side a</span>
+    <span class="rail__bar"><i data-rail-fill></i></span>
+    <span class="rail__pct" data-pct>00</span>
   </aside>
 
-  <main class="main" id="main">
+  <main id="main">
 
     <!-- ================= 01 / ABOUT ================= -->
-    <section class="hero" id="about" data-section aria-labelledby="about-title">
-      <div class="hero__head">
-        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Careers Lab · Professional portfolio · 2026</p>
-        <p class="hero__status"><span class="pulse" aria-hidden="true"></span> Year 1 · ISE · LM173</p>
+    <section class="hero" id="about" aria-labelledby="about-title">
+      <div class="hero__aura" aria-hidden="true"></div>
+
+      <noscript>
+        <nav class="wrap nojs-nav" aria-label="Portfolio sections">
+          <a href="#about"><span>01</span>About me</a>
+          <a href="#learn"><span>02</span>Learn more</a>
+          <a href="#voices"><span>03</span>From others</a>
+          <a href="#industry"><span>04</span>Industry</a>
+          <a href="#community"><span>05</span>Beyond class</a>
+          <a href="#growth"><span>06</span>Growth</a>
+          <a href="#next"><span>07</span>Next</a>
+        </nav>
+      </noscript>
+
+      <div class="wrap hero__eyebrow" data-reveal>
+        <p class="kicker"><span class="kicker__dot" aria-hidden="true"></span>careers lab · professional portfolio · 2026 <span class="kicker__slash" aria-hidden="true">//</span> side a</p>
       </div>
 
-      <div class="hero__grid">
-        <div class="hero__copy">
-          <h1 class="hero__title" id="about-title">Kyrylo<br><em>Kuzmenko</em></h1>
-          <p class="hero__role">Software engineering student · front-end · listener</p>
-          <p class="hero__lead">I build small, clear interfaces — and the sound that goes with them.</p>
+      <div class="wrap">
+        <header class="sec__head" data-reveal>
+          <p class="sec__kicker"><span class="sec__num">01</span><span class="pixel">about me</span></p>
+          <h2 class="sec__title" id="about-title">A first-year builder with an <em>archive</em>.</h2>
+          <p class="sec__sub draft">[Professional biography — 150–250 words. Who you are, what you build, what you care about, and the kind of team you want to join.]</p>
+        </header>
 
-          <!-- EDIT: professional biography, 150–250 words. -->
-          <p class="draft hero__bio">[Professional biography — 150–250 words. Who you are, what you build, what you care about, and the kind of team you want to join.]</p>
+        <div class="about">
+          <div class="about__bio" data-reveal>
+            <p class="about__lead">I build small, clear interfaces — and the sound that goes with them.</p>
+            <p class="draft">[Replace this line with your biography. Write in the first person, keep it honest, and say what you want to do next.]</p>
 
-          <div class="actions">
-            <a class="btn btn--accent" href="#" data-linkedin>LinkedIn <span aria-hidden="true">↗</span></a>
-            <a class="btn" href="mailto:dinosaurkiril@gmail.com">Email me</a>
-            <a class="btn btn--ghost" href="#" data-cv>CV <span aria-hidden="true">↗</span></a>
+            <dl class="specs">
+              <div><dt>studying</dt><dd>ISE · LM173 · year 1</dd></div>
+              <div><dt>focus</dt><dd>front-end · interfaces · web audio</dd></div>
+              <div><dt>method</dt><dd>sketch first, polish last, ship anyway</dd></div>
+            </dl>
+
+            <div class="hero__cta">
+              <a class="btn btn--blood" href="#" data-linkedin data-placeholder>LinkedIn <span class="btn__ico" aria-hidden="true">↗</span></a>
+              <a class="btn btn--line" href="mailto:dinosaurkiril@gmail.com">email me</a>
+              <a class="btn btn--line" href="#" data-cv data-placeholder>CV <span class="btn__ico" aria-hidden="true">↗</span></a>
+            </div>
+
+            <div class="term term--code" data-reveal aria-label="Profile code card">
+              <div class="term__bar">
+                <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="pixel">profile.js</span>
+                <span class="term__rec">saved</span>
+              </div>
+              <div class="term__body code">
+                <p class="code__line"><span class="code__n">1</span><span class="code__src"><span class="tk-c">// side a · careers lab</span></span></p>
+                <p class="code__line"><span class="code__n">2</span><span class="code__src"><span class="tk-k">const</span> <span class="tk-v">kyrylo</span> <span class="tk-p">=</span> <span class="tk-p">{</span></span></p>
+                <p class="code__line"><span class="code__n">3</span><span class="code__src">  <span class="tk-p">role:</span> <span class="tk-s">"software engineering student"</span><span class="tk-p">,</span></span></p>
+                <p class="code__line"><span class="code__n">4</span><span class="code__src">  <span class="tk-p">focus:</span> <span class="tk-p">[</span><span class="tk-s">"front-end"</span><span class="tk-p">,</span> <span class="tk-s">"interfaces"</span><span class="tk-p">,</span> <span class="tk-s">"web audio"</span><span class="tk-p">],</span></span></p>
+                <p class="code__line"><span class="code__n">5</span><span class="code__src">  <span class="tk-p">stack:</span> <span class="tk-p">[</span><span class="tk-s">"html"</span><span class="tk-p">,</span> <span class="tk-s">"css"</span><span class="tk-p">,</span> <span class="tk-s">"js"</span><span class="tk-p">,</span> <span class="tk-s">"python"</span><span class="tk-p">],</span></span></p>
+                <p class="code__line"><span class="code__n">6</span><span class="code__src">  <span class="tk-p">study:</span> <span class="tk-s">"ISE · LM173 · year 1"</span><span class="tk-p">,</span></span></p>
+                <p class="code__line"><span class="code__n">7</span><span class="code__src">  <span class="tk-p">now:</span> <span class="tk-s">"careers lab portfolio"</span><span class="tk-p">,</span></span></p>
+                <p class="code__line"><span class="code__n">8</span><span class="code__src">  <span class="tk-p">contact:</span> <span class="tk-s">"dinosaurkiril@gmail.com"</span></span></p>
+                <p class="code__line"><span class="code__n">9</span><span class="code__src"><span class="tk-p">};</span><span class="code__cursor" aria-hidden="true"></span></span></p>
+              </div>
+              <div class="code__foot">
+                <span class="pixel">$ npm run dev</span>
+                <span class="pixel code__ok">0 errors · 0 warnings</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="about__side">
+            <figure class="portrait" data-reveal>
+              <div class="portrait__frame">
+                <span class="portrait__mono" aria-hidden="true">KK</span>
+                <span class="portrait__hint">add a professional photograph</span>
+              </div>
+              <figcaption>Kyrylo Kuzmenko · ISE · LM173 · year 1</figcaption>
+            </figure>
           </div>
         </div>
 
-        <figure class="portrait">
-          <div class="portrait__frame" data-slot="Professional photograph">
-            <span class="portrait__mono" aria-hidden="true">KK</span>
-            <span class="portrait__hint">Add a professional photograph</span>
+        <dl class="hero__meta" data-reveal>
+          <div>
+            <dt>key skills</dt>
+            <dd>HTML · CSS · JavaScript · Python · Git · Figma · Web Audio</dd>
           </div>
-          <figcaption>Kyrylo Kuzmenko · ISE · LM173 · year 1</figcaption>
-        </figure>
+          <div>
+            <dt>career interests</dt>
+            <dd>Front-end engineering · Product interfaces · Creative web &amp; audio</dd>
+          </div>
+          <div>
+            <dt>contact</dt>
+            <dd>
+              <a href="mailto:dinosaurkiril@gmail.com">dinosaurkiril@gmail.com</a><br>
+              <a href="https://github.com/K1llaro" target="_blank" rel="noopener noreferrer">github.com/K1llaro</a><br>
+              <a href="#" data-linkedin data-placeholder>LinkedIn · add your URL</a>
+            </dd>
+          </div>
+        </dl>
       </div>
 
-      <div class="hero__low">
-        <div class="mini">
-          <h2 class="mini__t">Key skills</h2>
-          <ul class="chips">
-            <li>HTML</li><li>CSS</li><li>JavaScript</li><li>Python</li><li>Git</li><li>Figma</li><li>Web Audio</li>
-          </ul>
-        </div>
-        <div class="mini">
-          <h2 class="mini__t">Career interests</h2>
-          <ul class="lines">
-            <li>Front-end engineering</li>
-            <li>Product interfaces</li>
-            <li>Creative web &amp; audio</li>
-          </ul>
-        </div>
-        <div class="mini">
-          <h2 class="mini__t">Contact</h2>
-          <ul class="lines">
-            <li><a href="mailto:dinosaurkiril@gmail.com">dinosaurkiril@gmail.com</a></li>
-            <li><a href="https://github.com/K1llaro" target="_blank" rel="noopener noreferrer">github.com/K1llaro</a></li>
-            <li><a href="#" data-linkedin>LinkedIn profile</a></li>
-          </ul>
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker__inner">
+          <div class="ticker__track">
+            <span>careers lab</span><b>✳</b><span>ise · lm173</span><b>✳</b><span>front-end</span><b>✳</b><span>pixel art</span><b>✳</b><span>web audio</span><b>✳</b><span>year 1</span><b>✳</b><span>side a</span><b>✳</b>
+          </div>
+          <div class="ticker__track">
+            <span>careers lab</span><b>✳</b><span>ise · lm173</span><b>✳</b><span>front-end</span><b>✳</b><span>pixel art</span><b>✳</b><span>web audio</span><b>✳</b><span>year 1</span><b>✳</b><span>side a</span><b>✳</b>
+          </div>
         </div>
       </div>
-
-      <a class="hero__cue" href="#learn"><span class="hero__cue-line" aria-hidden="true"></span> Scroll to learn more</a>
     </section>
 
     <!-- ================= 02 / LEARN MORE ================= -->
-    <section class="section" id="learn" data-section aria-labelledby="learn-title">
-      <header class="sec-head" data-reveal>
-        <p class="kicker"><span>02</span> Learn more</p>
-        <h2 class="sec-title" id="learn-title">What I <em>stand for</em>.</h2>
-        <p class="sec-intro draft">[250–350 words across this section: your professional identity, the values behind your work, your strengths, and how they connect to where you want to go.]</p>
-      </header>
+    <section class="sec" id="learn" aria-labelledby="learn-title">
+      <div class="wrap">
+        <header class="sec__head" data-reveal>
+          <p class="sec__kicker"><span class="sec__num">02</span><span class="pixel">learn more</span></p>
+          <h2 class="sec__title" id="learn-title">What I <em>stand for</em>.</h2>
+          <p class="sec__sub draft">[250–350 words across this section: your professional identity, the values behind your work, your strengths, and how they connect to where you want to go.]</p>
+        </header>
 
-      <div class="values" data-reveal>
-        <article class="value">
-          <span class="value__no" aria-hidden="true">01</span>
-          <h3>Your first value</h3>
-          <p class="draft">Why this value matters to you. Two or three honest sentences.</p>
-          <p class="meta">In practice</p>
-          <p class="draft">How it shapes the way you work with other people.</p>
-          <p class="meta">Toward my goals</p>
-          <p class="draft">How it aligns with the career you want.</p>
-        </article>
+        <div class="values" data-reveal>
+          <article class="value">
+            <span class="value__no" aria-hidden="true">01</span>
+            <h3>Your first value</h3>
+            <p class="draft">[Why this value matters to you. Two or three honest sentences.]</p>
+            <p class="meta">in practice</p>
+            <p class="draft">[How it shapes the way you work with other people.]</p>
+            <p class="meta">toward my goals</p>
+            <p class="draft">[How it aligns with the career you want.]</p>
+          </article>
 
-        <article class="value">
-          <span class="value__no" aria-hidden="true">02</span>
-          <h3>Your second value</h3>
-          <p class="draft">Why this value matters to you. Two or three honest sentences.</p>
-          <p class="meta">In practice</p>
-          <p class="draft">How it shapes the way you work with other people.</p>
-          <p class="meta">Toward my goals</p>
-          <p class="draft">How it aligns with the career you want.</p>
-        </article>
+          <article class="value">
+            <span class="value__no" aria-hidden="true">02</span>
+            <h3>Your second value</h3>
+            <p class="draft">[Why this value matters to you. Two or three honest sentences.]</p>
+            <p class="meta">in practice</p>
+            <p class="draft">[How it shapes the way you work with other people.]</p>
+            <p class="meta">toward my goals</p>
+            <p class="draft">[How it aligns with the career you want.]</p>
+          </article>
 
-        <article class="value">
-          <span class="value__no" aria-hidden="true">03</span>
-          <h3>Your third value</h3>
-          <p class="draft">Why this value matters to you. Two or three honest sentences.</p>
-          <p class="meta">In practice</p>
-          <p class="draft">How it shapes the way you work with other people.</p>
-          <p class="meta">Toward my goals</p>
-          <p class="draft">How it aligns with the career you want.</p>
-        </article>
-      </div>
-
-      <div class="split" data-reveal>
-        <div class="split__text">
-          <p class="meta">Key strengths</p>
-          <ul class="marks">
-            <li>Strength one — add a short example.</li>
-            <li>Strength two — add a short example.</li>
-            <li>Strength three — add a short example.</li>
-          </ul>
-          <p class="draft">[One short paragraph linking your strengths to the kind of work you want to do.]</p>
+          <article class="value">
+            <span class="value__no" aria-hidden="true">03</span>
+            <h3>Your third value</h3>
+            <p class="draft">[Why this value matters to you. Two or three honest sentences.]</p>
+            <p class="meta">in practice</p>
+            <p class="draft">[How it shapes the way you work with other people.]</p>
+            <p class="meta">toward my goals</p>
+            <p class="draft">[How it aligns with the career you want.]</p>
+          </article>
         </div>
-        <div class="split__side">
-          <p class="meta">Evidence</p>
-          <div class="slot" data-slot="A project, a moment or a result that shows these values">
-            <span class="slot__plus" aria-hidden="true">＋</span>
-            <span>Add a project, a moment or a result that shows these values</span>
+
+        <div class="split" data-reveal>
+          <div class="split__text">
+            <p class="meta">key strengths</p>
+            <ul class="marks">
+              <li>Strength one — add a short example.</li>
+              <li>Strength two — add a short example.</li>
+              <li>Strength three — add a short example.</li>
+            </ul>
+            <p class="draft">[One short paragraph linking your strengths to the kind of work you want to do.]</p>
+          </div>
+          <div class="split__side">
+            <p class="meta">evidence</p>
+            <div class="slot" data-slot="A project, a moment or a result that shows these values">
+              <span class="slot__plus" aria-hidden="true">＋</span>
+              <span>add a project, a moment or a result that shows these values</span>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ================= 03 / WHAT I LEARNED FROM OTHERS ================= -->
-    <section class="section" id="voices" data-section aria-labelledby="voices-title">
-      <header class="sec-head" data-reveal>
-        <p class="kicker"><span>03</span> What I learned from others</p>
-        <h2 class="sec-title" id="voices-title">Notes from <em>the room</em>.</h2>
-        <p class="sec-intro draft">[450–600 words in total. Four guest speakers, talks or employer events. For each one: the key message, what surprised you, what challenged you, and how it changes your plans.]</p>
-      </header>
+    <section class="sec" id="voices" aria-labelledby="voices-title">
+      <div class="wrap">
+        <header class="sec__head" data-reveal>
+          <p class="sec__kicker"><span class="sec__num">03</span><span class="pixel">what i learned from others</span></p>
+          <h2 class="sec__title" id="voices-title">Notes from <em>the room</em>.</h2>
+          <p class="sec__sub draft">[450–600 words in total. Four guest speakers, talks or employer events. For each one: the key message, what surprised you, what challenged you, and how it changes your plans.]</p>
+        </header>
 
-      <div class="talks">
-        <details class="talk" data-reveal open>
-          <summary>
-            <span class="talk__no">01</span>
-            <span class="talk__head"><span class="meta">Guest speaker · add the date</span><span class="talk__title">Speaker or event one</span></span>
-            <span class="talk__plus" aria-hidden="true"></span>
-          </summary>
-          <div class="talk__body">
-            <div class="fields">
-              <div><p class="meta">Key message</p><p class="draft">[What the speaker wanted the room to remember.]</p></div>
-              <div><p class="meta">What surprised me</p><p class="draft">[The idea or detail you did not expect.]</p></div>
-              <div><p class="meta">What challenged me</p><p class="draft">[A belief of yours that the talk tested.]</p></div>
-              <div><p class="meta">How it shapes my next steps</p><p class="draft">[One decision or action that follows.]</p></div>
+        <div class="talks">
+          <details class="talk" data-reveal open>
+            <summary>
+              <span class="talk__no">01</span>
+              <span class="talk__head"><span class="meta">guest speaker · add the date</span><span class="talk__title">Speaker or event one</span></span>
+              <span class="talk__plus" aria-hidden="true"></span>
+            </summary>
+            <div class="talk__body">
+              <div class="fields">
+                <div><p class="meta">key message</p><p class="draft">[What the speaker wanted the room to remember.]</p></div>
+                <div><p class="meta">what surprised me</p><p class="draft">[The idea or detail you did not expect.]</p></div>
+                <div><p class="meta">what challenged me</p><p class="draft">[A belief of yours that the talk tested.]</p></div>
+                <div><p class="meta">how it shapes my next steps</p><p class="draft">[One decision or action that follows.]</p></div>
+              </div>
+              <div class="slot slot--wide" data-slot="Notes, a photo or a screenshot from this talk">
+                <span class="slot__plus" aria-hidden="true">＋</span>
+                <span>add notes, a photo or a screenshot from this talk</span>
+              </div>
             </div>
-            <div class="slot slot--wide" data-slot="Notes, a photo or a screenshot from this talk">
-              <span class="slot__plus" aria-hidden="true">＋</span>
-              <span>Add notes, a photo or a screenshot from this talk</span>
-            </div>
-          </div>
-        </details>
+          </details>
 
-        <details class="talk" data-reveal>
-          <summary>
-            <span class="talk__no">02</span>
-            <span class="talk__head"><span class="meta">Industry talk · add the date</span><span class="talk__title">Speaker or event two</span></span>
-            <span class="talk__plus" aria-hidden="true"></span>
-          </summary>
-          <div class="talk__body">
-            <div class="fields">
-              <div><p class="meta">Key message</p><p class="draft">[What the speaker wanted the room to remember.]</p></div>
-              <div><p class="meta">What surprised me</p><p class="draft">[The idea or detail you did not expect.]</p></div>
-              <div><p class="meta">What challenged me</p><p class="draft">[A belief of yours that the talk tested.]</p></div>
-              <div><p class="meta">How it shapes my next steps</p><p class="draft">[One decision or action that follows.]</p></div>
+          <details class="talk" data-reveal>
+            <summary>
+              <span class="talk__no">02</span>
+              <span class="talk__head"><span class="meta">industry talk · add the date</span><span class="talk__title">Speaker or event two</span></span>
+              <span class="talk__plus" aria-hidden="true"></span>
+            </summary>
+            <div class="talk__body">
+              <div class="fields">
+                <div><p class="meta">key message</p><p class="draft">[What the speaker wanted the room to remember.]</p></div>
+                <div><p class="meta">what surprised me</p><p class="draft">[The idea or detail you did not expect.]</p></div>
+                <div><p class="meta">what challenged me</p><p class="draft">[A belief of yours that the talk tested.]</p></div>
+                <div><p class="meta">how it shapes my next steps</p><p class="draft">[One decision or action that follows.]</p></div>
+              </div>
+              <div class="slot slot--wide" data-slot="Notes, a photo or a screenshot from this talk">
+                <span class="slot__plus" aria-hidden="true">＋</span>
+                <span>add notes, a photo or a screenshot from this talk</span>
+              </div>
             </div>
-            <div class="slot slot--wide" data-slot="Notes, a photo or a screenshot from this talk">
-              <span class="slot__plus" aria-hidden="true">＋</span>
-              <span>Add notes, a photo or a screenshot from this talk</span>
-            </div>
-          </div>
-        </details>
+          </details>
 
-        <details class="talk" data-reveal>
-          <summary>
-            <span class="talk__no">03</span>
-            <span class="talk__head"><span class="meta">Employer event · add the date</span><span class="talk__title">Speaker or event three</span></span>
-            <span class="talk__plus" aria-hidden="true"></span>
-          </summary>
-          <div class="talk__body">
-            <div class="fields">
-              <div><p class="meta">Key message</p><p class="draft">[What the speaker wanted the room to remember.]</p></div>
-              <div><p class="meta">What surprised me</p><p class="draft">[The idea or detail you did not expect.]</p></div>
-              <div><p class="meta">What challenged me</p><p class="draft">[A belief of yours that the talk tested.]</p></div>
-              <div><p class="meta">How it shapes my next steps</p><p class="draft">[One decision or action that follows.]</p></div>
+          <details class="talk" data-reveal>
+            <summary>
+              <span class="talk__no">03</span>
+              <span class="talk__head"><span class="meta">employer event · add the date</span><span class="talk__title">Speaker or event three</span></span>
+              <span class="talk__plus" aria-hidden="true"></span>
+            </summary>
+            <div class="talk__body">
+              <div class="fields">
+                <div><p class="meta">key message</p><p class="draft">[What the speaker wanted the room to remember.]</p></div>
+                <div><p class="meta">what surprised me</p><p class="draft">[The idea or detail you did not expect.]</p></div>
+                <div><p class="meta">what challenged me</p><p class="draft">[A belief of yours that the talk tested.]</p></div>
+                <div><p class="meta">how it shapes my next steps</p><p class="draft">[One decision or action that follows.]</p></div>
+              </div>
+              <div class="slot slot--wide" data-slot="Notes, a photo or a screenshot from this talk">
+                <span class="slot__plus" aria-hidden="true">＋</span>
+                <span>add notes, a photo or a screenshot from this talk</span>
+              </div>
             </div>
-            <div class="slot slot--wide" data-slot="Notes, a photo or a screenshot from this talk">
-              <span class="slot__plus" aria-hidden="true">＋</span>
-              <span>Add notes, a photo or a screenshot from this talk</span>
-            </div>
-          </div>
-        </details>
+          </details>
 
-        <details class="talk" data-reveal>
-          <summary>
-            <span class="talk__no">04</span>
-            <span class="talk__head"><span class="meta">Professional engagement · add the date</span><span class="talk__title">Speaker or event four</span></span>
-            <span class="talk__plus" aria-hidden="true"></span>
-          </summary>
-          <div class="talk__body">
-            <div class="fields">
-              <div><p class="meta">Key message</p><p class="draft">[What the speaker wanted the room to remember.]</p></div>
-              <div><p class="meta">What surprised me</p><p class="draft">[The idea or detail you did not expect.]</p></div>
-              <div><p class="meta">What challenged me</p><p class="draft">[A belief of yours that the talk tested.]</p></div>
-              <div><p class="meta">How it shapes my next steps</p><p class="draft">[One decision or action that follows.]</p></div>
+          <details class="talk" data-reveal>
+            <summary>
+              <span class="talk__no">04</span>
+              <span class="talk__head"><span class="meta">professional engagement · add the date</span><span class="talk__title">Speaker or event four</span></span>
+              <span class="talk__plus" aria-hidden="true"></span>
+            </summary>
+            <div class="talk__body">
+              <div class="fields">
+                <div><p class="meta">key message</p><p class="draft">[What the speaker wanted the room to remember.]</p></div>
+                <div><p class="meta">what surprised me</p><p class="draft">[The idea or detail you did not expect.]</p></div>
+                <div><p class="meta">what challenged me</p><p class="draft">[A belief of yours that the talk tested.]</p></div>
+                <div><p class="meta">how it shapes my next steps</p><p class="draft">[One decision or action that follows.]</p></div>
+              </div>
+              <div class="slot slot--wide" data-slot="Notes, a photo or a screenshot from this talk">
+                <span class="slot__plus" aria-hidden="true">＋</span>
+                <span>add notes, a photo or a screenshot from this talk</span>
+              </div>
             </div>
-            <div class="slot slot--wide" data-slot="Notes, a photo or a screenshot from this talk">
-              <span class="slot__plus" aria-hidden="true">＋</span>
-              <span>Add notes, a photo or a screenshot from this talk</span>
-            </div>
-          </div>
-        </details>
+          </details>
+        </div>
       </div>
     </section>
 
     <!-- ================= 04 / PROFESSIONAL & INDUSTRY ================= -->
-    <section class="section" id="industry" data-section aria-labelledby="industry-title">
-      <header class="sec-head" data-reveal>
-        <p class="kicker"><span>04</span> Professional &amp; industry</p>
-        <h2 class="sec-title" id="industry-title">Inside the <em>industry</em>.</h2>
-        <p class="sec-intro draft">[200–300 words on Career Connect and any networking, hackathon or employer engagement. Keep it reflective, not a diary.]</p>
-      </header>
+    <section class="sec" id="industry" aria-labelledby="industry-title">
+      <div class="wrap">
+        <header class="sec__head" data-reveal>
+          <p class="sec__kicker"><span class="sec__num">04</span><span class="pixel">professional &amp; industry</span></p>
+          <h2 class="sec__title" id="industry-title">Inside the <em>industry</em>.</h2>
+          <p class="sec__sub draft">[200–300 words on Career Connect and any networking, hackathon or employer engagement. Keep it reflective, not a diary.]</p>
+        </header>
 
-      <div class="steps" data-reveal>
-        <div class="step">
-          <span class="step__no" aria-hidden="true">01</span>
-          <h3>Before Career Connect</h3>
-          <p class="draft">[What you expected, hoped for or worried about before the event.]</p>
+        <div class="steps" data-reveal>
+          <div class="step">
+            <span class="step__no">01</span>
+            <h3>Before Career Connect</h3>
+            <p class="draft">[What you expected, hoped for or worried about before the event.]</p>
+          </div>
+          <div class="step">
+            <span class="step__no">02</span>
+            <h3>What I learned about employers</h3>
+            <p class="draft">[What employers and residency partners actually look for. What surprised you.]</p>
+          </div>
+          <div class="step">
+            <span class="step__no">03</span>
+            <h3>Conversations that stood out</h3>
+            <p class="draft">[A person, a question or a moment that changed how you see the industry.]</p>
+          </div>
+          <div class="step">
+            <span class="step__no">04</span>
+            <h3>What I will do next</h3>
+            <p class="draft">[The actions you are taking because of these conversations.]</p>
+          </div>
         </div>
-        <div class="step">
-          <span class="step__no" aria-hidden="true">02</span>
-          <h3>What I learned about employers</h3>
-          <p class="draft">[What employers and residency partners actually look for. What surprised you.]</p>
-        </div>
-        <div class="step">
-          <span class="step__no" aria-hidden="true">03</span>
-          <h3>Conversations that stood out</h3>
-          <p class="draft">[A person, a question or a moment that changed how you see the industry.]</p>
-        </div>
-        <div class="step">
-          <span class="step__no" aria-hidden="true">04</span>
-          <h3>What I will do next</h3>
-          <p class="draft">[The actions you are taking because of these conversations.]</p>
-        </div>
-      </div>
 
-      <div class="gallery" data-reveal>
-        <div class="slot" data-slot="Career Connect photograph">
-          <span class="slot__plus" aria-hidden="true">＋</span>
-          <span>Add a Career Connect photograph</span>
-        </div>
-        <div class="slot" data-slot="Notes or screenshots">
-          <span class="slot__plus" aria-hidden="true">＋</span>
-          <span>Add notes or screenshots</span>
+        <div class="gallery" data-reveal>
+          <div class="slot" data-slot="Career Connect photograph">
+            <span class="slot__plus" aria-hidden="true">＋</span>
+            <span>add a Career Connect photograph</span>
+          </div>
+          <div class="slot" data-slot="Notes or screenshots">
+            <span class="slot__plus" aria-hidden="true">＋</span>
+            <span>add notes or screenshots</span>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ================= 05 / BEYOND THE CLASSROOM ================= -->
-    <section class="section" id="community" data-section aria-labelledby="community-title">
-      <header class="sec-head" data-reveal>
-        <p class="kicker"><span>05</span> Beyond the classroom</p>
-        <h2 class="sec-title" id="community-title">Beyond the <em>classroom</em>.</h2>
-        <p class="sec-intro draft">[250–350 words on community, contribution and impact. Choose the activities that are true for you and keep the reflection specific.]</p>
-      </header>
+    <section class="sec" id="community" aria-labelledby="community-title">
+      <div class="wrap">
+        <header class="sec__head" data-reveal>
+          <p class="sec__kicker"><span class="sec__num">05</span><span class="pixel">beyond the classroom</span></p>
+          <h2 class="sec__title" id="community-title">Beyond the <em>classroom</em>.</h2>
+          <p class="sec__sub draft">[250–350 words on community, contribution and impact. Choose the activities that are true for you and keep the reflection specific.]</p>
+        </header>
 
-      <div class="acts" data-reveal>
-        <article class="act">
-          <p class="meta">Activity one</p>
-          <h3>Volunteering</h3>
-          <p class="draft">[What you did, where and for how long.]</p>
-          <p class="meta">Contribution</p>
-          <p class="draft">[Your part in it.]</p>
-          <p class="meta">Impact</p>
-          <p class="draft">[What changed for other people.]</p>
-          <p class="meta">What it gave me</p>
-          <p class="draft">[The skill or perspective you keep.]</p>
-        </article>
+        <div class="values acts" data-reveal>
+          <article class="value act">
+            <span class="value__no" aria-hidden="true">01</span>
+            <h3>Volunteering</h3>
+            <p class="meta">what I did</p>
+            <p class="draft">[What you did, where and for how long.]</p>
+            <p class="meta">contribution</p>
+            <p class="draft">[Your part in it.]</p>
+            <p class="meta">impact</p>
+            <p class="draft">[What changed for other people.]</p>
+            <p class="meta">what it gave me</p>
+            <p class="draft">[The skill or perspective you keep.]</p>
+          </article>
 
-        <article class="act">
-          <p class="meta">Activity two</p>
-          <h3>Peer mentoring</h3>
-          <p class="draft">[What you did, where and for how long.]</p>
-          <p class="meta">Contribution</p>
-          <p class="draft">[Your part in it.]</p>
-          <p class="meta">Impact</p>
-          <p class="draft">[What changed for other people.]</p>
-          <p class="meta">What it gave me</p>
-          <p class="draft">[The skill or perspective you keep.]</p>
-        </article>
+          <article class="value act">
+            <span class="value__no" aria-hidden="true">02</span>
+            <h3>Peer mentoring</h3>
+            <p class="meta">what I did</p>
+            <p class="draft">[What you did, where and for how long.]</p>
+            <p class="meta">contribution</p>
+            <p class="draft">[Your part in it.]</p>
+            <p class="meta">impact</p>
+            <p class="draft">[What changed for other people.]</p>
+            <p class="meta">what it gave me</p>
+            <p class="draft">[The skill or perspective you keep.]</p>
+          </article>
 
-        <article class="act">
-          <p class="meta">Activity three</p>
-          <h3>Student society or community project</h3>
-          <p class="draft">[What you did, where and for how long.]</p>
-          <p class="meta">Contribution</p>
-          <p class="draft">[Your part in it.]</p>
-          <p class="meta">Impact</p>
-          <p class="draft">[What changed for other people.]</p>
-          <p class="meta">What it gave me</p>
-          <p class="draft">[The skill or perspective you keep.]</p>
-        </article>
-      </div>
-
-      <div class="quotes" data-quotes data-reveal>
-        <p class="meta">Testimonials</p>
-        <div class="quotes__viewport" aria-live="polite">
-          <blockquote class="quote is-active">
-            <p class="draft">[A short quote from a mentor, organiser or teammate about your contribution.]</p>
-            <footer>Name, role · add a testimonial</footer>
-          </blockquote>
-          <blockquote class="quote">
-            <p class="draft">[A short quote from a mentor, organiser or teammate about your contribution.]</p>
-            <footer>Name, role · add a testimonial</footer>
-          </blockquote>
-          <blockquote class="quote">
-            <p class="draft">[A short quote from a mentor, organiser or teammate about your contribution.]</p>
-            <footer>Name, role · add a testimonial</footer>
-          </blockquote>
+          <article class="value act">
+            <span class="value__no" aria-hidden="true">03</span>
+            <h3>Student society or community project</h3>
+            <p class="meta">what I did</p>
+            <p class="draft">[What you did, where and for how long.]</p>
+            <p class="meta">contribution</p>
+            <p class="draft">[Your part in it.]</p>
+            <p class="meta">impact</p>
+            <p class="draft">[What changed for other people.]</p>
+            <p class="meta">what it gave me</p>
+            <p class="draft">[The skill or perspective you keep.]</p>
+          </article>
         </div>
-        <div class="quotes__ui">
-          <button class="round" type="button" data-prev aria-label="Previous testimonial">←</button>
-          <span class="quotes__count" data-count>01 / 03</span>
-          <button class="round" type="button" data-next aria-label="Next testimonial">→</button>
-        </div>
-      </div>
 
-      <div class="gallery" data-reveal>
-        <div class="slot" data-slot="Certificates or photos">
-          <span class="slot__plus" aria-hidden="true">＋</span>
-          <span>Add certificates or photos</span>
+        <div class="quotes" data-quotes data-reveal>
+          <p class="meta">testimonials</p>
+          <div class="quotes__viewport" aria-live="polite" aria-atomic="true">
+            <blockquote class="quote is-active">
+              <p class="draft">[A short quote from a mentor, organiser or teammate about your contribution.]</p>
+              <footer>name, role · add a testimonial</footer>
+            </blockquote>
+            <blockquote class="quote">
+              <p class="draft">[A short quote from a mentor, organiser or teammate about your contribution.]</p>
+              <footer>name, role · add a testimonial</footer>
+            </blockquote>
+            <blockquote class="quote">
+              <p class="draft">[A short quote from a mentor, organiser or teammate about your contribution.]</p>
+              <footer>name, role · add a testimonial</footer>
+            </blockquote>
+          </div>
+          <div class="quotes__ui">
+            <button class="round" type="button" data-prev aria-label="Previous testimonial">←</button>
+            <span class="quotes__count" data-quotes-count aria-hidden="true">01 / 03</span>
+            <button class="round" type="button" data-next aria-label="Next testimonial">→</button>
+          </div>
         </div>
-        <div class="slot" data-slot="Event participation records">
-          <span class="slot__plus" aria-hidden="true">＋</span>
-          <span>Add event participation records</span>
+
+        <div class="gallery" data-reveal>
+          <div class="slot" data-slot="Certificates or photos">
+            <span class="slot__plus" aria-hidden="true">＋</span>
+            <span>add certificates or photos</span>
+          </div>
+          <div class="slot" data-slot="Event participation records">
+            <span class="slot__plus" aria-hidden="true">＋</span>
+            <span>add event participation records</span>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ================= 06 / HOW I DEVELOPED ================= -->
-    <section class="section" id="growth" data-section aria-labelledby="growth-title">
-      <header class="sec-head" data-reveal>
-        <p class="kicker"><span>06</span> How I developed this year</p>
-        <h2 class="sec-title" id="growth-title">The year, in <em>evidence</em>.</h2>
-        <p class="sec-intro draft">[250–350 words. Show the Library Skills Programme and the Assignment Toolkit, then the workshops, certifications and projects that changed how you work.]</p>
-      </header>
+    <section class="sec" id="growth" aria-labelledby="growth-title">
+      <div class="wrap">
+        <header class="sec__head" data-reveal>
+          <p class="sec__kicker"><span class="sec__num">06</span><span class="pixel">how i developed this year</span></p>
+          <h2 class="sec__title" id="growth-title">The year, in <em>evidence</em>.</h2>
+          <p class="sec__sub draft">[250–350 words. Show the Library Skills Programme and the Assignment Toolkit, then the workshops, certifications and projects that changed how you work.]</p>
+        </header>
 
-      <div class="required" data-reveal>
-        <article class="req">
-          <p class="tag">Required evidence</p>
-          <h3>Library Skills Programme</h3>
-          <p class="draft">[What you completed, when, and the one habit it gave you.]</p>
-          <div class="slot" data-slot="Library Skills completion certificate">
-            <span class="slot__plus" aria-hidden="true">＋</span>
-            <span>Add your completion certificate</span>
-          </div>
-        </article>
+        <div class="required" data-reveal>
+          <article class="req">
+            <p class="tag">required evidence</p>
+            <h3>Library Skills Programme</h3>
+            <p class="draft">[What you completed, when, and the one habit it gave you.]</p>
+            <div class="slot" data-slot="Library Skills completion certificate">
+              <span class="slot__plus" aria-hidden="true">＋</span>
+              <span>add your completion certificate</span>
+            </div>
+          </article>
 
-        <article class="req">
-          <p class="tag">Required evidence</p>
-          <h3>Assignment Toolkit</h3>
-          <p class="draft">[What you completed, when, and how it changed your academic work.]</p>
-          <div class="slot" data-slot="Assignment Toolkit completion">
-            <span class="slot__plus" aria-hidden="true">＋</span>
-            <span>Add your completion evidence</span>
-          </div>
-        </article>
-      </div>
+          <article class="req">
+            <p class="tag">required evidence</p>
+            <h3>Assignment Toolkit</h3>
+            <p class="draft">[What you completed, when, and how it changed your academic work.]</p>
+            <div class="slot" data-slot="Assignment Toolkit completion">
+              <span class="slot__plus" aria-hidden="true">＋</span>
+              <span>add your completion evidence</span>
+            </div>
+          </article>
+        </div>
 
-      <div class="log" data-reveal>
-        <details class="log__item">
-          <summary><span class="talk__no">01</span><span class="talk__head"><span class="meta">Workshop · add the date</span><span class="talk__title">Workshop or training one</span></span><span class="talk__plus" aria-hidden="true"></span></summary>
-          <div class="fields">
-            <div><p class="meta">Situation</p><p class="draft">[What the activity was and why you did it.]</p></div>
-            <div><p class="meta">Learning</p><p class="draft">[What you learned.]</p></div>
-            <div><p class="meta">Application</p><p class="draft">[Where you used it, or will use it.]</p></div>
-            <div><p class="meta">Next step</p><p class="draft">[What development remains.]</p></div>
-          </div>
-        </details>
-        <details class="log__item">
-          <summary><span class="talk__no">02</span><span class="talk__head"><span class="meta">Certification · add the date</span><span class="talk__title">Certification two</span></span><span class="talk__plus" aria-hidden="true"></span></summary>
-          <div class="fields">
-            <div><p class="meta">Situation</p><p class="draft">[What the activity was and why you did it.]</p></div>
-            <div><p class="meta">Learning</p><p class="draft">[What you learned.]</p></div>
-            <div><p class="meta">Application</p><p class="draft">[Where you used it, or will use it.]</p></div>
-            <div><p class="meta">Next step</p><p class="draft">[What development remains.]</p></div>
-          </div>
-        </details>
-        <details class="log__item">
-          <summary><span class="talk__no">03</span><span class="talk__head"><span class="meta">Technical project · add the date</span><span class="talk__title">Project three</span></span><span class="talk__plus" aria-hidden="true"></span></summary>
-          <div class="fields">
-            <div><p class="meta">Situation</p><p class="draft">[What the activity was and why you did it.]</p></div>
-            <div><p class="meta">Learning</p><p class="draft">[What you learned.]</p></div>
-            <div><p class="meta">Application</p><p class="draft">[Where you used it, or will use it.]</p></div>
-            <div><p class="meta">Next step</p><p class="draft">[What development remains.]</p></div>
-          </div>
-        </details>
-      </div>
+        <div class="log" data-reveal>
+          <details class="talk">
+            <summary>
+              <span class="talk__no">01</span>
+              <span class="talk__head"><span class="meta">workshop · add the date</span><span class="talk__title">Workshop or training one</span></span>
+              <span class="talk__plus" aria-hidden="true"></span>
+            </summary>
+            <div class="talk__body">
+              <div class="fields">
+                <div><p class="meta">situation</p><p class="draft">[What the activity was and why you did it.]</p></div>
+                <div><p class="meta">learning</p><p class="draft">[What you learned.]</p></div>
+                <div><p class="meta">application</p><p class="draft">[Where you used it, or will use it.]</p></div>
+                <div><p class="meta">next step</p><p class="draft">[What development remains.]</p></div>
+              </div>
+            </div>
+          </details>
 
-      <div class="projects" data-reveal>
-        <article class="project">
-          <p class="meta">Project · add a link</p>
-          <h3>Project one</h3>
-          <p class="draft">[What it is, your role, the stack and one thing you learned.]</p>
-          <a class="link" href="#">Add a link <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="project">
-          <p class="meta">Project · add a link</p>
-          <h3>Project two</h3>
-          <p class="draft">[What it is, your role, the stack and one thing you learned.]</p>
-          <a class="link" href="#">Add a link <span aria-hidden="true">↗</span></a>
-        </article>
+          <details class="talk">
+            <summary>
+              <span class="talk__no">02</span>
+              <span class="talk__head"><span class="meta">certification · add the date</span><span class="talk__title">Certification two</span></span>
+              <span class="talk__plus" aria-hidden="true"></span>
+            </summary>
+            <div class="talk__body">
+              <div class="fields">
+                <div><p class="meta">situation</p><p class="draft">[What the activity was and why you did it.]</p></div>
+                <div><p class="meta">learning</p><p class="draft">[What you learned.]</p></div>
+                <div><p class="meta">application</p><p class="draft">[Where you used it, or will use it.]</p></div>
+                <div><p class="meta">next step</p><p class="draft">[What development remains.]</p></div>
+              </div>
+            </div>
+          </details>
+
+          <details class="talk">
+            <summary>
+              <span class="talk__no">03</span>
+              <span class="talk__head"><span class="meta">technical project · add the date</span><span class="talk__title">Project three</span></span>
+              <span class="talk__plus" aria-hidden="true"></span>
+            </summary>
+            <div class="talk__body">
+              <div class="fields">
+                <div><p class="meta">situation</p><p class="draft">[What the activity was and why you did it.]</p></div>
+                <div><p class="meta">learning</p><p class="draft">[What you learned.]</p></div>
+                <div><p class="meta">application</p><p class="draft">[Where you used it, or will use it.]</p></div>
+                <div><p class="meta">next step</p><p class="draft">[What development remains.]</p></div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="releases" data-reveal>
+          <article class="rel">
+            <div class="rel__art">
+              <canvas data-art="cassette" width="256" height="144" aria-hidden="true"></canvas>
+              <span class="rel__no pixel">001 / project</span>
+            </div>
+            <div class="rel__body">
+              <h3 class="rel__title">Project one</h3>
+              <p class="rel__text draft">[What it is, your role, the stack and one thing you learned.]</p>
+              <p class="meta">stack · add tags</p>
+              <span class="link is-placeholder">add a link <span aria-hidden="true">↗</span></span>
+            </div>
+          </article>
+
+          <article class="rel">
+            <div class="rel__art">
+              <canvas data-art="wave" width="256" height="144" aria-hidden="true"></canvas>
+              <span class="rel__no pixel">002 / project</span>
+            </div>
+            <div class="rel__body">
+              <h3 class="rel__title">Project two</h3>
+              <p class="rel__text draft">[What it is, your role, the stack and one thing you learned.]</p>
+              <p class="meta">stack · add tags</p>
+              <span class="link is-placeholder">add a link <span aria-hidden="true">↗</span></span>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
     <!-- ================= 07 / WHERE AM I GOING NEXT ================= -->
-    <section class="section" id="next" data-section aria-labelledby="next-title">
-      <header class="sec-head" data-reveal>
-        <p class="kicker"><span>07</span> Where am I going next?</p>
-        <h2 class="sec-title" id="next-title">The next <em>twelve months</em>.</h2>
-        <p class="sec-intro draft">[200–300 words. Three to five goals for the next year. Make each one realistic and measurable.]</p>
-      </header>
+    <section class="sec" id="next" aria-labelledby="next-title">
+      <div class="wrap">
+        <header class="sec__head" data-reveal>
+          <p class="sec__kicker"><span class="sec__num">07</span><span class="pixel">where am i going next</span></p>
+          <h2 class="sec__title" id="next-title">The next <em>twelve months</em>.</h2>
+          <p class="sec__sub draft">[200–300 words. Three to five goals for the next year. Make each one realistic and measurable.]</p>
+        </header>
 
-      <div class="goals" data-reveal>
-        <article class="goal">
-          <span class="goal__no">Goal 01</span>
-          <h3>Your first goal</h3>
-          <p class="draft">[Why this goal matters to your career.]</p>
-          <p class="meta">Actions</p>
-          <p class="draft">[Two or three concrete actions.]</p>
-          <p class="tag">Target · month 2027</p>
-        </article>
-        <article class="goal">
-          <span class="goal__no">Goal 02</span>
-          <h3>Your second goal</h3>
-          <p class="draft">[Why this goal matters to your career.]</p>
-          <p class="meta">Actions</p>
-          <p class="draft">[Two or three concrete actions.]</p>
-          <p class="tag">Target · month 2027</p>
-        </article>
-        <article class="goal">
-          <span class="goal__no">Goal 03</span>
-          <h3>Your third goal</h3>
-          <p class="draft">[Why this goal matters to your career.]</p>
-          <p class="meta">Actions</p>
-          <p class="draft">[Two or three concrete actions.]</p>
-          <p class="tag">Target · month 2027</p>
-        </article>
-      </div>
+        <div class="goals" data-reveal>
+          <article class="goal">
+            <span class="goal__no">goal 01</span>
+            <h3>Your first goal</h3>
+            <p class="meta">why this matters</p>
+            <p class="draft">[How this goal supports your career.]</p>
+            <p class="meta">actions</p>
+            <p class="draft">[Two or three concrete actions.]</p>
+            <p class="tag">target · add a date</p>
+          </article>
 
-      <div class="reading" data-reveal>
-        <div class="reading__head">
-          <h3>Reading &amp; resources</h3>
-          <p class="meta">5–10 sources that support the plan</p>
+          <article class="goal">
+            <span class="goal__no">goal 02</span>
+            <h3>Your second goal</h3>
+            <p class="meta">why this matters</p>
+            <p class="draft">[How this goal supports your career.]</p>
+            <p class="meta">actions</p>
+            <p class="draft">[Two or three concrete actions.]</p>
+            <p class="tag">target · add a date</p>
+          </article>
+
+          <article class="goal">
+            <span class="goal__no">goal 03</span>
+            <h3>Your third goal</h3>
+            <p class="meta">why this matters</p>
+            <p class="draft">[How this goal supports your career.]</p>
+            <p class="meta">actions</p>
+            <p class="draft">[Two or three concrete actions.]</p>
+            <p class="tag">target · add a date</p>
+          </article>
         </div>
-        <ol class="read">
-          <li><a href="#">Book · title</a><span class="draft">One line on why it matters to you.</span></li>
-          <li><a href="#">Podcast · title</a><span class="draft">One line on why it matters to you.</span></li>
-          <li><a href="#">Newsletter · title</a><span class="draft">One line on why it matters to you.</span></li>
-          <li><a href="#">Platform · title</a><span class="draft">One line on why it matters to you.</span></li>
-          <li><a href="#">Career resource · title</a><span class="draft">One line on why it matters to you.</span></li>
-        </ol>
-      </div>
 
-      <div class="closing" data-reveal>
-        <div><p class="meta">How my identity evolved</p><p class="draft">[Two or three sentences.]</p></div>
-        <div><p class="meta">The impression I want to leave</p><p class="draft">[Two or three sentences.]</p></div>
-        <div><p class="meta">What I still need to develop</p><p class="draft">[Two or three sentences.]</p></div>
+        <div class="reading" data-reveal>
+          <div class="reading__head">
+            <h3>Reading &amp; resources</h3>
+            <p class="meta">5–10 sources that support the plan</p>
+          </div>
+          <ol class="read">
+            <li><span class="read__title">Book · title</span><span class="draft">[One line on why it matters to you.]</span></li>
+            <li><span class="read__title">Podcast · title</span><span class="draft">[One line on why it matters to you.]</span></li>
+            <li><span class="read__title">Newsletter · title</span><span class="draft">[One line on why it matters to you.]</span></li>
+            <li><span class="read__title">Platform · title</span><span class="draft">[One line on why it matters to you.]</span></li>
+            <li><span class="read__title">Career resource · title</span><span class="draft">[One line on why it matters to you.]</span></li>
+          </ol>
+        </div>
+
+        <div class="closing" data-reveal>
+          <div><p class="meta">how my identity evolved</p><p class="draft">[Two or three sentences.]</p></div>
+          <div><p class="meta">the impression I want to leave</p><p class="draft">[Two or three sentences.]</p></div>
+          <div><p class="meta">what I still need to develop</p><p class="draft">[Two or three sentences.]</p></div>
+        </div>
       </div>
     </section>
 
-    <footer class="foot">
-      <div class="foot__cta" data-reveal>
-        <p class="kicker"><span aria-hidden="true">↳</span> Contact</p>
-        <h2>Let's build something <em>clear</em>.</h2>
-        <p class="foot__sub">Software engineering student at ISE. Interested in front-end, product interfaces and creative web.</p>
-      </div>
-      <div class="foot__grid">
-        <a class="foot__mail" href="mailto:dinosaurkiril@gmail.com">dinosaurkiril@gmail.com</a>
-        <div class="foot__links">
-          <a href="#" data-linkedin>LinkedIn <span aria-hidden="true">↗</span></a>
-          <a href="https://github.com/K1llaro" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-          <a href="#" data-cv>CV <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-      <div class="foot__base">
-        <p>Kyrylo Kuzmenko · 2026</p>
-        <p>Careers Lab · ISE · LM173</p>
-        <a href="#about">Back to top ↑</a>
-      </div>
-
-      <!-- Print-only: required in the PDF archive copy. Fill the placeholders before printing. -->
-      <section class="declaration" aria-labelledby="declaration-title">
-        <h2 id="declaration-title">Declaration of Generative AI and AI-assisted technologies</h2>
-        <p>[Tool name] was used to [reason for use]. All prompts and responses are recorded and available on request.</p>
-        <h3>Plagiarism declaration — ISE 2026</h3>
-        <p>I declare that this material, which I now submit for assessment, is entirely my own work and has not been taken from the work of others, save to the extent that such work has been cited and acknowledged within the text. I understand that plagiarism, collusion and copying are grave and serious offences in the university and accept the penalties that would be imposed should I engage in plagiarism, collusion or copying. I have read and understood the Assignment Regulations set out in the module documentation. This assignment, or any part of it, has not been previously submitted by me or any other person for assessment on this or any other course of study.</p>
-        <p>Signed: [Name] · ID: [Student ID]</p>
-      </section>
-    </footer>
-
   </main>
 
-  <script src="./assets/js/site.js?v=102" defer></script>
+  <footer class="foot">
+    <div class="wrap contact">
+      <div class="contact__copy" data-reveal>
+        <p class="sec__kicker"><span class="sec__num">08</span><span class="pixel">contact</span></p>
+        <h2 class="contact__title" id="contact-title">Send me a <em>signal</em>.</h2>
+        <p class="contact__lede">Software engineering student at ISE. Interested in front-end, product interfaces and creative web.</p>
+      </div>
+
+      <div class="contact__panel" data-reveal>
+        <a class="contact__mail" href="mailto:dinosaurkiril@gmail.com">dinosaurkiril@gmail.com</a>
+        <button class="btn btn--line btn--sm" type="button" data-copy="dinosaurkiril@gmail.com">copy address</button>
+
+        <ul class="contact__links">
+          <li><a href="#" data-linkedin data-placeholder>linkedin <span>add your profile ↗</span></a></li>
+          <li><a href="#" data-cv data-placeholder>cv <span>add your pdf ↗</span></a></li>
+          <li><a href="https://github.com/K1llaro" target="_blank" rel="noopener noreferrer">github <span>@k1llaro ↗</span></a></li>
+          <li><a href="#about">back to side a <span>↑</span></a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="wrap foot__in">
+      <p class="pixel">© 2026 kyrylo kuzmenko</p>
+      <p class="pixel">careers lab · ise · lm173</p>
+      <p class="pixel">hand-coded · no trackers</p>
+    </div>
+
+    <!-- Print-only: required in the PDF archive copy. Fill the placeholders before printing. -->
+    <section class="wrap declaration" aria-labelledby="declaration-title">
+      <h2 id="declaration-title">Declaration of Generative AI and AI-assisted technologies</h2>
+      <p>[Tool name] was used to [reason for use]. All prompts and responses are recorded and available on request.</p>
+      <h3>Plagiarism declaration — ISE 2026</h3>
+      <p>I declare that this material, which I now submit for assessment, is entirely my own work and has not been taken from the work of others, save to the extent that such work has been cited and acknowledged within the text. I understand that plagiarism, collusion and copying are grave and serious offences in the university and accept the penalties that would be imposed should I engage in plagiarism, collusion or copying. I have read and understood the Assignment Regulations set out in the module documentation. This assignment, or any part of it, has not been previously submitted by me or any other person for assessment on this or any other course of study.</p>
+      <p>Signed: [Name] · ID: [Student ID]</p>
+    </section>
+  </footer>
+
+  <div class="sr" role="status" aria-live="polite" data-live></div>
+
+  <script src="./assets/js/site.js?v=200" defer></script>
 </body>
 </html>

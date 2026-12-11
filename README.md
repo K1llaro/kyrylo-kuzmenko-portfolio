@@ -1,8 +1,11 @@
 # Kyrylo Kuzmenko — Professional Portfolio
 
 A one-page professional portfolio for the Careers Lab assignment (ISE, LM173).
-Dark editorial design, fixed section rail, scroll-spy navigation, expandable
-reflections and a testimonial slider. No build step: plain HTML, CSS and JS.
+The Archive Tape look is back: pixel field, blood-red accents, grain, pixel art
+project cards, and a cube masthead that folds into the top bar as you scroll.
+At the very top the name sits in the middle of a black cover. The page keeps
+the seven Careers Lab sections, expandable reflections and a testimonial slider.
+No build step: plain HTML, CSS and JS.
 
 ## Structure
 
@@ -19,7 +22,7 @@ reflections and a testimonial slider. No build step: plain HTML, CSS and JS.
 ## Before submitting
 
 1. Replace every `.draft` paragraph and `.slot` tile with real content and evidence.
-2. Add the LinkedIn URL to every `data-linkedin` link (rail, hero, footer).
+2. Add the LinkedIn URL to every `data-linkedin` link (header menu, about, contact).
 3. Add the CV file and point every `data-cv` link to it.
 4. Add a professional photograph in the hero portrait frame.
 5. Fill the print-only declaration at the end of the footer, then print to PDF
@@ -39,5 +42,6 @@ Open <http://localhost:3000>.
 
 - `index.html` — all content and section structure
 - `assets/css/site.css` — design, responsive layout, motion, print styles
-- `assets/js/site.js` — menu, scroll spy, progress, reveals, slider, print handling
+- `assets/js/site.js` — pixel field, cube masthead, cover, menu, scroll spy,
+  progress, reveals, slider, print handling
 - `assets/favicon.svg` — monogram favicon
