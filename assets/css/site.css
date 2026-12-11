@@ -202,7 +202,7 @@ main,
   left: 0;
   right: 0;
   bottom: 100%;
-  height: 16px;
+  height: 24px;
   background: inherit;
   pointer-events: none;
 }
@@ -229,14 +229,29 @@ html.hud-open .hud { border-bottom-color: transparent; }
 /* One push on the cover: the bar dips and settles like a suspension. */
 @keyframes hud-sway {
   0% { transform: translate3d(0, 0, 0); }
-  14% { transform: translate3d(0, 8px, 0); }
-  36% { transform: translate3d(0, -6px, 0); }
-  58% { transform: translate3d(0, 3.5px, 0); }
-  78% { transform: translate3d(0, -1.5px, 0); }
+  5% { transform: translate3d(0, 12.15px, 0); }
+  10% { transform: translate3d(0, 16.24px, 0); }
+  15% { transform: translate3d(0, 12.55px, 0); }
+  20% { transform: translate3d(0, 4.57px, 0); }
+  25% { transform: translate3d(0, -3.33px, 0); }
+  30% { transform: translate3d(0, -7.88px, 0); }
+  35% { transform: translate3d(0, -8.02px, 0); }
+  40% { transform: translate3d(0, -4.8px, 0); }
+  45% { transform: translate3d(0, -0.38px, 0); }
+  50% { transform: translate3d(0, 3.09px, 0); }
+  55% { transform: translate3d(0, 4.42px, 0); }
+  60% { transform: translate3d(0, 3.58px, 0); }
+  65% { transform: translate3d(0, 1.46px, 0); }
+  70% { transform: translate3d(0, -0.74px, 0); }
+  75% { transform: translate3d(0, -2.08px, 0); }
+  80% { transform: translate3d(0, -2.23px, 0); }
+  85% { transform: translate3d(0, -1.41px, 0); }
+  90% { transform: translate3d(0, -0.21px, 0); }
+  95% { transform: translate3d(0, 0.78px, 0); }
   100% { transform: translate3d(0, 0, 0); }
 }
 
-.hud.is-sway { animation: hud-sway 0.8s linear both; }
+.hud.is-sway { animation: hud-sway 1.1s linear both; }
 
 .hud__in {
   position: relative;

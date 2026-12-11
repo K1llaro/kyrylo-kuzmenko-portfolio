@@ -1056,7 +1056,7 @@
         var stop = gateHead.getBoundingClientRect().top +
                    (window.pageYOffset || 0) -
                    gateBar.getBoundingClientRect().bottom -
-                   18;
+                   30;
         window.scrollTo({ top: Math.max(0, stop), behavior: "smooth" });
         window.clearTimeout(gateTimer);
         gateTimer = window.setTimeout(function () { gateHeld = false; }, GATE_MS);
