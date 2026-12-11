@@ -1,6 +1,6 @@
 /* ============================================================
    site.js — the living parts of the page.
-   Field, boot, reveal, terminal, pixel art, tape UI, tracker.
+   Field, cover, cube masthead, menu, reveals, pixel art, print.
    ============================================================ */
 (function () {
   "use strict";
@@ -47,11 +47,11 @@
     if (!fieldCtx || !fdata) return;
 
     var p = scrollP;
-    var r0 = 44, g0 = 7, b0 = 15;
-    var r1 = 186, g1 = 17, b1 = 38;
-    var cr = r0 + (r1 - r0) * p;
-    var cg = g0 + (g1 - g0) * p;
-    var cb = b0 + (b1 - b0) * p;
+    var c0 = 24;
+    var c1 = 150;
+    var cr = c0 + (c1 - c0) * p;
+    var cg = cr;
+    var cb = cr;
 
     var px = pointer.x / cell;
     var py = pointer.y / cell;
@@ -93,9 +93,9 @@
         if (val > 0.42 && val > bayer * 0.94) {
           var a = Math.min(1, (val - bayer) * 1.7);
           var gk = Math.min(1, glow * 1.2);
-          fdata[i] = cr + (238 - cr) * gk;
-          fdata[i + 1] = cg + (96 - cg) * gk;
-          fdata[i + 2] = cb + (118 - cb) * gk;
+          fdata[i] = cr + (245 - cr) * gk;
+          fdata[i + 1] = cg + (245 - cg) * gk;
+          fdata[i + 2] = cb + (245 - cb) * gk;
           fdata[i + 3] = Math.min(255, 20 + a * 92 + gk * 120);
         } else {
           fdata[i + 3] = 0;
@@ -168,7 +168,7 @@
   onScroll();
 
   /* ---------------- nav spy ---------------- */
-  var navLinks = $$(".hud__nav a");
+  var navLinks = $$(".menu-panel__nav a");
   var linkFor = {};
 
   navLinks.forEach(function (link) {
@@ -268,10 +268,10 @@
       var t = now / 1000;
       octx.clearRect(0, 0, OW, OH);
 
-      octx.fillStyle = "rgba(242, 233, 228, 0.055)";
+      octx.fillStyle = "rgba(255, 255, 255, 0.06)";
       for (var gx = 0; gx < OW; gx += 12) octx.fillRect(gx, 0, 1, OH);
 
-      octx.fillStyle = "rgba(176, 31, 58, 0.4)";
+      octx.fillStyle = "rgba(255, 255, 255, 0.35)";
       octx.fillRect(0, Math.round(OH / 2), OW, 1);
 
       var wave = null;
@@ -286,11 +286,11 @@
       plot(function (u) {
         return (Math.sin(u * Math.PI * 6 + t * 1.6) * 0.6 +
           Math.sin(u * Math.PI * 12 - t * 0.9) * 0.25) * OH * 0.34 * amp;
-      }, "#4a0a18");
+      }, "#2a2a2a");
 
       plot(function (u) {
         return Math.sin(u * Math.PI * 4 - t * 1.1) * OH * 0.26 * amp;
-      }, "#8f1a30");
+      }, "#7a7a7a");
 
       if (wave) {
         var peak = 0.14;
@@ -300,7 +300,7 @@
         }
       }
 
-      octx.fillStyle = "#d9556f";
+      octx.fillStyle = "#e0e0e0";
       for (var x = 0; x < OW; x++) {
         var u = x / OW;
         var v;
@@ -319,7 +319,7 @@
 
       if (playing) {
         var head = Math.round((window.Tape.step / 32) * OW);
-        octx.fillStyle = "rgba(242, 233, 228, 0.45)";
+        octx.fillStyle = "rgba(255, 255, 255, 0.45)";
         octx.fillRect(head, 0, 1, OH);
       }
     };
@@ -342,47 +342,47 @@
   /* ---------------- pixel art ---------------- */
   var ART = {
     cassette: function (g) {
-      var cream = "#e8dccb";
-      var blood = "#b01f3a";
-      var shell = "#1e1016";
+      var cream = "#ededed";
+      var blood = "#bdbdbd";
+      var shell = "#191919";
 
-      g.fillStyle = "#080407";
+      g.fillStyle = "#070707";
       g.fillRect(22, 61, 84, 2);
 
       g.fillStyle = shell;
       g.fillRect(18, 12, 92, 48);
-      g.fillStyle = "#4a2836";
+      g.fillStyle = "#3c3c3c";
       g.fillRect(18, 12, 92, 1);
       g.fillRect(18, 12, 1, 48);
       g.fillRect(109, 12, 1, 48);
-      g.fillStyle = "#120a10";
+      g.fillStyle = "#121212";
       g.fillRect(18, 59, 92, 1);
 
       g.fillStyle = cream;
       g.fillRect(24, 17, 80, 19);
       g.fillStyle = blood;
       g.fillRect(24, 36, 80, 4);
-      g.fillStyle = "#5c0d1f";
+      g.fillStyle = "#5a5a5a";
       g.fillRect(24, 40, 80, 1);
 
-      g.fillStyle = "#7d1a2e";
+      g.fillStyle = "#7d7d7d";
       g.fillRect(28, 21, 34, 1);
-      g.fillStyle = "#b7a08f";
+      g.fillStyle = "#b7b7b7";
       g.fillRect(28, 25, 22, 1);
       g.fillRect(28, 29, 46, 1);
 
       g.fillStyle = "#070406";
       g.fillRect(38, 42, 52, 16);
-      g.fillStyle = "#3a1a24";
+      g.fillStyle = "#2f2f2f";
       g.fillRect(38, 42, 52, 1);
 
       var reel = function (cx, cy) {
-        g.fillStyle = "#0b070a";
+        g.fillStyle = "#0b0b0b";
         for (var y = -6; y <= 6; y++) {
           var w = Math.floor(Math.sqrt(36 - y * y));
           g.fillRect(cx - w, cy + y, w * 2 + 1, 1);
         }
-        g.fillStyle = "#5a2838";
+        g.fillStyle = "#4a4a4a";
         for (var a = 0; a < 16; a++) {
           var ang = (a / 16) * Math.PI * 2;
           g.fillRect(Math.round(cx + Math.cos(ang) * 6), Math.round(cy + Math.sin(ang) * 6), 1, 1);
@@ -395,77 +395,77 @@
       reel(52, 50);
       reel(78, 50);
 
-      g.fillStyle = "#2a0b14";
+      g.fillStyle = "#1f1f1f";
       g.fillRect(60, 49, 10, 2);
 
-      g.fillStyle = "#4a2836";
+      g.fillStyle = "#3c3c3c";
       g.fillRect(21, 15, 2, 2);
       g.fillRect(105, 15, 2, 2);
       g.fillRect(21, 55, 2, 2);
       g.fillRect(105, 55, 2, 2);
 
-      g.fillStyle = "#140b10";
+      g.fillStyle = "#141414";
       g.fillRect(52, 54, 24, 3);
-      g.fillStyle = "#2a1219";
+      g.fillStyle = "#222222";
       g.fillRect(56, 55, 16, 1);
     },
 
     floppy: function (g) {
-      g.fillStyle = "#080407";
+      g.fillStyle = "#070707";
       g.fillRect(46, 64, 36, 2);
 
-      g.fillStyle = "#1c1016";
+      g.fillStyle = "#1c1c1c";
       g.fillRect(42, 8, 44, 56);
-      g.fillStyle = "#4a2836";
+      g.fillStyle = "#3c3c3c";
       g.fillRect(42, 8, 44, 1);
       g.fillRect(42, 8, 1, 56);
       g.fillRect(85, 8, 1, 56);
-      g.fillStyle = "#120a10";
+      g.fillStyle = "#121212";
       g.fillRect(42, 63, 44, 1);
 
       g.fillStyle = "#8d8d96";
       g.fillRect(52, 8, 24, 16);
-      g.fillStyle = "#b9b9c2";
+      g.fillStyle = "#b9b9b9";
       g.fillRect(52, 8, 24, 1);
       g.fillStyle = "#2a2228";
       g.fillRect(64, 10, 8, 12);
-      g.fillStyle = "#6f6f78";
+      g.fillStyle = "#6f6f6f";
       g.fillRect(53, 9, 4, 12);
 
-      g.fillStyle = "#e8dccb";
+      g.fillStyle = "#ededed";
       g.fillRect(48, 28, 32, 28);
 
-      g.fillStyle = "#7d1a2e";
+      g.fillStyle = "#7d7d7d";
       g.fillRect(52, 32, 18, 2);
-      g.fillStyle = "#b7a08f";
+      g.fillStyle = "#b7b7b7";
       g.fillRect(52, 37, 24, 1);
       g.fillRect(52, 40, 24, 1);
       g.fillRect(52, 43, 14, 1);
 
-      g.fillStyle = "#b01f3a";
+      g.fillStyle = "#bdbdbd";
       g.fillRect(68, 48, 8, 4);
 
-      g.fillStyle = "#0b070a";
+      g.fillStyle = "#0b0b0b";
       g.fillRect(42, 52, 4, 8);
 
-      g.fillStyle = "#3a1e2a";
+      g.fillStyle = "#333333";
       g.fillRect(45, 60, 1, 1);
     },
 
     crt: function (g) {
-      g.fillStyle = "#080407";
+      g.fillStyle = "#070707";
       g.fillRect(30, 64, 68, 2);
 
-      g.fillStyle = "#1c1016";
+      g.fillStyle = "#1c1c1c";
       g.fillRect(20, 10, 88, 44);
-      g.fillStyle = "#4a2836";
+      g.fillStyle = "#3c3c3c";
       g.fillRect(20, 10, 88, 1);
-      g.fillStyle = "#150b11";
+      g.fillStyle = "#151515";
       g.fillRect(16, 52, 96, 4);
 
       g.fillStyle = "#070406";
       g.fillRect(26, 16, 76, 32);
-      g.fillStyle = "#3a1e2a";
+      g.fillStyle = "#333333";
       g.fillRect(26, 16, 76, 1);
       g.fillRect(26, 16, 1, 32);
       g.fillRect(101, 16, 1, 32);
@@ -476,7 +476,7 @@
           var dy = (y - 16) / 20;
           var v = 1 - Math.sqrt(dx * dx + dy * dy);
           if (v > 0.05 && (v > 0.55 || (x + y) % 4 === 0)) {
-            g.fillStyle = v > 0.6 ? "#3a0a18" : "#1c0509";
+            g.fillStyle = v > 0.6 ? "#2e2e2e" : "#151515";
             g.fillRect(26 + x, 16 + y, 2, 2);
           }
         }
@@ -484,7 +484,7 @@
 
       for (var i = 0; i < 76; i++) {
         var wave = Math.sin(i * 0.24) * 5 + Math.sin(i * 0.07) * 3;
-        g.fillStyle = "#d9556f";
+        g.fillStyle = "#e0e0e0";
         g.fillRect(26 + i, 32 + Math.round(wave), 1, 1);
       }
 
@@ -493,45 +493,45 @@
         g.fillRect(26, s, 76, 1);
       }
 
-      g.fillStyle = "#5c0d1f";
+      g.fillStyle = "#5a5a5a";
       g.fillRect(30, 20, 10, 1);
 
-      g.fillStyle = "#b01f3a";
+      g.fillStyle = "#bdbdbd";
       g.fillRect(96, 53, 2, 2);
 
-      g.fillStyle = "#1c1016";
+      g.fillStyle = "#1c1c1c";
       g.fillRect(56, 56, 16, 5);
-      g.fillStyle = "#150b11";
+      g.fillStyle = "#151515";
       g.fillRect(44, 61, 40, 3);
     },
 
     wave: function (g) {
-      g.fillStyle = "#080407";
+      g.fillStyle = "#070707";
       g.fillRect(16, 64, 96, 2);
 
-      g.fillStyle = "#120a10";
+      g.fillStyle = "#121212";
       g.fillRect(10, 8, 108, 56);
-      g.fillStyle = "#432434";
+      g.fillStyle = "#3c3c3c";
       g.fillRect(10, 8, 108, 1);
       g.fillRect(10, 8, 1, 56);
       g.fillRect(117, 8, 1, 56);
-      g.fillStyle = "#0b070a";
+      g.fillStyle = "#0b0b0b";
       g.fillRect(10, 63, 108, 1);
 
-      g.fillStyle = "rgba(176,31,58,0.14)";
+              g.fillStyle = "rgba(255,255,255,0.12)";
       for (var gy = 16; gy < 62; gy += 8) g.fillRect(12, gy, 104, 1);
 
       for (var i = 0; i < 26; i++) {
         var hgt = Math.round(6 + Math.abs(Math.sin(i * 0.8) * 18 + Math.sin(i * 0.31) * 9));
-        g.fillStyle = i % 7 === 0 ? "#f2e9e4" : (i % 5 === 0 ? "#d9556f" : "#b01f3a");
+        g.fillStyle = i % 7 === 0 ? "#f2f2f2" : (i % 5 === 0 ? "#e0e0e0" : "#bdbdbd");
         g.fillRect(16 + i * 4, 54 - hgt, 2, hgt);
       }
 
-      g.fillStyle = "#f2e9e4";
+      g.fillStyle = "#f2f2f2";
       g.fillRect(74, 13, 1, 45);
       g.fillRect(73, 13, 3, 1);
 
-      g.fillStyle = "#5c0d1f";
+      g.fillStyle = "#5a5a5a";
       g.fillRect(16, 12, 22, 1);
       g.fillRect(100, 12, 10, 1);
     }
@@ -685,8 +685,8 @@
     var WORD_TOP = "KYRYLO KUZMENKO";
     var WORD_LIST = [WORD_TOP, "ABOUT ME", "LEARN MORE", "FROM OTHERS", "INDUSTRY", "BEYOND", "GROWTH", "NEXT"];
     var WORD_MS = 660;
-    var CUBE_INK = "#f7f2ec";
-    var CUBE_SIDE = "#a7b1b7";
+    var CUBE_INK = "#f6f6f6";
+    var CUBE_SIDE = "#a8a8a8";
 
     var wordCache = {};
     var wordColsMax = 0;

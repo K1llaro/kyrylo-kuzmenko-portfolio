@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found — Kyrylo Kuzmenko</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050505;
+      --text: #f4f4f4;
+      --muted: #a8a8a8;
+      --line: rgba(255, 255, 255, 0.16);
+      --pixel: "Silkscreen", "Courier New", monospace;
+      --prose: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(22px, 5vw, 56px);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--prose);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .top {
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--pixel);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #8c8c8c;
+    }
+    main {
+      width: min(680px, 100%);
+      padding-top: clamp(60px, 16vh, 150px);
+    }
+    .code {
+      margin: 0;
+      font-family: var(--pixel);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+    h1 {
+      margin: 18px 0 14px;
+      font-family: var(--pixel);
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+    h1 em {
+      font-style: normal;
+      font-weight: 700;
+      color: #9c9c9c;
+    }
+    main p {
+      max-width: 52ch;
+      margin: 0 0 24px;
+      font-size: 15.5px;
+      color: var(--muted);
+    }
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 18px;
+      background: #f2f2f2;
+      color: #050505;
+      font-family: var(--pixel);
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+    a:hover { background: #d8d8d8; }
+    a:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+    .line {
+      margin: auto 0 0;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-family: var(--pixel);
+      font-size: 8px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #8c8c8c;
+    }
+  </style>
+</head>
+<body>
+  <p class="top">kyrylo kuzmenko // error 404</p>
+  <main>
+    <p class="code">error 404</p>
+    <h1>This page went <em>missing</em>.</h1>
+    <p>The link may be old, or the address has a typo. The rest of the site is still here.</p>
+    <!-- EDIT: change this URL if you move the site to a custom domain. -->
+    <a href="/kyrylo-kuzmenko-portfolio/">back to the portfolio <span aria-hidden="true">→</span></a>
+  </main>
+  <p class="line">Kyrylo Kuzmenko · software engineering student</p>
+</body>
+</html>

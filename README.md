@@ -1,8 +1,10 @@
 # Kyrylo Kuzmenko — Professional Portfolio
 
 A one-page professional portfolio for the Careers Lab assignment (ISE, LM173).
-The Archive Tape look is back: pixel field, blood-red accents, grain, pixel art
-project cards, and a cube masthead that folds into the top bar as you scroll.
+The Archive Tape look is back in black and white: pixel field, white accents,
+grain, pixel art project cards, and a cube masthead that folds into the top bar
+as you scroll. Pixel titles and labels sit above a readable prose face, and the
+page keeps its text left aligned.
 At the very top the name sits in the middle of a black cover. The page keeps
 the seven Careers Lab sections, expandable reflections and a testimonial slider.
 No build step: plain HTML, CSS and JS.
