@@ -1029,6 +1029,7 @@
   if (gateHead && gateBar && !reduced) {
     var gateHeld = false;
     var gateTimer = 0;
+    var dustSpawnTimer = 0;
 
     var gateSway = function () {
       gateBar.classList.remove("is-sway");
@@ -1043,24 +1044,47 @@
     var spawnDust = function () {
       if (!dustLayer) return;
       dustLayer.textContent = "";
-      for (var i = 0; i < 16; i++) {
+      var count = 48;
+      var vh = window.innerHeight || 900;
+      for (var i = 0; i < count; i++) {
         var bit = document.createElement("i");
         var size = 8 + Math.random() * 30;
         var rot = (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 720);
-        bit.style.left = (Math.random() * 100) + "vw";
+        var col = (i + 0.5) / count;
+        var x = (col + (Math.random() - 0.5) * (0.9 / count)) * 100;
+        var y0 = Math.random() * 0.72 * vh;
+        bit.style.left = x.toFixed(3) + "vw";
         bit.style.width = size + "px";
         bit.style.height = size + "px";
-        bit.style.setProperty("--y0", (Math.random() * 140) + "px");
+        bit.style.setProperty("--y0", y0.toFixed(0) + "px");
         bit.style.setProperty("--y1", "calc(100vh + " + size + "px)");
-        bit.style.setProperty("--dx", ((Math.random() - 0.5) * 90) + "px");
-        bit.style.setProperty("--rot", rot + "deg");
-        bit.style.setProperty("--dur", (1.6 + Math.random() * 0.8) + "s");
-        bit.style.setProperty("--delay", (Math.random() * 0.2) + "s");
+        bit.style.setProperty("--dx", ((Math.random() - 0.5) * 90).toFixed(0) + "px");
+        bit.style.setProperty("--rot", rot.toFixed(0) + "deg");
+        bit.style.setProperty("--dur", (1.35 + Math.random() * 0.65).toFixed(2) + "s");
+        bit.style.setProperty("--delay", (Math.random() * 0.2).toFixed(2) + "s");
         dustLayer.appendChild(bit);
       }
       void dustLayer.offsetWidth;
       window.clearTimeout(dustTimer);
-      dustTimer = window.setTimeout(function () { dustLayer.textContent = ""; }, 3200);
+      dustTimer = window.setTimeout(function () { dustLayer.textContent = ""; }, 3000);
+    };
+
+    var queueDust = function () {
+      window.clearTimeout(dustSpawnTimer);
+      dustSpawnTimer = window.setTimeout(spawnDust, 450);
+    };
+
+    var gateKick = function () {
+      gateHeld = true;
+      gateSway();
+      queueDust();
+      var stop = gateHead.getBoundingClientRect().top +
+                 (window.pageYOffset || 0) -
+                 gateBar.getBoundingClientRect().bottom -
+                 30;
+      window.scrollTo({ top: Math.max(0, stop), behavior: "smooth" });
+      window.clearTimeout(gateTimer);
+      gateTimer = window.setTimeout(function () { gateHeld = false; }, GATE_MS);
     };
 
     window.addEventListener("wheel", function (event) {
@@ -1077,18 +1101,40 @@
 
       event.preventDefault();
 
-      if (atTop && !gateHeld) {
-        gateHeld = true;
-        gateSway();
-        spawnDust();
-        var stop = gateHead.getBoundingClientRect().top +
-                   (window.pageYOffset || 0) -
-                   gateBar.getBoundingClientRect().bottom -
-                   30;
-        window.scrollTo({ top: Math.max(0, stop), behavior: "smooth" });
-        window.clearTimeout(gateTimer);
-        gateTimer = window.setTimeout(function () { gateHeld = false; }, GATE_MS);
+      if (atTop && !gateHeld) gateKick();
+    }, { passive: false });
+
+    var touchY = 0;
+    var touchOn = false;
+
+    window.addEventListener("touchstart", function (event) {
+      if (event.touches.length !== 1 ||
+          document.documentElement.classList.contains("menu-open")) {
+        touchOn = false;
+        return;
       }
+      touchOn = (window.pageYOffset || 0) < 2;
+      touchY = event.touches[0].clientY;
+    }, { passive: true });
+
+    window.addEventListener("touchmove", function (event) {
+      if (!touchOn || event.touches.length !== 1) return;
+
+      var dy = touchY - event.touches[0].clientY;
+
+      if (dy <= 0) {
+        touchOn = false;
+        gateHeld = false;
+        return;
+      }
+
+      var atTop = (window.pageYOffset || 0) < 2;
+
+      if (!atTop && !gateHeld) return;
+
+      event.preventDefault();
+
+      if (atTop && !gateHeld) gateKick();
     }, { passive: false });
   }
 
