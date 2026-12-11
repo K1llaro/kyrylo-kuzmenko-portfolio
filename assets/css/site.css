@@ -229,14 +229,14 @@ html.hud-open .hud { border-bottom-color: transparent; }
 /* One push on the cover: the bar dips and settles like a suspension. */
 @keyframes hud-sway {
   0% { transform: translate3d(0, 0, 0); }
-  16% { transform: translate3d(0, 6px, 0); }
-  38% { transform: translate3d(0, -4px, 0); }
-  62% { transform: translate3d(0, 2.2px, 0); }
-  84% { transform: translate3d(0, -0.8px, 0); }
+  14% { transform: translate3d(0, 8px, 0); }
+  36% { transform: translate3d(0, -6px, 0); }
+  58% { transform: translate3d(0, 3.5px, 0); }
+  78% { transform: translate3d(0, -1.5px, 0); }
   100% { transform: translate3d(0, 0, 0); }
 }
 
-.hud.is-sway { animation: hud-sway 0.5s linear both; }
+.hud.is-sway { animation: hud-sway 0.8s linear both; }
 
 .hud__in {
   position: relative;
@@ -257,7 +257,7 @@ html.hud-open .hud { border-bottom-color: transparent; }
 }
 
 html.hud-open .hud__word {
-  transform: translateY(calc(50svh - 48px - var(--word-h) / 2)) scaleY(1.35);
+  transform: translateY(calc(50svh - 48px - var(--word-h) / 2));
 }
 
 .hud__canvas {

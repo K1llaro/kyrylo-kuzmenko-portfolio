@@ -1036,13 +1036,6 @@
       gateBar.classList.add("is-sway");
     };
 
-    var swayTimer = 0;
-    var swayOnStop = function () {
-      window.clearTimeout(swayTimer);
-      window.removeEventListener("scrollend", swayOnStop);
-      gateSway();
-    };
-
     window.addEventListener("wheel", function (event) {
       if (event.ctrlKey || event.deltaY < 0) {
         gateHeld = false;
@@ -1059,10 +1052,7 @@
 
       if (atTop && !gateHeld) {
         gateHeld = true;
-        window.clearTimeout(swayTimer);
-        window.removeEventListener("scrollend", swayOnStop);
-        window.addEventListener("scrollend", swayOnStop);
-        swayTimer = window.setTimeout(swayOnStop, 700);
+        gateSway();
         var stop = gateHead.getBoundingClientRect().top +
                    (window.pageYOffset || 0) -
                    gateBar.getBoundingClientRect().bottom -
