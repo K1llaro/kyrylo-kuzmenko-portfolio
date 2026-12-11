@@ -26,10 +26,11 @@
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --pixel: "Silkscreen", "Courier New", monospace;
   --vt: "VT323", "Courier New", monospace;
+  --blackletter: "UnifrakturCook", "Old English Text MT", "Times New Roman", serif;
 
   --pad: clamp(20px, 5vw, 56px);
-  --word-h: 98px;
-  --hud-h: 148px;
+  --word-h: clamp(70px, 11.6vw, 168px);
+  --hud-h: calc(48px + var(--word-h));
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -205,21 +206,6 @@ html.hud-open .hud-veil {
   pointer-events: auto;
 }
 
-/* The music wave on the cover: full width, under the name. */
-.intro-wave {
-  position: fixed;
-  inset: 0;
-  z-index: 56;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  opacity: 0;
-  will-change: opacity;
-  transition: opacity 0.5s var(--ease);
-}
-
-html.hud-open .intro-wave { opacity: 1; }
-
 html.hud-open .hud { border-bottom-color: transparent; }
 
 .hud__in {
@@ -230,12 +216,16 @@ html.hud-open .hud { border-bottom-color: transparent; }
   height: 48px;
 }
 
-/* The word above the page: white cubes on the dark glass, no plate. The
-   canvas draws it; the pixel line stays for the no-JS page. */
+/* The name on the cover: blackletter, black ink, a hot rim and blue smoke. */
 .hud__word {
   position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: var(--word-h);
   margin-inline: auto;
+  isolation: isolate;
   transition: transform 0.5s var(--ease);
 }
 
@@ -243,43 +233,75 @@ html.hud-open .hud__word {
   transform: translateY(calc(50svh - 48px - var(--word-h) / 2));
 }
 
-.hud__canvas {
+/* Two soft blue clouds behind the letters, like smeared light on a scan. */
+.hud__word::before,
+.hud__word::after {
+  content: "";
   position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.hud__type {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--pixel);
-  font-size: clamp(19px, 6.2vw, 54px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #f7f2ec;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
-html.words .hud__type {
+.hud__word::before {
+  width: min(96%, 1240px);
+  height: 160%;
+  background:
+    radial-gradient(31% 64% at 19% 50%, rgba(188, 214, 255, 0.88), transparent 71%),
+    radial-gradient(31% 64% at 81% 50%, rgba(192, 218, 255, 0.84), transparent 73%),
+    radial-gradient(64% 42% at 50% 24%, rgba(138, 174, 255, 0.6), transparent 76%),
+    radial-gradient(46% 40% at 50% 80%, rgba(108, 144, 244, 0.46), transparent 76%);
+  filter: blur(24px) saturate(125%);
+  opacity: 1;
+}
+
+.hud__word::after {
+  width: 80%;
+  height: 104%;
+  background: radial-gradient(54% 58% at 50% 50%, transparent 32%, rgba(224, 236, 255, 0.6) 52%, rgba(126, 164, 250, 0.22) 66%, transparent 78%);
+  filter: blur(16px);
+}
+
+/* Film grain over the smoke, so the blue looks scanned, not glossy. */
+.hud__smoke {
   position: absolute;
-  inset: auto;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: 108%;
+  height: 190%;
+  transform: translate(-50%, -50%);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 170px 170px;
+  opacity: 0.45;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(46% 40% at 50% 50%, #000 18%, rgba(0, 0, 0, 0.5) 56%, transparent 78%);
+  mask-image: radial-gradient(46% 40% at 50% 50%, #000 18%, rgba(0, 0, 0, 0.5) 56%, transparent 78%);
+}
+
+.hud__type {
+  position: relative;
+  z-index: 2;
   display: block;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  border: 0;
+  font-family: var(--blackletter);
+  font-size: clamp(46px, 10.9vw, 158px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: 0.005em;
+  text-transform: none;
   white-space: nowrap;
+  color: #040203;
+  -webkit-text-stroke: 2.5px #ff8a5e;
+  paint-order: stroke fill;
+  text-shadow:
+    0 0 2px rgba(255, 138, 94, 1),
+    0 0 10px rgba(255, 110, 64, 0.75),
+    0 0 26px rgba(255, 78, 40, 0.42),
+    0 0 48px rgba(126, 166, 255, 0.65);
+  pointer-events: none;
 }
 
 .hud__brand {
@@ -1394,8 +1416,6 @@ html.words .hud__type {
 }
 
 @media (max-width: 560px) {
-  :root { --word-h: 44px; --hud-h: 94px; }
-
   .hero__meta { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .hero__meta div { display: flex; align-items: baseline; gap: 10px; grid-column: auto; }
   .hero__meta div:last-child { grid-column: auto; }
@@ -1455,21 +1475,15 @@ html.words .hud__type {
 }
 
 @media (forced-colors: active) {
-  .hud__type { color: CanvasText; }
-  .hud__canvas { display: none; }
-
-  /* The canvas is gone, so the text must come back even when the JS set
-     the words class before this mode turned on. */
-  html.words .hud__type {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip: auto;
+  .hud__type {
+    color: CanvasText;
+    -webkit-text-stroke: 0;
+    text-shadow: none;
   }
+
+  .hud__word::before,
+  .hud__word::after,
+  .hud__smoke { display: none; }
 }
 
 @media (prefers-contrast: more) {
