@@ -214,6 +214,22 @@ html.hud-open .hud-veil {
 
 html.hud-open .hud { border-bottom-color: transparent; }
 
+/* One push on the cover: the bar takes the blow and settles back. */
+@keyframes hud-sway {
+  0% { transform: translate3d(0, 0, 0); }
+  12% { transform: translate3d(-10px, 3px, 0); }
+  30% { transform: translate3d(8px, -3px, 0); }
+  50% { transform: translate3d(-6px, 2px, 0); }
+  70% { transform: translate3d(4px, -1px, 0); }
+  85% { transform: translate3d(-2px, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.hud.is-sway .hud__in,
+.hud.is-sway .hud__canvas {
+  animation: hud-sway 0.4s var(--ease) 0.6s both;
+}
+
 .hud__in {
   position: relative;
   display: flex;
@@ -515,7 +531,6 @@ html.words .hud__type {
 }
 
 .sec__head {
-  position: relative;
   max-width: 920px;
   margin-bottom: clamp(30px, 4.2vw, 52px);
 }
@@ -542,24 +557,6 @@ html.words .hud__type {
   font-size: 13px;
   line-height: 1.8;
   color: var(--muted);
-}
-
-.sec__head--row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-  max-width: none;
-}
-
-.sec__note {
-  padding-bottom: 6px;
-  font-size: 8px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  white-space: nowrap;
 }
 
 /* ---------- 12. Archive ---------- */
@@ -1057,7 +1054,6 @@ html.words .hud__type {
   .trk { grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr); }
   .trk--head span:nth-child(3) { display: none; }
   .trk__layer { display: none; }
-  .sec__head--row { align-items: flex-start; }
 }
 
 @media (max-width: 560px) {

@@ -1020,8 +1020,9 @@
   setMainInert();
 
   /* The first scroll leaves the cover in one step. The page stops at the top
-     of the About slide and holds there until the gesture ends, so one flick
-     cannot run past the whole slide. */
+     of the About slide and holds there for one second. The bar content takes
+     the push and sways back while the hold runs. */
+  var GATE_MS = 1000;
   var gateHead = $("#about .sec__head");
   var gateBar = $(".hud");
 
@@ -1029,16 +1030,19 @@
     var gateHeld = false;
     var gateTimer = 0;
 
-    var gateRelease = function () {
-      window.clearTimeout(gateTimer);
-      gateTimer = window.setTimeout(function () { gateHeld = false; }, 460);
+    var gateSway = function () {
+      gateBar.classList.remove("is-sway");
+      void gateBar.offsetWidth;
+      gateBar.classList.add("is-sway");
     };
 
     window.addEventListener("wheel", function (event) {
-      if (event.ctrlKey || event.deltaY <= 0) {
+      if (event.ctrlKey || event.deltaY < 0) {
         gateHeld = false;
         return;
       }
+
+      if (event.deltaY === 0) return;
 
       var atTop = (window.pageYOffset || 0) < 2;
 
@@ -1048,14 +1052,15 @@
 
       if (atTop && !gateHeld) {
         gateHeld = true;
+        gateSway();
         var stop = gateHead.getBoundingClientRect().top +
                    (window.pageYOffset || 0) -
                    gateBar.getBoundingClientRect().bottom -
                    18;
         window.scrollTo({ top: Math.max(0, stop), behavior: "smooth" });
+        window.clearTimeout(gateTimer);
+        gateTimer = window.setTimeout(function () { gateHeld = false; }, GATE_MS);
       }
-
-      gateRelease();
     }, { passive: false });
   }
 
