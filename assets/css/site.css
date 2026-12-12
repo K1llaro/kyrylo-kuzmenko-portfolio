@@ -1624,6 +1624,18 @@ html.menu-open { overflow: hidden; }
 .fields .meta { margin-bottom: 5px; }
 .fields .draft { font-size: 12.5px; line-height: 1.8; }
 
+.talk__shot {
+  margin: 0;
+  border: 1px solid var(--line);
+  background: #000;
+}
+
+.talk__shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* ---------- Industry steps ---------- */
 .steps {
   display: grid;
