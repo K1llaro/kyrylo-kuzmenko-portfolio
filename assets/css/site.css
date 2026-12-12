@@ -1636,6 +1636,21 @@ html.menu-open { overflow: hidden; }
   height: auto;
 }
 
+.talk__body--side {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.8fr);
+  gap: 26px;
+  align-items: start;
+}
+
+.talk__body--side .fields { margin-bottom: 0; }
+.talk__body--side .talk__shot { margin-top: 2px; }
+
+@media (max-width: 1000px) {
+  .talk__body--side { grid-template-columns: minmax(0, 1fr); }
+  .talk__body--side .talk__shot { max-width: 520px; }
+}
+
 /* ---------- Industry steps ---------- */
 .steps {
   display: grid;
