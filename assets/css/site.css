@@ -2684,14 +2684,17 @@ html.menu-open { overflow: hidden; }
   border-bottom-color: #121212;
   color: #d4d4d4;
 }
+/* Same height as the capitals of ABOUT ME and level with them; it sits on
+   the left edge of the content, mirroring the sections button. */
 .hud--daw .hud__logo {
   position: absolute;
-  top: 9px;
-  left: clamp(12px, 2vw, 24px);
+  top: 0.11em;
+  left: 0;
   display: block;
   width: auto;
-  height: 30px;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  height: 0.65em;
+  font-size: calc(var(--word-h) * 0.92);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
   pointer-events: none;
 }
 .hud--daw .hud__menu { color: #e6e6e6; }

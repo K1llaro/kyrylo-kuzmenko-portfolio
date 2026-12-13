@@ -456,7 +456,7 @@
     var tBot = $(".rpr__bot", rpr);
     var Y = 629;
     var trGo = tap(tBot, 9, 657 - Y, 23, 24, true);
-    tap(tBot, 37, 657 - Y, 23, 24, true);
+    var trEnd = tap(tBot, 37, 657 - Y, 23, 24, true);
     tog(tBot, 66, 657 - Y, 26, 26, "rec", true);
     var trPlay = make(tBot, "rpr-c--b rpr-c--play is-round is-on", 96, 657 - Y, 26, 26);
     if (trPlay) press(trPlay);
@@ -493,19 +493,26 @@
     /* The clock runs from the moment the page opened: bars.beats.hundredths
        at 120 BPM in 4/4 (one beat is half a second), then minutes:seconds.
        Go to start sets it to zero and it keeps running; pause holds it; play
-       runs it on; stop sets it to zero and holds it until play. */
+       runs it on; stop sets it to zero and holds it until play. Go to end
+       shows infinity signs, since time here has no end, until go to start
+       or stop. */
     var clock = tBot ? make(tBot, "rpr__clock", 220, 655 - Y, 210, 31) : null;
     var now = function () { return window.performance ? performance.now() : Date.now(); };
     var clockRun = true;
     var clockFrom = now();
     var clockHeld = 0;
     var clockText = "";
+    var clockEnd = false;
     var pad = function (n, len) { n = String(n); while (n.length < len) n = "0" + n; return n; };
     var clockMs = function () { return clockRun ? now() - clockFrom : clockHeld; };
     var clockDraw = function (force) {
       if (!clock) return;
       if (!force && document.hidden) return;
       var ms = Math.floor(clockMs());
+      if (clockEnd) {
+        if (clockText !== "end") { clockText = "end"; clock.setAttribute("data-t", "\u221e.\u221e.\u221e / \u221e:\u221e.\u221e"); }
+        return;
+      }
       var beats = ms / 500;
       var text = (Math.floor(beats / 4) + 1) + "." + (Math.floor(beats % 4) + 1) + "." + pad(Math.floor((beats % 1) * 100), 2) +
                  " / " + Math.floor(ms / 60000) + ":" + pad(Math.floor(ms / 1000) % 60, 2) + "." + pad(ms % 1000, 3);
@@ -513,14 +520,28 @@
     };
     var clockSet = function (run, ms) {
       clockRun = run;
+      clockEnd = false;
       clockHeld = ms;
       clockFrom = now() - ms;
       if (trPlay) trPlay.classList.toggle("is-on", run);
       clockDraw(true);
     };
     if (trGo) trGo.addEventListener("click", function () { clockSet(clockRun, 0); });
-    if (trPause) trPause.addEventListener("click", function () { if (clockRun) clockSet(false, clockMs()); });
-    if (trPlay) trPlay.addEventListener("click", function () { if (!clockRun) clockSet(true, clockHeld); });
+    if (trEnd) trEnd.addEventListener("click", function () { clockEnd = true; clockDraw(true); });
+    if (trPause) trPause.addEventListener("click", function () {
+      if (!clockRun) return;
+      var end = clockEnd;
+      clockSet(false, clockMs());
+      clockEnd = end;
+      clockDraw(true);
+    });
+    if (trPlay) trPlay.addEventListener("click", function () {
+      if (clockRun) return;
+      var end = clockEnd;
+      clockSet(true, clockHeld);
+      clockEnd = end;
+      clockDraw(true);
+    });
     if (trStop) trStop.addEventListener("click", function () { clockSet(false, 0); });
     clockDraw(true);
     window.setInterval(clockDraw, 50);
