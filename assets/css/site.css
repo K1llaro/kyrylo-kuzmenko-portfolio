@@ -2482,6 +2482,34 @@ html.menu-open { overflow: hidden; }
   }
 }
 
+/* The program frame sits a little in the dark; the clips stay bright and
+   glow from underneath (an orange light in the layer below them). */
+.rpr { --dim: 0.68; --glow: 255, 122, 40; }
+.rpr__top, .rpr__bot, .rpr__panels, .rpr__vs { filter: brightness(var(--dim)); }
+.rpr__arr { position: relative; }
+.rpr__arr::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, calc(1 - var(--dim)));
+  pointer-events: none;
+}
+.rpr__lanes { position: relative; z-index: 1; }
+.rpr__txt {
+  box-shadow:
+    0 0 26px 3px rgba(var(--glow), 0.42),
+    0 0 7px 1px rgba(var(--glow), 0.6),
+    inset 0 0 18px rgba(255, 214, 170, 0.28);
+}
+@media screen {
+  .rpr.is-live .rpr__txt {
+    box-shadow:
+      0 0 calc(26 * var(--px)) calc(3 * var(--px)) rgba(var(--glow), 0.42),
+      0 0 calc(7 * var(--px)) calc(1 * var(--px)) rgba(var(--glow), 0.6),
+      inset 0 0 calc(18 * var(--px)) rgba(255, 214, 170, 0.28);
+  }
+}
+
 @media (min-resolution: 2dppx) {
   .rpr__top, .rpr__bot, .rpr__pn, .rpr__arr, .rpr__vs, .rpr__lbl::after { image-rendering: pixelated; }
 }
@@ -2648,7 +2676,8 @@ html.menu-open { overflow: hidden; }
   .rpr__arr { padding: 0 !important; background: none !important; }
   .rpr__lanes { display: block !important; }
   .rpr__clip { margin: 0 0 8px; }
-  .rpr__txt { padding: 0 !important; background: none !important; border: 0 !important; font: 10.5pt/1.5 var(--ui); color: #111 !important; }
+  .rpr__arr::before { display: none; }
+  .rpr__txt { box-shadow: none !important; padding: 0 !important; background: none !important; border: 0 !important; font: 10.5pt/1.5 var(--ui); color: #111 !important; }
   .rpr__hey { font-size: 26pt; }
   .rpr__btn { padding: 2px 8px; background: none !important; box-shadow: none; font-size: 9pt; }
 }
