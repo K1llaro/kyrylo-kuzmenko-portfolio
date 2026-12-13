@@ -207,6 +207,24 @@
     revealEls.forEach(function (el) { reveal.observe(el); });
   }
 
+  /* ---------------- intro window ---------------- */
+  /* The hint in the menu bar names the track under the pointer or the keyboard focus. */
+  var rprHint = $(".rpr__hint");
+
+  if (rprHint) {
+    var rprDefault = rprHint.getAttribute("data-default") || rprHint.getAttribute("data-t");
+
+    $$(".rpr__row").forEach(function (row) {
+      var on = function () { rprHint.setAttribute("data-t", "[Go to: " + row.getAttribute("data-go") + "]"); };
+      var off = function () { rprHint.setAttribute("data-t", rprDefault); };
+
+      row.addEventListener("mouseenter", on);
+      row.addEventListener("focus", on);
+      row.addEventListener("mouseleave", off);
+      row.addEventListener("blur", off);
+    });
+  }
+
   /* ---------------- manifesto ---------------- */
   var maniLines = $$("[data-lit]");
 
@@ -1019,7 +1037,7 @@
      of the About slide and holds there for one second. The bar content takes
      the push and sways back while the hold runs. */
   var GATE_MS = 1000;
-  var gateHead = $("#about .sec__head");
+  var gateHead = $("#about .rpr") || $("#about .sec__head");
   var gateBar = $(".hud");
 
   if (gateHead && gateBar && !reduced) {
