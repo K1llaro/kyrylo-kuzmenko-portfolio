@@ -2743,9 +2743,9 @@ html.menu-open { overflow: hidden; }
 .hud--daw .hud__canvas { filter: none; opacity: 0; }
 .hud--daw :focus-visible { outline-color: #fff; }
 
-/* ---- The cover cycles through four looks every 2.5 s, each fading into
+/* ---- The cover cycles through five looks every second, each fading into
    the next: a plain font on black; a line of code in an editor; the DAW
-   serif on grey; soft-focus white type on deep teal. The pixel name only shows in the bar. The three new looks live in the veil, which
+   serif on grey; warped "chaos" type; sliced glitch type. The pixel name only shows in the bar. The three new looks live in the veil, which
    fills the screen; the bar goes see-through while the cover is open. ---- */
 html.hud-open .hud { background: transparent; }
 
@@ -2762,13 +2762,15 @@ html.hud-open .hud { background: transparent; }
 .hud-veil[data-cover="1"] .cover--plain,
 .hud-veil[data-cover="2"] .cover--code,
 .hud-veil[data-cover="3"] .cover--rp,
-.hud-veil[data-cover="4"] .cover--chaos { opacity: 1; }
+.hud-veil[data-cover="4"] .cover--chaos,
+.hud-veil[data-cover="5"] .cover--glitch { opacity: 1; }
 
 html.hud-open .hud .hud__canvas { transition: filter 0.45s var(--ease), opacity 0.6s ease; }
 html.hud-open .hud[data-cover="1"] .hud__canvas,
 html.hud-open .hud[data-cover="2"] .hud__canvas,
 html.hud-open .hud[data-cover="3"] .hud__canvas,
-html.hud-open .hud[data-cover="4"] .hud__canvas { opacity: 0; }
+html.hud-open .hud[data-cover="4"] .hud__canvas,
+html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
 
 /* 1: the plainest font there is */
 .cover--plain { background: #000; }
@@ -2846,13 +2848,12 @@ html.hud-open .hud[data-cover="4"] .hud__canvas { opacity: 0; }
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
 }
 
-/* 4: "chaos": heavy black capitals on pale grey, warped like liquid and
+/* 4: "chaos": heavy white capitals on black, warped like liquid and
    smeared sideways; swollen at both ends of the name, pinched in the middle.
    The warp and smear are an SVG filter. It is always drawn at full size and
    the whole name is scaled down on narrow screens (--k, set by the script),
    because the filter turns ragged on small type. */
-.cover--chaos { background: #efefef; }
-html.hud-open .hud[data-cover="4"] .hud__menu { color: #111; }
+.cover--chaos { background: #0b0b0b; }
 .cover__fx { position: absolute; width: 0; height: 0; }
 .cover__chaos {
   display: inline-flex;
@@ -2860,9 +2861,9 @@ html.hud-open .hud[data-cover="4"] .hud__menu { color: #111; }
   padding: 0.4em 0.3em;
   font: 800 92px/1 "Inter", Arial, sans-serif;
   letter-spacing: -0.02em;
-  color: #0b0b0b;
+  color: #efefef;
   transform: scale(var(--k, 1));
-  -webkit-text-stroke: 0.035em #0b0b0b;
+  -webkit-text-stroke: 0.035em #efefef;
   white-space: nowrap;
   filter: url(#cover-chaos);
 }
@@ -2872,6 +2873,57 @@ html.hud-open .hud[data-cover="4"] .hud__menu { color: #111; }
   transform: scaleY(var(--s, 1));
 }
 .cover__chaos .sp { width: 0.3em; }
+
+/* 5: glitch type, white on black: a heavy name cut into horizontal strips
+   that slip sideways, one strip smeared, a thin rule and small code labels.
+   Drawn on a fixed 980 x 460 board, scaled to fit by --k (set by the script). */
+.cover--glitch { background: #0b0b0b; color: #f2f2f2; }
+.cover__gl {
+  position: relative;
+  flex: none;
+  width: 980px;
+  height: 460px;
+  transform: scale(var(--k, 1));
+}
+.gl__rule {
+  position: absolute;
+  left: 168px;
+  top: -4000px;
+  bottom: -4000px;
+  width: 2px;
+  background: #f2f2f2;
+}
+.gl__code {
+  position: absolute;
+  font: 400 11px/1.35 var(--mono);
+  white-space: nowrap;
+}
+.gl__bars {
+  position: absolute;
+  width: 64px;
+  height: 46px;
+  background: repeating-linear-gradient(90deg, #f2f2f2 0 2px, transparent 2px 4px, #f2f2f2 4px 5px, transparent 5px 8px, #f2f2f2 8px 11px, transparent 11px 13px);
+}
+.gl__w {
+  position: absolute;
+  font-family: "Inter", Arial, sans-serif;
+  font-weight: 800;
+  line-height: 0.82;
+  white-space: nowrap;
+}
+.gl__w--a { left: 186px; top: 24px; font-size: 190px; letter-spacing: -0.075em; }
+.gl__w--b { left: 200px; top: 256px; font-size: 112px; letter-spacing: -0.06em; }
+.gl__w em { font-style: normal; font-weight: 300; }
+.gl__l {
+  position: absolute;
+  left: 0;
+  top: 0;
+  clip-path: var(--c);
+  transform: translateX(var(--x, 0));
+}
+.gl__l--size { position: relative; visibility: hidden; }
+/* the blur sits outside the clip, so the cut strip smears softly */
+.gl__smear { position: absolute; left: 0; top: 0; filter: url(#cover-smear); opacity: 0.85; }
 
 @media (forced-colors: active) {
   .cover { display: none; }

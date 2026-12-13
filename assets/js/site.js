@@ -1481,7 +1481,7 @@
     if (toneReady) toneNow();
   };
 
-  /* The cover cycles through four looks, 2.5 s each, fading between them
+  /* The cover cycles through five looks, one second each, fading between them
      (see the stylesheet), starting with the plain one. It only cycles while
      the cover is open and motion is welcome (otherwise the plain look
      stays); leaving the cover brings the pixel name back to the bar. */
@@ -1495,12 +1495,18 @@
     if (hudEl) hudEl.setAttribute("data-cover", n);
   };
   var coverChaos = $(".cover__chaos");
+  var coverGl = $(".cover__gl");
   /* the chaos warp breathes (SVG animation); keep it still for reduced motion */
   if (reduced) $$("#cover-chaos animate").forEach(function (el) { el.parentNode.removeChild(el); });
   var coverDraw = function () {
     if (coverChaos) {
       var fit = Math.min(1, document.documentElement.clientWidth * 0.86 / (coverChaos.offsetWidth || 1));
       coverChaos.style.setProperty("--k", fit.toFixed(3));
+    }
+    if (coverGl) {
+      var root = document.documentElement;
+      var glFit = Math.min(1, root.clientWidth * 0.94 / 980, window.innerHeight * 0.8 / 460);
+      coverGl.style.setProperty("--k", glFit.toFixed(3));
     }
     if (!coverLines) return;
     var box = coverLines.parentNode;
@@ -1533,7 +1539,7 @@
     coverSet(1);
     if (reduced) return;
     coverDraw();
-    coverTimer = window.setInterval(function () { coverSet(coverStep % 4 + 1); }, 1000);
+    coverTimer = window.setInterval(function () { coverSet(coverStep % 5 + 1); }, 1000);
   };
   coverSet(hudOpen ? 1 : 0);
   window.addEventListener("resize", function () { if (coverTimer) coverDraw(); });

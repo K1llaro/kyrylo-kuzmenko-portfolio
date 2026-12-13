@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@300;400;500&family=Cormorant:wght@300&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=312">
+  <link rel="stylesheet" href="./assets/css/site.css?v=313">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -69,9 +69,10 @@
     <div class="cover cover--rp"><span class="cover__rp"><span>KYRYLO KUZMENKO</span></span></div>
     <div class="cover cover--chaos"><span class="cover__chaos"><i style="--s:1.66">K</i><i style="--s:1.59">Y</i><i style="--s:1.41">R</i><i style="--s:1.15">Y</i><i style="--s:0.85">L</i><i style="--s:0.59">O</i><i class="sp"> </i><i style="--s:0.49">K</i><i style="--s:0.54">U</i><i style="--s:0.68">Z</i><i style="--s:0.89">M</i><i style="--s:1.11">E</i><i style="--s:1.32">N</i><i style="--s:1.46">K</i><i style="--s:1.51">O</i></span>
       <svg class="cover__fx" width="0" height="0" focusable="false">
-        <filter id="cover-chaos" color-interpolation-filters="sRGB" x="-15%" y="-60%" width="130%" height="220%"><feTurbulence x="0" y="0" width="600" height="400" type="fractalNoise" baseFrequency="0.004 0.009" numOctaves="1" seed="11" stitchTiles="stitch" result="t1"/><feTile in="t1" x="0" y="0" width="1200" height="400" result="t2"/><feOffset in="t2" x="0" y="0" width="600" height="400" dx="0" result="t3"><animate attributeName="dx" dur="9s" values="0;-600" repeatCount="indefinite"/></feOffset><feTile in="t3" result="n"/><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="src"/><feDisplacementMap in="src" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="2.5" result="d2"/><feComponentTransfer in="d2"><feFuncA type="linear" slope="5" intercept="-2"/></feComponentTransfer></filter>
+        <filter id="cover-smear" x="-30%" width="160%"><feGaussianBlur stdDeviation="10 0.6"/></filter><filter id="cover-chaos" color-interpolation-filters="sRGB" x="-15%" y="-60%" width="130%" height="220%"><feTurbulence x="0" y="0" width="600" height="400" type="fractalNoise" baseFrequency="0.004 0.009" numOctaves="1" seed="11" stitchTiles="stitch" result="t1"/><feTile in="t1" x="0" y="0" width="1200" height="400" result="t2"/><feOffset in="t2" x="0" y="0" width="600" height="400" dx="0" result="t3"><animate attributeName="dx" dur="9s" values="0;-600" repeatCount="indefinite"/></feOffset><feTile in="t3" result="n"/><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="src"/><feDisplacementMap in="src" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="2.5" result="d2"/><feComponentTransfer in="d2"><feFuncA type="linear" slope="5" intercept="-2"/></feComponentTransfer></filter>
       </svg>
     </div>
+    <div class="cover cover--glitch"><div class="cover__gl"><i class="gl__rule"></i><span class="gl__code" style="left:14px;top:150px">int k1llaro;<br>kuzmenko(1);</span><span class="gl__code" style="left:14px;top:214px">90000&#9656;</span><i class="gl__bars" style="left:14px;top:236px"></i><span class="gl__code" style="left:14px;top:326px">int cv[1];</span><span class="gl__code" style="left:14px;top:346px">int cv[1]; &#9618;&#9618; 0 c&#9636; &#8249; kyrylo.length; kuzmenko(0);</span><span class="gl__w gl__w--a"><span class="gl__l gl__l--size">KY<em>RY</em>LO</span><span class="gl__l" style="--c:inset(0 0 70% 0);--x:0px">KY<em>RY</em>LO</span><span class="gl__l" style="--c:inset(30% 0 56% 0);--x:-22px">KY<em>RY</em>LO</span><span class="gl__l" style="--c:inset(44% 0 40% 0);--x:14px">KY<em>RY</em>LO</span><span class="gl__l" style="--c:inset(60% 0 0 0);--x:0px">KY<em>RY</em>LO</span><span class="gl__smear"><span class="gl__l" style="--c:inset(20% 0 25% 55%);--x:26px">KY<em>RY</em>LO</span></span></span><span class="gl__w gl__w--b"><span class="gl__l gl__l--size">KUZ<em>ME</em>NKO</span><span class="gl__l" style="--c:inset(0 0 62% 0);--x:0px">KUZ<em>ME</em>NKO</span><span class="gl__l" style="--c:inset(38% 0 45% 0);--x:12px">KUZ<em>ME</em>NKO</span><span class="gl__l" style="--c:inset(55% 0 0 0);--x:-6px">KUZ<em>ME</em>NKO</span><span class="gl__smear"><span class="gl__l" style="--c:inset(30% 62% 8% 0);--x:-14px">KUZ<em>ME</em>NKO</span></span></span></div></div>
   </div>
 
   <div class="menu-panel" id="menu" data-menu-panel role="dialog" aria-modal="true" aria-label="Portfolio sections" aria-hidden="true" inert>
@@ -587,6 +588,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=312" defer></script>
+  <script src="./assets/js/site.js?v=313" defer></script>
 </body>
 </html>
