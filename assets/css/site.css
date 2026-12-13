@@ -2706,12 +2706,13 @@ html.menu-open { overflow: hidden; }
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: "Cinzel", "Times New Roman", serif;
-  font-size: calc(var(--word-h) * 0.78);
+  font-family: "Cormorant", "Times New Roman", serif;
+  font-size: calc(var(--word-h) * 0.92);
   font-weight: 400;
   line-height: 1;
-  letter-spacing: 0.12em;
-  padding-left: 0.12em;
+  letter-spacing: 0.13em;
+  padding-left: 0.13em;
+  transform: scaleX(0.86);
   color: #ececec;
   white-space: nowrap;
   opacity: 0;
