@@ -2847,36 +2847,45 @@ html.hud-open .hud[data-cover="4"] .hud__canvas { opacity: 0; }
 }
 
 /* 4: heavy white type, soft at the edges, on deep teal with film grain */
-.cover__fx { position: absolute; width: 0; height: 0; }
 .cover--soft {
   background:
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>") 0 0 / 160px 160px,
     radial-gradient(120% 95% at 50% 50%, #00687a 0%, #004a5a 50%, #002a35 100%);
 }
-.cover--soft span {
+/* Depth of field: the middle of the name is in focus and the letters blur
+   more and more towards both ends. Three copies of the name with growing
+   blur are blended across the width by complementary masks. Blur sizes are
+   in em, so the look is the same at any size. No glow: out of focus only. */
+.cover__dof {
   position: relative;
-  font: 700 min(calc(var(--word-h) * 1.05), 9.4vw)/1 "Inter", Arial, sans-serif;
-  letter-spacing: -0.035em;
+  display: inline-block;
+  font: 800 min(calc(var(--word-h) * 1.05), 9.4vw)/1.2 "Inter", Arial, sans-serif;
+  letter-spacing: -0.04em;
   color: #fff;
   white-space: nowrap;
-  /* the letters themselves are a little out of focus */
-  filter: url(#cover-soft);
 }
-/* a second, much softer copy behind spreads the edges outwards, more up and
-   down than sideways, like a lens slightly out of focus */
-.cover--soft span::before {
-  content: attr(data-t);
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  color: #e6fbff;
-  filter: url(#cover-halo);
+/* room around the letters, so the masks do not clip the blur */
+.cover__dof b { display: block; padding: 0.3em 0.45em; font-weight: inherit; }
+/* the three copies add up (their masks sum to one), so the letters stay
+   fully white where two copies meet */
+.cover__dof { isolation: isolate; }
+.cover__dof b + b { position: absolute; inset: 0; mix-blend-mode: plus-lighter; }
+.cover__dof b:nth-child(1) {
+  filter: blur(0.075em);
+  -webkit-mask-image: linear-gradient(90deg, #000 5%, transparent 25%, transparent 75%, #000 95%);
+          mask-image: linear-gradient(90deg, #000 5%, transparent 25%, transparent 75%, #000 95%);
 }
-/* small screens: smaller type, so less blur */
-@media (max-width: 700px) {
-  .cover--soft span { filter: url(#cover-soft-s); }
-  .cover--soft span::before { filter: url(#cover-halo-s); }
+.cover__dof b:nth-child(2) {
+  filter: blur(0.032em);
+  -webkit-mask-image: linear-gradient(90deg, transparent 5%, #000 25%, transparent 38%, transparent 62%, #000 75%, transparent 95%);
+          mask-image: linear-gradient(90deg, transparent 5%, #000 25%, transparent 38%, transparent 62%, #000 75%, transparent 95%);
 }
+.cover__dof b:nth-child(3) {
+  filter: blur(0.006em);
+  -webkit-mask-image: linear-gradient(90deg, transparent 25%, #000 38%, #000 62%, transparent 75%);
+          mask-image: linear-gradient(90deg, transparent 25%, #000 38%, #000 62%, transparent 75%);
+}
+
 
 @media (forced-colors: active) {
   .cover { display: none; }
