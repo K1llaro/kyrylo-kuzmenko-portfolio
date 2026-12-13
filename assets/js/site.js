@@ -648,9 +648,8 @@
   var wordCtx = wordCanvas && wordCanvas.getContext ? wordCanvas.getContext("2d") : null;
 
   if (wordCanvas && wordHead && wordCtx) {
-    /* A stencil face after the reference: heavy six-cell letters with thin
-       slots cut through the mass, and a light one-cell I and L among them.
-       "#" is a block, "-" a thin bar. */
+    /* A stencil face after the reference: heavy six-cell letters, and a light
+       one-cell I and L among them. Every mark is a whole square. */
     var CUBE = {
       A: [".####.", ".####.", "##..##", "##..##", "##--##", "##..##", "##..##"],
       B: ["#####.", "##..##", "##..##", "#####.", "##..##", "##..##", "#####."],
@@ -676,7 +675,6 @@
       Z: ["######", "....##", "...##.", "..##..", ".##...", "##....", "######"]
     };
     var CUBE_CODE = { ".": 0, "#": 1, "-": 2 };
-    var CUBE_THIN = 0.6;
     var WORD_TOP = "KYRYLO KUZMENKO";
     var WORD_LIST = [WORD_TOP, "ABOUT ME", "LEARN MORE", "FROM OTHERS", "INDUSTRY", "BEYOND", "GROWTH", "NEXT"];
     var WORD_MS = 660;
@@ -826,17 +824,15 @@
           if (!was && !is) continue;
 
           var block = wordCell * 0.9;
-          var thin = Math.max(2, wordCell * CUBE_THIN);
           var x = wordX + c * wordCell;
           var y = wordY + r * wordCell;
 
-          /* Every block is an even square at the same gap; a slot is thinner
-             and runs through the cell whole, so the cuts stay straight across
-             the wall. */
-          var fromW = was === 2 ? wordCell : block;
-          var fromH = was === 2 ? thin : block;
-          var toW = is === 2 ? wordCell : block;
-          var toH = is === 2 ? thin : block;
+          /* Every cell is the same square, so the letters hold whole blocks
+             only. No half bars. */
+          var fromW = block;
+          var fromH = block;
+          var toW = block;
+          var toH = block;
 
           if (was && is) {
             /* A cube that stays lit only rocks and lifts: it keeps the word
