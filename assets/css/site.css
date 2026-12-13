@@ -2310,6 +2310,7 @@ html.menu-open { overflow: hidden; }
 }
 
 .rpr__clip--org .rpr__txt { background: var(--clip-org); }
+.rpr__txt strong { font-weight: 700; }
 
 .rpr__txt p { margin: 0; }
 
