@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=254">
+  <link rel="stylesheet" href="./assets/css/site.css?v=255">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -374,105 +374,41 @@
       <div class="wrap">
         <header class="sec__head" data-reveal>
           <h2 class="sec__title" id="growth-title">The year, in <em>evidence</em>.</h2>
-          <p class="sec__sub draft">[250–350 words. Show the Library Skills Programme and the Assignment Toolkit, then the workshops, certifications and projects that changed how you work.]</p>
         </header>
 
         <div class="required" data-reveal>
           <article class="req">
-            <p class="tag">required evidence</p>
-            <h3>Library Skills Programme</h3>
-            <p class="draft">[What you completed, when, and the one habit it gave you.]</p>
-            <div class="slot" data-slot="Library Skills completion certificate">
-              <span class="slot__plus" aria-hidden="true">＋</span>
-              <span>add your completion certificate</span>
+            <p class="tag">main project</p>
+            <h3>revISE, an AI study platform for ISE students</h3>
+            <div class="fields">
+              <div><p class="meta">situation</p><p>In September 2026 I started revISE, a study platform for ISE students at the University of Limerick. A student uploads lecture slides, and the app creates quizzes, programming tasks and code-reading exercises from them with the Gemini AI. I built it with AI-assisted development, using Astro, React, Supabase and Turso.</p></div>
+              <div><p class="meta">learning</p><p>I learned how to turn an idea into a full product. Only verified UL students can log in through GitHub, and the AI checks every uploaded file, so that useless material is not saved. I also compared two ways of hosting on AWS and chose the serverless one, because it costs nothing when nobody visits the site.</p></div>
+              <div><p class="meta">application</p><p>Every change to the main branch goes through automatic checks and tests in GitHub Actions, and I write down my big decisions in short notes, so that I can explain them later.</p></div>
+              <div><p class="meta">next step</p><p>Nobody has used revISE yet. I want to show it to my classmates, collect their feedback and improve the quality of the questions.</p></div>
             </div>
+            <a class="link" href="https://github.com/K1llaro/revISE" target="_blank" rel="noopener noreferrer">see the code on github <span aria-hidden="true">↗</span></a>
           </article>
 
           <article class="req">
-            <p class="tag">required evidence</p>
+            <p class="tag">main project</p>
+            <h3>Coinage, a personal finance app for Windows</h3>
+            <div class="fields">
+              <div><p class="meta">situation</p><p>In November 2026 I started Coinage, a Windows desktop app for personal finance. It shows the money from all accounts at the same time, helps to save it and shows detailed statistics about purchases and sales. It also gives budgeting advice with AI. I built the prototype with structured prompting in Freebuff and kept the architecture decisions with me.</p></div>
+              <div><p class="meta">learning</p><p class="draft">[What you learned.]</p></div>
+              <div><p class="meta">application</p><p class="draft">[Where you used it, or will use it.]</p></div>
+              <div><p class="meta">next step</p><p class="draft">[What development remains.]</p></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="required required--one" data-reveal>
+          <article class="req req--wide">
+            <p class="tag">course completed</p>
             <h3>Assignment Toolkit</h3>
             <p class="txt">I completed the Library Assignment Toolkit on 13 December 2026 and passed the final quiz with 27 out of 28 (96.43%). The module showed me how to read an assignment title: how to find the keywords, the words that limit the topic and the instruction word, such as "explain" or "discuss". It also explained which sources are academic, for example peer-reviewed journal articles and textbooks, and why blogs and newspaper articles are not enough. In my next assignments I will first mark the keywords and the instruction word, and only then start the research.</p>
             <figure class="req__shot">
               <img src="assets/img/assignment-toolkit-quiz.png" alt="Library Assignment Toolkit Quiz result in Brightspace: 27 out of 28, 96.43 percent, submitted on 13 December 2026" width="1270" height="649" loading="lazy">
             </figure>
-          </article>
-        </div>
-
-        <div class="log" data-reveal>
-          <details class="talk">
-            <summary>
-              <span class="talk__no">01</span>
-              <span class="talk__head"><span class="meta">workshop · add the date</span><span class="talk__title">Workshop or training one</span></span>
-              <span class="talk__plus" aria-hidden="true"></span>
-            </summary>
-            <div class="talk__body">
-              <div class="fields">
-                <div><p class="meta">situation</p><p class="draft">[What the activity was and why you did it.]</p></div>
-                <div><p class="meta">learning</p><p class="draft">[What you learned.]</p></div>
-                <div><p class="meta">application</p><p class="draft">[Where you used it, or will use it.]</p></div>
-                <div><p class="meta">next step</p><p class="draft">[What development remains.]</p></div>
-              </div>
-            </div>
-          </details>
-
-          <details class="talk">
-            <summary>
-              <span class="talk__no">02</span>
-              <span class="talk__head"><span class="meta">certification · add the date</span><span class="talk__title">Certification two</span></span>
-              <span class="talk__plus" aria-hidden="true"></span>
-            </summary>
-            <div class="talk__body">
-              <div class="fields">
-                <div><p class="meta">situation</p><p class="draft">[What the activity was and why you did it.]</p></div>
-                <div><p class="meta">learning</p><p class="draft">[What you learned.]</p></div>
-                <div><p class="meta">application</p><p class="draft">[Where you used it, or will use it.]</p></div>
-                <div><p class="meta">next step</p><p class="draft">[What development remains.]</p></div>
-              </div>
-            </div>
-          </details>
-
-          <details class="talk">
-            <summary>
-              <span class="talk__no">03</span>
-              <span class="talk__head"><span class="meta">technical project · add the date</span><span class="talk__title">Project three</span></span>
-              <span class="talk__plus" aria-hidden="true"></span>
-            </summary>
-            <div class="talk__body">
-              <div class="fields">
-                <div><p class="meta">situation</p><p class="draft">[What the activity was and why you did it.]</p></div>
-                <div><p class="meta">learning</p><p class="draft">[What you learned.]</p></div>
-                <div><p class="meta">application</p><p class="draft">[Where you used it, or will use it.]</p></div>
-                <div><p class="meta">next step</p><p class="draft">[What development remains.]</p></div>
-              </div>
-            </div>
-          </details>
-        </div>
-
-        <div class="releases" data-reveal>
-          <article class="rel">
-            <div class="rel__art">
-              <canvas data-art="cassette" width="256" height="144" aria-hidden="true"></canvas>
-              <span class="rel__no pixel">001 / project</span>
-            </div>
-            <div class="rel__body">
-              <h3 class="rel__title">Project one</h3>
-              <p class="rel__text draft">[What it is, your role, the stack and one thing you learned.]</p>
-              <p class="meta">stack · add tags</p>
-              <span class="link is-placeholder">add a link <span aria-hidden="true">↗</span></span>
-            </div>
-          </article>
-
-          <article class="rel">
-            <div class="rel__art">
-              <canvas data-art="wave" width="256" height="144" aria-hidden="true"></canvas>
-              <span class="rel__no pixel">002 / project</span>
-            </div>
-            <div class="rel__body">
-              <h3 class="rel__title">Project two</h3>
-              <p class="rel__text draft">[What it is, your role, the stack and one thing you learned.]</p>
-              <p class="meta">stack · add tags</p>
-              <span class="link is-placeholder">add a link <span aria-hidden="true">↗</span></span>
-            </div>
           </article>
         </div>
       </div>
@@ -578,6 +514,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=254" defer></script>
+  <script src="./assets/js/site.js?v=255" defer></script>
 </body>
 </html>

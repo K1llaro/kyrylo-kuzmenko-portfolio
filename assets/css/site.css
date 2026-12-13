@@ -1810,6 +1810,23 @@ html.menu-open { overflow: hidden; }
 .req__shot { margin-top: 18px; border: 1px solid var(--line); }
 .req__shot img { display: block; width: 100%; height: auto; }
 
+.req .fields { grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 16px 0 0; }
+.req .fields div > p:not(.meta) { font-size: 13.5px; line-height: 1.72; }
+.req .link { align-self: flex-start; margin-top: 18px; }
+
+.required--one { margin-top: clamp(28px, 4vw, 44px); grid-template-columns: minmax(0, 1fr); }
+.req--wide { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: 26px; align-items: start; }
+.req--wide .tag, .req--wide h3 { grid-column: 1 / -1; }
+.req--wide .tag { justify-self: start; }
+.req--wide .txt { grid-column: 1; grid-row: 3; }
+.req--wide .req__shot { grid-column: 2; grid-row: 3; margin-top: 10px; }
+
+@media (max-width: 960px) {
+  .required { grid-template-columns: minmax(0, 1fr); }
+  .req--wide { grid-template-columns: minmax(0, 1fr); }
+  .req--wide .txt, .req--wide .req__shot { grid-column: 1; grid-row: auto; }
+}
+
 /* ---------- Projects: pixel art cards ---------- */
 .releases { margin-top: clamp(30px, 4vw, 44px); }
 
