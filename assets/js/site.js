@@ -615,42 +615,63 @@
 
     /* On hover and focus a contact button spells out where it goes (the
        link, the e-mail address; the CV button its full name) and grows to
-       fit. Buttons left of the pointer stay as they are until the pointer
-       leaves the row, so the button under it never slides away; buttons to
-       its right fold back at once. */
+       fit; every other button goes back to its short name. When a button to
+       the left folds, the row gains just enough left padding that the button
+       under the pointer stays under it (left and right edges move in step,
+       so it never slips away mid-way). Leaving the row folds everything. */
     var btns = $$(".rpr__btn[data-alt]", rpr);
-    var btnTo = function (link, open) {
-      var text = link.getAttribute(open ? "data-alt" : "data-short");
-      if (link.textContent === text) return;
-      var from = link.offsetWidth;
-      link.style.width = "";
-      link.textContent = text;
-      var want = link.offsetWidth;
-      link.style.width = from + "px";
-      void link.offsetWidth;
-      link.style.width = want + "px";
-    };
-    var btnOpen = function (k) {
+    var btnRow = $(".rpr__links", rpr);
+    var btnPad = 0;
+    var btnLayout = function (k, x) {
+      if (!btnRow) return;
+      var all = btns.concat([btnRow]);
+      var from = btns.map(function (link) { return link.offsetWidth; });
+      /* the target layout, measured without animation and without padding */
+      all.forEach(function (el) { el.style.transition = "none"; });
+      btnRow.style.paddingLeft = "0px";
       btns.forEach(function (link, i) {
-        if (i === k) btnTo(link, true);
-        else if (i > k) btnTo(link, false);
+        link.textContent = link.getAttribute(i === k ? "data-alt" : "data-short");
+        link.style.width = "";
       });
-    };
-    var btnFold = function () {
-      var active = btns.indexOf(document.activeElement);
-      btns.forEach(function (link, i) { if (i !== active) btnTo(link, false); });
+      var want = btns.map(function (link) { return link.offsetWidth; });
+      var pad = 0;
+      if (k >= 0 && x !== null) {
+        var r = btns[k].getBoundingClientRect();
+        /* the smallest padding that keeps x inside button k, with a margin */
+        var m = Math.min(12, r.width / 2);
+        pad = Math.max(0, x + m - r.right);
+      }
+      /* back to where things are now, then animate to the target */
+      btnRow.style.paddingLeft = btnPad + "px";
+      btns.forEach(function (link, i) { link.style.width = from[i] + "px"; });
+      void btnRow.offsetWidth;
+      all.forEach(function (el) { el.style.transition = ""; });
+      btnPad = pad;
+      btnRow.style.paddingLeft = pad + "px";
+      btns.forEach(function (link, i) { link.style.width = want[i] + "px"; });
     };
     btns.forEach(function (link, i) {
       link.setAttribute("data-short", link.textContent);
-      link.addEventListener("mouseenter", function () { btnOpen(i); });
-      link.addEventListener("focus", function () { btnOpen(i); });
-      link.addEventListener("blur", function () { if (!link.matches(":hover")) btnTo(link, false); });
-      link.addEventListener("transitionend", function (event) {
-        if (event.propertyName === "width" && link.textContent === link.getAttribute("data-short")) link.style.width = "";
+      link.addEventListener("mouseenter", function (event) { btnLayout(i, event.clientX); });
+      link.addEventListener("focus", function () {
+        if (link.matches(":hover")) return;
+        var r = link.getBoundingClientRect();
+        btnLayout(i, r.left + r.width / 2);
+      });
+      link.addEventListener("blur", function () {
+        if (!btnRow.matches(":hover")) btnLayout(-1, null);
       });
     });
-    var btnRow = $(".rpr__links", rpr);
-    if (btnRow) btnRow.addEventListener("mouseleave", btnFold);
+    window.addEventListener("resize", function () {
+      btnPad = 0;
+      if (btnRow) btnRow.style.paddingLeft = "";
+      btns.forEach(function (link) { link.textContent = link.getAttribute("data-short"); link.style.width = ""; });
+    });
+    if (btnRow) btnRow.addEventListener("mouseleave", function () {
+      var active = btns.indexOf(document.activeElement);
+      btnLayout(active, null);
+    });
+
 
     rprMeasure();
     window.addEventListener("scroll", rprQueue, { passive: true });

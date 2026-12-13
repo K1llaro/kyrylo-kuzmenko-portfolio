@@ -2494,6 +2494,7 @@ html.menu-open { overflow: hidden; }
   .rpr.is-live .rpr__dl dd { margin: calc(2 * var(--px)) 0 0; font-size: calc(20 * var(--px)); line-height: 1.25; }
 
   .rpr.is-live .rpr__links { flex-wrap: nowrap; gap: calc(12 * var(--px)); padding-top: calc(10 * var(--px)); }
+  .rpr__links { transition: padding-left 0.25s ease; }
   .rpr.is-live .rpr__btn { padding: calc(9 * var(--px)) calc(22 * var(--px)); font-size: calc(18 * var(--px)); }
 
   /* the scroll bar: two end caps from the shot, a thumb drawn here */
