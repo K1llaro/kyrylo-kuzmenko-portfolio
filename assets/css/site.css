@@ -2684,15 +2684,16 @@ html.menu-open { overflow: hidden; }
   border-bottom-color: #121212;
   color: #d4d4d4;
 }
-/* Same height as the capitals of ABOUT ME and level with them; it sits on
-   the left edge of the content, mirroring the sections button. */
+/* A little taller than the capitals of ABOUT ME and centred on them; the gap
+   to the left edge equals the gap to the bar's bottom edge. Sizes are in em
+   of the title's font size, so it scales with the title. */
 .hud--daw .hud__logo {
   position: absolute;
-  top: 0.11em;
-  left: 0;
+  top: calc(48px + 0.075em);
+  left: calc(var(--word-h) + 1px - 0.795em);
   display: block;
   width: auto;
-  height: 0.65em;
+  height: 0.72em;
   font-size: calc(var(--word-h) * 0.92);
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
   pointer-events: none;
