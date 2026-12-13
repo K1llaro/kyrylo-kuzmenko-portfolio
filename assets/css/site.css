@@ -2486,8 +2486,7 @@ html.menu-open { overflow: hidden; }
   }
 }
 
-/* Toy controls laid over the crops (site.js): buttons press and stay lit,
-   knobs turn, faders slide. Numbers are screenshot pixels. */
+/* Toy controls laid over the crops (site.js). Numbers are screenshot pixels. */
 .rpr__top { position: relative; }
 .rpr-c {
   position: absolute;
@@ -2501,25 +2500,101 @@ html.menu-open { overflow: hidden; }
   -webkit-user-select: none;
   user-select: none;
 }
-.rpr-c--b.round, .rpr-c--round, .rpr-c--k { border-radius: 50%; }
-.rpr-c--b:hover { background: rgba(255, 255, 255, 0.07); }
+.rpr-c.is-round, .rpr-c--k { border-radius: 50%; }
+.rpr-c--b:hover { background: rgba(255, 255, 255, 0.08); }
+.rpr-c--b.is-down { background: rgba(0, 0, 0, 0.4); }
+.rpr-c--b.is-flash { background: rgba(255, 255, 255, 0.26); }
 .rpr-c--b.is-on { background: rgba(255, 255, 255, 0.2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
-.rpr-c--m.is-on { background: rgba(255, 58, 58, 0.5); }
-.rpr-c--s.is-on { background: rgba(255, 214, 64, 0.5); }
-.rpr-c--rec.is-on { background: rgba(255, 40, 40, 0.42); box-shadow: 0 0 calc(10 * var(--px)) rgba(255, 60, 60, 0.7); }
-.rpr-c--b.is-down { background: rgba(0, 0, 0, 0.4); box-shadow: inset 0 calc(2 * var(--px)) calc(4 * var(--px)) rgba(0, 0, 0, 0.6); }
 
+/* M and S light up in their colours */
+.rpr-c--m.is-on, .rpr-c--s.is-on {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+  font: 700 calc(12.5 * var(--px))/1 "Segoe UI", system-ui, Arial, sans-serif;
+}
+.rpr-c--m.is-on { background: #bf4c41; color: #660900; }
+.rpr-c--s.is-on { background: #bfae41; color: #665700; }
+.rpr-c--m.is-on::before { content: "M"; }
+.rpr-c--s.is-on::before { content: "S"; }
+
+/* record: crimson with a white ring; play: green with a white triangle */
+.rpr-c--rec.is-on, .rpr-c--play.is-on { box-shadow: none; }
+.rpr-c--rec.is-on {
+  background: radial-gradient(circle, #bf0030 0 22%, #fff 23% 38%, #bf0030 39%);
+}
+.rpr-c--play.is-on { background: #00a870; }
+.rpr-c--play.is-on::before {
+  content: "";
+  position: absolute;
+  left: 38%;
+  top: 29%;
+  width: 34%;
+  height: 42%;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* mute: the speaker turns red */
+.rpr-c--spk.is-on, .rpr-c--spk-mix.is-on { box-shadow: none; background: url("../img/daw/spk-red.png") 0 0 / 100% 100% no-repeat; }
+.rpr-c--spk-mix.is-on { background-image: url("../img/daw/spk-red-mix.png"); }
+
+/* knobs: the body stands still, the pointer turns */
 .rpr-c--k {
-  background: var(--img) calc(var(--x) * -1 * var(--px)) calc(var(--y) * -1 * var(--px)) / calc(var(--iw) * var(--px)) calc(var(--ih) * var(--px)) no-repeat;
-  transform: rotate(calc(var(--a, 0) * 1deg));
+  background: var(--img) 0 0 / 100% 100% no-repeat;
   cursor: ns-resize;
+}
+.rpr-c--k::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(3.2 * var(--px));
+  height: calc(3.2 * var(--px));
+  margin: calc(-1.6 * var(--px)) 0 0 calc(-1.6 * var(--px));
+  border-radius: 50%;
+  background: #050505;
+  box-shadow: 0 calc(1 * var(--px)) 0 rgba(255, 255, 255, 0.35);
+  transform: rotate(calc(var(--a, 0) * 1deg)) translateY(calc(var(--r) * -1 * var(--px)));
+}
+.rpr-c--k-vol::before {                      /* the value arc of the volume knob */
+  content: "";
+  position: absolute;
+  inset: calc(2.5 * var(--px));
+  border-radius: 50%;
+  background: conic-gradient(from 225deg, rgba(10, 10, 10, 0.85) 0 calc((var(--a, 0) + 135) * 1deg), transparent 0);
+  -webkit-mask: radial-gradient(circle, transparent 0 calc(6.3 * var(--px)), #000 calc(6.4 * var(--px)) calc(8.6 * var(--px)), transparent calc(8.7 * var(--px)));
+  mask: radial-gradient(circle, transparent 0 calc(6.3 * var(--px)), #000 calc(6.4 * var(--px)) calc(8.6 * var(--px)), transparent calc(8.7 * var(--px)));
+}
+.rpr-c--k-rate::after {                      /* the rate knob has a line, not a dot */
+  width: calc(1.6 * var(--px));
+  height: calc(13 * var(--px));
+  margin: calc(-13 * var(--px)) 0 0 calc(-0.8 * var(--px));
+  border-radius: 0;
+  background: #b0b0b0;
+  box-shadow: none;
+  transform-origin: 50% 100%;
+  transform: rotate(calc(var(--a, 0) * 1deg));
 }
 .rpr-c--f {
   background: var(--img) 0 0 / 100% 100% no-repeat;
   transform: translateY(calc(var(--o, 0) * var(--px)));
   cursor: ns-resize;
 }
-.rpr-c--k.is-down, .rpr-c--f.is-down { filter: brightness(1.15); }
+.rpr-c--k.is-down, .rpr-c--f.is-down { filter: brightness(1.12); }
+
+/* the running clock in the transport */
+.rpr__clock {
+  display: flex;
+  align-items: center;
+  cursor: default;
+  font: 700 calc(29 * var(--px))/1 "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  letter-spacing: calc(-0.4 * var(--px));
+  color: #b0b0b0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 
 /* The program frame sits a little in the dark; the clips stay bright and
    glow from underneath (a black glow in the layer below them). */

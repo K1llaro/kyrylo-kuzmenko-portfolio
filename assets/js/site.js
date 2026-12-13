@@ -332,41 +332,55 @@
       if (box) box.addEventListener("scroll", function () { box.scrollTop = 0; box.scrollLeft = 0; });
     });
 
-    /* Toy controls: every button in the frame can be pressed (and stays lit
-       until pressed again), the knobs turn and the faders slide. They do
-       nothing else. Positions are screenshot pixels inside each picture. */
-    var KNOB = 1.6;
-    var toy = function (host, spec) {
-      if (!host) return;
+    /* Toy controls over the crops. Toggles stay on until pressed again (M red,
+       S yellow, record crimson, play green, mute turns the speaker red);
+       the other buttons only flash. Knobs keep their shading still and turn
+       only their pointer; faders slide. Drag knobs and faders up and down;
+       a double click resets them. Nothing else happens: they are toys.
+       Positions are screenshot pixels inside each picture. */
+    var IMG = new URL("./assets/img/daw/", document.baseURI).href;
+    var make = function (host, cls, x, y, w, h) {
       var el = document.createElement("span");
-      el.className = "rpr-c rpr-c--" + spec.t + (spec.k ? " rpr-c--" + spec.k : "");
-      el.style.setProperty("--x", spec.x);
-      el.style.setProperty("--y", spec.y);
-      el.style.setProperty("--w", spec.w);
-      el.style.setProperty("--h", spec.h);
-      if (spec.img) {
-        el.style.setProperty("--img", "url(" + spec.img + ")");
-        el.style.setProperty("--iw", spec.iw);
-        el.style.setProperty("--ih", spec.ih);
-      }
+      el.className = "rpr-c " + cls;
+      el.style.setProperty("--x", x);
+      el.style.setProperty("--y", y);
+      el.style.setProperty("--w", w);
+      el.style.setProperty("--h", h);
       host.appendChild(el);
-
-      if (spec.t === "b") {
-        el.addEventListener("pointerdown", function () { el.classList.add("is-down"); });
-        ["pointerup", "pointerleave", "pointercancel"].forEach(function (n) {
-          el.addEventListener(n, function () { el.classList.remove("is-down"); });
-        });
-        el.addEventListener("click", function () { el.classList.toggle("is-on"); });
-        return;
-      }
-
-      /* knobs and faders: drag up and down; a double click resets */
+      return el;
+    };
+    var press = function (el) {
+      el.addEventListener("pointerdown", function () { el.classList.add("is-down"); });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(function (n) {
+        el.addEventListener(n, function () { el.classList.remove("is-down"); });
+      });
+    };
+    /* a toggle: kind is "", "m", "s", "rec", "play", "spk" */
+    var tog = function (host, x, y, w, h, kind, round) {
+      if (!host) return;
+      var el = make(host, "rpr-c--b" + (kind ? " rpr-c--" + kind : "") + (round ? " is-round" : ""), x, y, w, h);
+      press(el);
+      el.addEventListener("click", function () { el.classList.toggle("is-on"); });
+    };
+    /* a momentary button: it lights for a moment and does nothing */
+    var tap = function (host, x, y, w, h, round) {
+      if (!host) return;
+      var el = make(host, "rpr-c--b rpr-c--tap" + (round ? " is-round" : ""), x, y, w, h);
+      var timer = 0;
+      press(el);
+      el.addEventListener("click", function () {
+        el.classList.add("is-flash");
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function () { el.classList.remove("is-flash"); }, 160);
+      });
+    };
+    var drag = function (el, prop, min, max, per) {
       var val = 0;
       var start = 0;
       var from = 0;
       var set = function (v) {
-        val = Math.max(spec.min, Math.min(spec.max, v));
-        el.style.setProperty(spec.t === "k" ? "--a" : "--o", val.toFixed(1));
+        val = Math.max(min, Math.min(max, v));
+        el.style.setProperty(prop, val.toFixed(1));
       };
       el.addEventListener("pointerdown", function (event) {
         event.preventDefault();
@@ -377,9 +391,7 @@
       });
       el.addEventListener("pointermove", function (event) {
         if (!el.hasPointerCapture(event.pointerId)) return;
-        var dy = event.clientY - start;
-        if (spec.t === "k") set(from - dy * KNOB);
-        else set(from + dy / (parseFloat(getComputedStyle(rpr.querySelector(".rpr__frame")).width) / 1920));
+        set(from + per(event.clientY - start));
       });
       var end = function () { el.classList.remove("is-down"); };
       el.addEventListener("pointerup", end);
@@ -387,70 +399,103 @@
       el.addEventListener("dblclick", function () { set(0); });
       set(0);
     };
-
-    var btn = function (host, x, y, w, h, k) { toy(host, { t: "b", x: x, y: y, w: w, h: h, k: k }); };
-    var knob = function (host, cx, cy, r, img, iw, ih) {
-      toy(host, { t: "k", x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, img: img, iw: iw, ih: ih, min: -140, max: 140 });
+    /* a knob: the body picture has no pointer; the pointer is drawn on top and turns */
+    var knob = function (host, x, y, w, h, img, kind, reach) {
+      if (!host) return;
+      var el = make(host, "rpr-c--k rpr-c--k-" + kind, x, y, w, h);
+      el.style.setProperty("--img", "url(" + IMG + img + ")");
+      el.style.setProperty("--r", reach);
+      drag(el, "--a", -135, 135, function (dy) { return -dy * 1.6; });
     };
     var fader = function (host, x, y, w, h, img, min, max) {
-      toy(host, { t: "f", x: x, y: y, w: w, h: h, img: img, iw: w, ih: h, min: min, max: max });
+      if (!host) return;
+      var el = make(host, "rpr-c--f", x, y, w, h);
+      el.style.setProperty("--img", "url(" + IMG + img + ")");
+      drag(el, "--o", min, max, function (dy) {
+        var frame = $(".rpr__frame", rpr);
+        return dy / ((frame ? frame.clientWidth : 1920) / 1920);
+      });
     };
-    var IMG = new URL("./assets/img/daw/", document.baseURI).href;
 
-    /* toolbar */
+    /* toolbar: sixteen buttons that only flash */
     var tTop = $(".rpr__top", rpr);
-    [13, 40, 70, 99, 128, 160, 189, 219].forEach(function (x) { btn(tTop, x, 18, 26, 26); });
-    [7, 37, 67, 97, 127, 157, 187, 217].forEach(function (x) { btn(tTop, x, 47, 28, 28); });
+    [13, 40, 70, 99, 128, 160, 189, 219].forEach(function (x) { tap(tTop, x, 18, 26, 26); });
+    [7, 37, 67, 97, 127, 157, 187, 217].forEach(function (x) { tap(tTop, x, 47, 28, 28); });
 
     /* track panels (rows are 89 px tall) */
     panels.forEach(function (row) {
-      btn(row, 30, 6, 21, 21, "rec");
-      btn(row, 53, 7, 13, 19);
-      knob(row, 229, 16, 11, IMG + "panel.png", 451, 89);
-      btn(row, 302, 6, 19, 20, "m");
-      btn(row, 322, 6, 19, 20, "s");
-      btn(row, 346, 6, 31, 20);
-      btn(row, 29, 32, 20, 20);
-      btn(row, 49, 32, 15, 20);
-      knob(row, 118, 43, 11, IMG + "panel.png", 451, 89);
-      btn(row, 134, 33, 19, 19);
-      btn(row, 153, 33, 58, 19);
-      btn(row, 216, 33, 42, 19);
-      btn(row, 264, 32, 41, 20);
-      btn(row, 307, 34, 18, 18, "round");
+      tog(row, 30, 6, 20, 20, "rec", true);
+      tog(row, 52, 6, 16, 20, "spk");
+      knob(row, 216, 3, 25, 25, "knob-vol.png", "vol", 7.6);
+      tog(row, 302, 7, 19, 20, "m");
+      tog(row, 321, 7, 19, 20, "s");
+      tap(row, 346, 6, 31, 20);
+      tap(row, 29, 32, 20, 20);
+      tap(row, 49, 32, 15, 20);
+      knob(row, 105, 30, 26, 26, "knob-pan.png", "pan", 6.6);
+      tog(row, 134, 33, 19, 19, "");
+      tap(row, 153, 33, 58, 19);
+      tap(row, 216, 33, 42, 19);
+      tap(row, 264, 32, 41, 20);
+      tog(row, 310, 35, 16, 16, "", true);
     });
 
     /* transport, play rate and the mixer (the bottom picture starts at y 629) */
     var tBot = $(".rpr__bot", rpr);
     var Y = 629;
-    [[8, 26, ""], [36, 25, ""], [64, 29, "rec"], [95, 28, ""], [124, 25, ""], [155, 27, ""], [182, 27, ""]].forEach(function (b) {
-      btn(tBot, b[0], 655 - Y, b[1], 30, (b[2] ? b[2] + " " : "") + "round");
-    });
-    btn(tBot, 1757, 664 - Y, 54, 17);
-    btn(tBot, 1734, 651 - Y, 13, 15);
-    btn(tBot, 1734, 669 - Y, 13, 16);
-    knob(tBot, 1836, 667 - Y, 16, IMG + "bottom.png", 1920, 318);
+    tap(tBot, 9, 657 - Y, 23, 24, true);
+    tap(tBot, 37, 657 - Y, 23, 24, true);
+    tog(tBot, 66, 657 - Y, 26, 26, "rec", true);
+    tog(tBot, 96, 657 - Y, 26, 26, "play", true);
+    tog(tBot, 125, 657 - Y, 23, 24, "", true);
+    tap(tBot, 156, 657 - Y, 24, 24, true);
+    tap(tBot, 183, 657 - Y, 24, 24, true);
+    tap(tBot, 1757, 664 - Y, 54, 17);
+    tap(tBot, 1734, 651 - Y, 13, 15);
+    tap(tBot, 1734, 669 - Y, 13, 16);
+    knob(tBot, 1818, 651 - Y, 34, 34, "knob-rate.png", "rate", 0);
 
-    knob(tBot, 50, 718 - Y, 10, IMG + "bottom.png", 1920, 318);
-    [[697, 16, ""], [733, 16, "m"], [752, 16, "s"], [780, 18, ""], [818, 16, ""], [834, 17, ""], [860, 17, ""], [898, 17, ""]].forEach(function (b) {
-      btn(tBot, 106, b[0] - Y, 21, b[1], b[2]);
-    });
-    fader(tBot, 75, 796 - Y, 26, 46, IMG + "cap-master.png", -34, 96);
+    knob(tBot, 37, 707 - Y, 26, 26, "knob-master.png", "pan", 6.6);
+    tap(tBot, 106, 697 - Y, 21, 16);
+    tog(tBot, 106, 733 - Y, 21, 16, "m");
+    tog(tBot, 106, 752 - Y, 21, 16, "s");
+    [780, 818, 834, 860, 898].forEach(function (y) { tap(tBot, 106, y - Y, 21, y === 834 ? 17 : 17); });
+    fader(tBot, 75, 796 - Y, 26, 46, "cap-master.png", -34, 96);
 
     for (var st = 0; st < 20; st += 1) {
       var dx = 88 * st;
-      knob(tBot, 176 + dx, 705 - Y, 10, IMG + "bottom.png", 1920, 318);
-      btn(tBot, 195 + dx, 727 - Y, 19, 17, "m");
-      btn(tBot, 195 + dx, 746 - Y, 19, 18, "s");
-      btn(tBot, 195 + dx, 772 - Y, 19, 19);
-      btn(tBot, 195 + dx, 801 - Y, 19, 21);
-      btn(tBot, 195 + dx, 822 - Y, 19, 15);
-      btn(tBot, 195 + dx, 844 - Y, 19, 18);
-      btn(tBot, 196 + dx, 874 - Y, 17, 17, "round");
-      btn(tBot, 163 + dx, 873 - Y, 24, 24, "rec round");
-      btn(tBot, 143 + dx, 876 - Y, 12, 18);
-      fader(tBot, 162 + dx, 754 - Y, 27, 46, IMG + "cap.png", -32, 76);
+      knob(tBot, 163 + dx, 692 - Y, 26, 26, "knob-mix.png", "pan", 6.6);
+      tog(tBot, 194 + dx, 727 - Y, 20, 19, "m");
+      tog(tBot, 194 + dx, 746 - Y, 20, 18, "s");
+      tap(tBot, 195 + dx, 772 - Y, 19, 19);
+      tap(tBot, 195 + dx, 801 - Y, 19, 21);
+      tap(tBot, 195 + dx, 822 - Y, 19, 15);
+      tap(tBot, 195 + dx, 844 - Y, 19, 18);
+      tog(tBot, 197 + dx, 871 - Y, 15, 15, "", true);
+      tog(tBot, 165 + dx, 877 - Y, 20, 20, "rec", true);
+      tog(tBot, 141 + dx, 876 - Y, 14, 20, "spk-mix");
+      fader(tBot, 162 + dx, 754 - Y, 27, 46, "cap.png", -32, 76);
     }
+
+    /* The clock counts from the moment the page opened: bars.beats.hundredths
+       at 120 BPM in 4/4 (one beat is half a second), then minutes:seconds. */
+    var clock = tBot ? make(tBot, "rpr__clock", 220, 655 - Y, 210, 31) : null;
+    var clock0 = window.performance ? performance.now() : Date.now();
+    var pad = function (n, len) { n = String(n); while (n.length < len) n = "0" + n; return n; };
+    var clockDraw = function () {
+      if (!clock) return;
+      var t = ((window.performance ? performance.now() : Date.now()) - clock0) / 1000;
+      var beats = t * 2;
+      var bar = Math.floor(beats / 4) + 1;
+      var beat = Math.floor(beats % 4) + 1;
+      var hund = Math.floor((beats % 1) * 100);
+      var ms = Math.floor(t * 1000);
+      var text = bar + "." + beat + "." + pad(hund, 2) + " / " +
+                 Math.floor(ms / 60000) + ":" + pad(Math.floor(ms / 1000) % 60, 2) + "." + pad(ms % 1000, 3);
+      clock.setAttribute("data-t", text);
+    };
+    clockDraw();
+    window.setInterval(clockDraw, 50);
 
     rprMeasure();
     window.addEventListener("scroll", rprQueue, { passive: true });
