@@ -208,65 +208,61 @@
   }
 
   /* ---------------- intro window ---------------- */
-  /* On wide screens the DAW window holds still under the bar while the page
-     scrolls past it, and the clips ride in from the sides of the track lanes.
-     Lanes 1, 3, 5 move left, lanes 2, 4, 6 move right. The first set of clips
-     comes in one after another, holds, then the second set pushes it out the
-     other side and stays. Positions are in cqw of the frame. */
+  /* On wide screens the DAW window fills the screen under the bar and holds
+     still while the page scrolls. The page scroll drives the track list inside
+     it, like the program's own scroll bar: panels, lanes and clips move up
+     together, the thumb follows, and the track in the middle of the view is
+     the selected one. Sizes are in screenshot pixels (1920 px wide shot). */
   var rpr = $("#about .rpr");
 
   if (rpr) {
-    var BAR = 5.234;
-    var ARR = 75.47;
-    var clips = $$(".rpr__clip", rpr).map(function (el) {
-      var c = {
-        el: el,
-        lane: (parseInt(el.getAttribute("data-lane"), 10) || 1) - 1,
-        page: el.getAttribute("data-page"),
-        x: parseFloat(el.getAttribute("data-x")) || 0,
-        w: parseFloat(el.getAttribute("data-w")) || 40
-      };
-      el.style.setProperty("--l", c.lane);
-      el.style.setProperty("--x", c.x);
-      el.style.setProperty("--w", c.w);
-      var left = c.x * BAR + 0.1;
-      var fromRight = ARR - left + 2;
-      var fromLeft = -(left + c.w + 2);
-      var goesLeft = c.lane % 2 === 0;
-      c.enter = goesLeft ? fromRight : fromLeft;
-      c.exit = goesLeft ? fromLeft : fromRight;
-      return c;
+    var TRACK = 89;
+    var clips = $$(".rpr__clip", rpr);
+    var panels = $$(".rpr__pn", rpr);
+    clips.forEach(function (el) {
+      el.style.setProperty("--l", (parseInt(el.getAttribute("data-lane"), 10) || 1) - 1);
+      el.style.setProperty("--x", parseFloat(el.getAttribute("data-x")) || 0);
+      el.style.setProperty("--w", parseFloat(el.getAttribute("data-w")) || 40);
     });
+    rpr.style.setProperty("--rpr-n", panels.length);
+    var rprVs = $(".rpr__vs", rpr);
+    var rprStatus = $(".rpr__status", rpr);
     var rprBar = $(".hud");
     var rprMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     var rprLive = false;
     var rprTop = 0;
     var rprRun = 0;
+    var rprMax = 0;
+    var rprScale = 1;
+    var rprView = 0;
+    var rprSel = -1;
     var rprTick = 0;
-
-    var ease = function (t) {
-      t = t < 0 ? 0 : t > 1 ? 1 : t;
-      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    };
+    var SLOW = 1.7;
 
     var rprDraw = function () {
       rprTick = 0;
       if (rprBar && rprLive && rprBar.offsetHeight !== rprTop) { rprMeasure(); return; }
       if (!rprLive) return;
-      var p = (rprTop - rpr.getBoundingClientRect().top) / rprRun;
-      p = p < 0 ? 0 : p > 1 ? 1 : p;
-      rpr.style.setProperty("--p", p.toFixed(4));
-      clips.forEach(function (c) {
-        var swap = ease((p - 0.47 - 0.05 * c.lane) / 0.12);
-        var dx;
-        if (c.page === "a") {
-          var come = ease((p - 0.02 - 0.05 * c.lane) / 0.12);
-          dx = c.enter * (1 - come) + c.exit * swap;
-        } else {
-          dx = c.enter * (1 - swap);
+      var y = (rprTop - rpr.getBoundingClientRect().top) / SLOW;
+      y = y < 0 ? 0 : y > rprMax ? rprMax : y;
+      rpr.style.setProperty("--rpr-y", y.toFixed(1));
+      var cap = 82 * rprScale;
+      var track = (rprVs ? rprVs.clientHeight : 0) - cap;
+      var content = panels.length * TRACK * rprScale;
+      var th = Math.max(24, track * Math.min(1, rprView / content));
+      rpr.style.setProperty("--rpr-th", th.toFixed(1) + "px");
+      rpr.style.setProperty("--rpr-tt", (rprMax ? (track - th) * y / rprMax : 0).toFixed(1) + "px");
+      var sel = Math.min(panels.length - 1, Math.floor((y + rprView / 2) / (TRACK * rprScale)));
+      if (sel !== rprSel) {
+        if (panels[rprSel]) panels[rprSel].classList.remove("is-sel");
+        rprSel = sel;
+        panels[sel].classList.add("is-sel");
+        rpr.style.setProperty("--rpr-sel", sel);
+        if (rprStatus) {
+          var name = panels[sel].querySelector("b");
+          rprStatus.setAttribute("data-t", "Track " + (sel + 1) + ": " + (name ? name.getAttribute("data-t") : ""));
         }
-        c.el.style.setProperty("--dx", dx.toFixed(3));
-      });
+      }
     };
 
     var rprQueue = function () {
@@ -275,33 +271,41 @@
 
     var rprMeasure = function () {
       var vw = document.documentElement.clientWidth;
-      var vh = window.innerHeight;
       rprTop = rprBar ? rprBar.offsetHeight : 0;
-      var avail = vh - rprTop;
-      var fw = Math.min(vw, Math.floor((avail - 12) * 1920 / 1027));
-      rprRun = Math.round(Math.max(1500, vh * 2.4));
-      rprLive = !rprMotion.matches && fw >= 1040;
+      var avail = window.innerHeight - rprTop;
+      rprScale = vw / 1920;
+      rprView = avail - (97 + 318) * rprScale;
+      rprLive = !rprMotion.matches && vw >= 1040 && rprView >= 2.2 * TRACK * rprScale;
+      rprMax = Math.max(0, panels.length * TRACK * rprScale - rprView);
+      rprRun = Math.round(rprMax * SLOW + window.innerHeight * 0.35);
       rpr.classList.toggle("is-live", rprLive);
       rpr.style.setProperty("--rpr-top", rprTop + "px");
       rpr.style.setProperty("--rpr-avail", avail + "px");
-      rpr.style.setProperty("--rpr-fw", fw + "px");
       rpr.style.setProperty("--rpr-run", rprRun + "px");
-      if (!rprLive) clips.forEach(function (c) { c.el.style.removeProperty("--dx"); });
+      if (!rprLive) {
+        rpr.style.removeProperty("--rpr-y");
+        if (panels[rprSel]) panels[rprSel].classList.remove("is-sel");
+        rprSel = -1;
+      }
       rprDraw();
     };
 
-    /* Keyboard focus on a clip that is still off stage: jump to where it rests. */
+    /* Keyboard focus on a clip below the view: scroll the page until its track shows. */
     rpr.addEventListener("focusin", function (event) {
-      if (!rprLive || !event.target.closest(".rpr__clip[data-page='b']")) return;
-      var p = (rprTop - rpr.getBoundingClientRect().top) / rprRun;
-      if (p >= 0.86) return;
-      var y = rpr.getBoundingClientRect().top + (window.pageYOffset || 0) - rprTop + rprRun * 0.92;
-      window.scrollTo(0, Math.round(y));
+      var clip = event.target.closest(".rpr__clip");
+      if (!rprLive || !clip) return;
+      var lane = (parseInt(clip.getAttribute("data-lane"), 10) || 1) - 1;
+      var want = Math.min(rprMax, Math.max(0, (lane + 1) * TRACK * rprScale - rprView));
+      var y = rpr.getBoundingClientRect().top + (window.pageYOffset || 0) - rprTop + want * SLOW;
+      var now = (rprTop - rpr.getBoundingClientRect().top) / SLOW;
+      if (Math.abs(now - want) > 2 && (lane + 1) * TRACK * rprScale > now + rprView) window.scrollTo(0, Math.round(y));
     });
 
-    /* The lanes never scroll sideways on their own (focus, find in page). */
-    var rprArr = $(".rpr__arr", rpr);
-    if (rprArr) rprArr.addEventListener("scroll", function () { rprArr.scrollLeft = 0; });
+    /* The lanes never scroll on their own (focus, find in page). */
+    [".rpr__arr", ".rpr__panels"].forEach(function (sel) {
+      var box = $(sel, rpr);
+      if (box) box.addEventListener("scroll", function () { box.scrollTop = 0; box.scrollLeft = 0; });
+    });
 
     rprMeasure();
     window.addEventListener("scroll", rprQueue, { passive: true });
@@ -1080,16 +1084,24 @@
     var probe = hudEl.getBoundingClientRect().bottom - 1;
 
     var dark = true;
+    var daw = false;
     for (var i = 0; i < toneBands.length; i += 1) {
       var r = toneBands[i].getBoundingClientRect();
       if (r.top <= probe && r.bottom > probe) {
         dark = !toneBands[i].classList.contains("sec--light") &&
                !toneBands[i].classList.contains("foot--light");
+        /* Over the DAW window the bar turns into the program's menu bar. */
+        var win = toneBands[i].querySelector(".rpr");
+        if (win) {
+          var w = win.getBoundingClientRect();
+          daw = w.top <= probe + 2 && w.bottom > probe;
+        }
         break;
       }
     }
 
-    hudEl.classList.toggle("hud--light", dark);
+    hudEl.classList.toggle("hud--light", dark && !daw);
+    hudEl.classList.toggle("hud--daw", daw);
   };
 
   var toneUpdate = function () {
@@ -1097,6 +1109,7 @@
     if (hudOpen) {
       toneReady = false;
       hudEl.classList.remove("hud--light");
+      hudEl.classList.remove("hud--daw");
       return;
     }
     if (toneReady) toneNow();

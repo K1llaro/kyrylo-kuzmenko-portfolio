@@ -2182,16 +2182,18 @@ html.menu-open { overflow: hidden; }
 
 /* ============================================================
    24. Intro window
-   The About slide is a DAW window: one picture of the whole program
-   frame (assets/img/daw/frame.png, a visual homage with the logo and
-   product name removed). Its track lanes are empty. The clips hold
+   The About slide is a DAW window that fills the screen, a visual
+   homage with no logo or product name. Its frame is built from crops
+   of a screenshot (assets/img/daw): the toolbar and ruler on top, the
+   track panels on the left, the lanes, the scroll bar, the transport
+   and mixer at the bottom. Every track holds one clip with part of
    the About text. On wide screens (.is-live, set by site.js) the
-   window stays in place while the page scrolls, and the clips slide
-   in from the sides under the frame, one after another. Elsewhere,
-   in print and with reduced motion, the clips are plain blocks in
-   reading order under the picture. Sizes inside the frame are in cqw,
-   so the clips scale with the picture (1cqw = 19.2px of the 1920px
-   screenshot).
+   window stays in place under the bar while the page scrolls, and the
+   track list scrolls inside it like the real program: the clips sit
+   still on their tracks. Elsewhere, in print and with reduced motion,
+   the clips are plain blocks in reading order. Sizes inside the
+   window are in screenshot pixels: --px is one of them (the shot is
+   1920 px wide), so the window always spans the full page width.
    ============================================================ */
 .hero:has(.rpr) { overflow: clip; }
 
@@ -2202,51 +2204,57 @@ html.menu-open { overflow: hidden; }
 
 .rpr {
   --ui: "Segoe UI", "Selawik", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --lane: #424242;
   --clip: #818989;
   --clip-org: #e98654;
   position: relative;
   width: 100%;
   margin-top: 8px;
   scroll-margin-top: var(--hud-h);
-  background: #000;
+  background: #333;
   color: #111;
 }
 
 .rpr [data-t]::before { content: attr(data-t); }
 
 .rpr__frame {
+  --px: calc(100cqw / 1920);
   position: relative;
   container-type: inline-size;
   width: 100%;
-  margin: 0 auto;
-  padding-top: 53.49%;                       /* 1027 / 1920: the picture */
-  background: #333 url("../img/daw/frame.png") 0 0 / 100% auto no-repeat;
 }
 
-.rpr__cap {
+.rpr__top {
+  height: calc(97 * var(--px));
+  background: url("../img/daw/top.png") 0 0 / 100% 100% no-repeat;
+}
+
+.rpr__bot {
+  position: relative;
+  height: calc(318 * var(--px));
+  background: url("../img/daw/bottom.png") 0 0 / 100% 100% no-repeat;
+}
+
+.rpr__status {
   position: absolute;
   top: 0;
-  left: 0.6cqw;
-  height: 1.354cqw;
+  left: calc(3 * var(--px));
+  height: calc(19 * var(--px));
   display: flex;
   align-items: center;
-  font: 400 0.72cqw/1 var(--ui);
-  color: #fff;
+  font: 400 calc(12.5 * var(--px))/1 var(--ui);
+  color: #a9a9a9;
   white-space: nowrap;
 }
 
-.rpr__play { display: none; }
+/* Fallback: no panels, no scroll bar; the clips stack under the toolbar. */
+.rpr__panels, .rpr__vs, .rpr__hl { display: none; }
 
-/* Fallback: the clips are blocks under the picture. */
 .rpr__arr {
-  display: grid;
-  gap: 14px;
   padding: 18px clamp(12px, 3vw, 40px) 24px;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 99px, #2c2c2c 99px 100px),
-    var(--lane);
+  background: #424242 url("../img/daw/lanes.png") 0 0 / 100% auto repeat-y;
 }
+
+.rpr__lanes { display: grid; gap: 14px; }
 
 .rpr__clip { position: relative; }
 
@@ -2317,7 +2325,7 @@ html.menu-open { overflow: hidden; }
 .rpr__btn:hover { filter: brightness(1.08); }
 .rpr__btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-/* ---- Live: the window holds still, the clips ride in. ---- */
+/* ---- Live: the window fills the screen, the track list scrolls inside it. ---- */
 @media screen {
   .rpr.is-live { height: calc(var(--rpr-avail) + var(--rpr-run)); }
 
@@ -2325,83 +2333,192 @@ html.menu-open { overflow: hidden; }
     position: sticky;
     top: var(--rpr-top);
     height: var(--rpr-avail);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    overflow: hidden;
   }
 
-  .rpr.is-live .rpr__frame { width: var(--rpr-fw); padding-top: 0; aspect-ratio: 1920 / 1027; }
+  .rpr.is-live .rpr__frame {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .rpr.is-live .rpr__top, .rpr.is-live .rpr__bot { flex: none; }
+
+  .rpr.is-live .rpr__mid {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: calc(451 * var(--px)) calc(1449 * var(--px)) minmax(0, 1fr);
+    background: #333;
+  }
+
+  .rpr.is-live .rpr__panels,
+  .rpr.is-live .rpr__arr { position: relative; overflow: hidden; }
+
+  .rpr.is-live .rpr__panels { display: block; }
+
+  .rpr.is-live .rpr__plist,
+  .rpr.is-live .rpr__lanes {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    transform: translateY(calc(var(--rpr-y, 0) * -1px));
+    will-change: transform;
+  }
+
+  .rpr.is-live .rpr__pn {
+    position: relative;
+    display: block;
+    height: calc(89 * var(--px));
+    background: url("../img/daw/panel.png") 0 0 / 100% 100% no-repeat;
+  }
+  .rpr.is-live .rpr__pn--fx { background-image: url("../img/daw/panel-fx.png"); }
+
+  .rpr.is-live .rpr__pn i,
+  .rpr.is-live .rpr__pn b {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    font: 400 calc(12 * var(--px))/1 var(--ui);
+    font-style: normal;
+    white-space: nowrap;
+  }
+  .rpr.is-live .rpr__pn i {                  /* the track number */
+    top: calc(37 * var(--px));
+    left: 0;
+    width: calc(21 * var(--px));
+    height: calc(14 * var(--px));
+    justify-content: center;
+    color: #d8d8d8;
+  }
+  .rpr.is-live .rpr__pn b {                  /* the name field */
+    top: calc(8 * var(--px));
+    left: calc(68 * var(--px));
+    height: calc(16 * var(--px));
+    font-size: calc(13 * var(--px));
+    color: #cfcfcf;
+  }
+  .rpr.is-live .rpr__pn.is-sel b {
+    left: calc(64 * var(--px));
+    width: calc(152 * var(--px));
+    padding-left: calc(4 * var(--px));
+    background: #cacaca;
+    color: #262626;
+  }
 
   .rpr.is-live .rpr__arr {
-    position: absolute;
-    left: 23.49cqw;                          /* x 451 */
-    top: 7.708cqw;                           /* y 148 */
-    width: 75.47cqw;                         /* to x 1900 */
-    height: 27.71cqw;                        /* to y 680 */
-    display: block;
     padding: 0;
-    overflow: hidden;
-    background: none;
+    background: #424242 url("../img/daw/lanes.png") 0 calc(var(--rpr-y, 0) * -1px) / 100% calc(178 * var(--px)) repeat-y;
+  }
+
+  .rpr.is-live .rpr__lanes { display: block; height: calc(var(--rpr-n, 12) * 89 * var(--px)); }
+
+  .rpr.is-live .rpr__hl {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--rpr-sel, 0) * 89 * var(--px));
+    height: calc(89 * var(--px));
+    background: rgba(255, 255, 255, 0.07);
+    pointer-events: none;
   }
 
   .rpr.is-live .rpr__clip {
     position: absolute;
-    top: calc(var(--l, 0) * 4.635cqw);
-    left: calc(var(--x, 0) * 5.234cqw + 0.1cqw);
+    top: calc((var(--l, 0) * 89 + 2) * var(--px));
+    left: calc((var(--x, 0) * 103 + 2) * var(--px));
     width: calc(var(--w, 40) * 1cqw);
-    transform: translateX(calc(var(--dx, 200) * 1cqw));
-    will-change: transform;
   }
 
   .rpr.is-live .rpr__lbl {
-    gap: 0.3cqw;
-    height: 0.78cqw;
-    font-size: 0.66cqw;
+    gap: calc(6 * var(--px));
+    height: calc(15 * var(--px));
+    font-size: calc(12.5 * var(--px));
   }
-  .rpr.is-live .rpr__lbl::after { width: 2.865cqw; height: 0.78cqw; }
+  .rpr.is-live .rpr__lbl::after { width: calc(55 * var(--px)); height: calc(15 * var(--px)); }
 
   .rpr.is-live .rpr__txt {
-    height: 3.594cqw;
-    padding: 0.42cqw 0.8cqw 0;
+    height: calc(69 * var(--px));
+    padding: calc(8 * var(--px)) calc(15 * var(--px)) 0;
     overflow: hidden;
-    font-size: 1.15cqw;
+    font-size: calc(22 * var(--px));
     line-height: 1.25;
   }
 
-  .rpr.is-live .rpr__hey { font-size: 2.7cqw; line-height: 1.12; }
+  .rpr.is-live .rpr__hey { font-size: calc(52 * var(--px)); line-height: 1.12; }
 
   .rpr.is-live .rpr__dl {
     grid-auto-flow: column;
-    grid-auto-columns: auto;
     justify-content: start;
-    gap: 0 2.2cqw;
+    gap: 0 calc(42 * var(--px));
   }
-  .rpr.is-live .rpr__dl dt { font-size: 0.66cqw; line-height: 1.4; }
-  .rpr.is-live .rpr__dl dd { margin: 0.12cqw 0 0; font-size: 1.05cqw; line-height: 1.25; }
+  .rpr.is-live .rpr__dl dt { font-size: calc(12.5 * var(--px)); line-height: 1.4; }
+  .rpr.is-live .rpr__dl dd { margin: calc(2 * var(--px)) 0 0; font-size: calc(20 * var(--px)); line-height: 1.25; }
 
-  .rpr.is-live .rpr__links { gap: 0.6cqw; padding-top: 0.55cqw; }
-  .rpr.is-live .rpr__btn { padding: 0.32cqw 0.95cqw; font-size: 0.95cqw; }
+  .rpr.is-live .rpr__links { gap: calc(12 * var(--px)); padding-top: calc(10 * var(--px)); }
+  .rpr.is-live .rpr__btn { padding: calc(6 * var(--px)) calc(18 * var(--px)); font-size: calc(18 * var(--px)); }
 
-  /* the play cursor runs across the arrange view as the page scrolls */
-  .rpr.is-live .rpr__play {
+  /* the scroll bar: two end caps from the shot, a thumb drawn here */
+  .rpr.is-live .rpr__vs {
     display: block;
+    position: relative;
+    background:
+      url("../img/daw/vs-top.png") 0 0 / 100% calc(23 * var(--px)) no-repeat,
+      url("../img/daw/vs-bottom.png") 0 100% / 100% calc(59 * var(--px)) no-repeat,
+      #333;
+  }
+  .rpr.is-live .rpr__thumb {
     position: absolute;
-    z-index: 2;
-    top: 5.0cqw;
-    left: calc(23.49cqw + var(--p, 0) * 75.4cqw);
-    width: max(1px, 0.06cqw);
-    height: 30.42cqw;
-    background: #e6f2ef;
-    pointer-events: none;
+    left: calc(3 * var(--px));
+    right: calc(3 * var(--px));
+    top: calc(23 * var(--px) + var(--rpr-tt, 0px));
+    height: var(--rpr-th, 40px);
+    border: 1px solid #1a1a1a;
+    border-radius: calc(3 * var(--px));
+    background: #595959;
   }
 }
 
 @media (min-resolution: 2dppx) {
-  .rpr__frame, .rpr__lbl::after { image-rendering: pixelated; }
+  .rpr__top, .rpr__bot, .rpr__pn, .rpr__arr, .rpr__vs, .rpr__lbl::after { image-rendering: pixelated; }
 }
 
 @media (forced-colors: active) {
   .rpr__txt, .rpr__btn { border: 1px solid CanvasText; }
+}
+
+/* ---- The bar over the DAW window takes the program's look. ---- */
+.hud__daw { display: none; }
+
+.hud--daw {
+  background: #333;
+  border-bottom-color: #121212;
+  color: #d4d4d4;
+}
+.hud--daw .hud__daw {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  height: 48px;
+  padding: 0 clamp(12px, 2vw, 24px);
+  font: 400 14px/1 "Segoe UI", "Selawik", system-ui, -apple-system, Arial, sans-serif;
+  color: #e6e6e6;
+  pointer-events: none;
+}
+.hud--daw .hud__daw u { text-decoration: underline; text-underline-offset: 2px; }
+.hud--daw .hud__menu { color: #e6e6e6; }
+.hud--daw .hud__menu:hover { color: #ffffff; }
+.hud--daw .hud__canvas { filter: none; opacity: 0.86; }
+.hud--daw :focus-visible { outline-color: #fff; }
+
+@media (max-width: 900px) {
+  .hud--daw .hud__daw span:nth-child(n+4) { display: none; }
 }
 
 /* ---------- Print / PDF archive copy ---------- */
@@ -2525,11 +2642,11 @@ html.menu-open { overflow: hidden; }
   .declaration h2 { font-size: 13pt; margin-bottom: 8px; }
   .declaration h3 { font-size: 11pt; margin: 12px 0 6px; }
 
-  /* Intro window: the picture stays on screen, the text goes to paper. */
+  /* Intro window: the frame stays on screen, the text goes to paper. */
   .rpr { background: none !important; }
-  .rpr__frame { padding-top: 0 !important; background: none !important; }
-  .rpr__cap, .rpr__lbl, .rpr__play { display: none !important; }
-  .rpr__arr { display: block !important; padding: 0 !important; background: none !important; }
+  .rpr__top, .rpr__bot, .rpr__panels, .rpr__vs, .rpr__hl, .rpr__lbl, .hud__daw { display: none !important; }
+  .rpr__arr { padding: 0 !important; background: none !important; }
+  .rpr__lanes { display: block !important; }
   .rpr__clip { margin: 0 0 8px; }
   .rpr__txt { padding: 0 !important; background: none !important; border: 0 !important; font: 10.5pt/1.5 var(--ui); color: #111 !important; }
   .rpr__hey { font-size: 26pt; }

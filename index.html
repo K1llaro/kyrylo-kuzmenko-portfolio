@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=267">
+  <link rel="stylesheet" href="./assets/css/site.css?v=268">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -48,6 +48,7 @@
   <div class="progress" aria-hidden="true"><span data-progress></span></div>
 
   <header class="hud">
+    <div class="hud__daw" aria-hidden="true"><span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>I</u>nsert</span><span>It<u>e</u>m</span><span><u>T</u>rack</span><span><u>O</u>ptions</span><span><u>A</u>ctions</span><span><u>H</u>elp</span></div>
     <div class="wrap hud__in">
       <button class="hud__menu" type="button" data-menu aria-expanded="false" aria-controls="menu">
         <span class="hud__menu-txt">sections</span>
@@ -92,100 +93,112 @@
     <section class="hero" id="about" aria-labelledby="about-title">
       <div class="hero__aura" aria-hidden="true"></div>
 
-      <!-- The intro is a DAW window: one picture of the whole program frame (a visual homage,
-           logo and product name removed), assets/img/daw/frame.png. The track lanes are empty in
-           the picture. The clips below hold the About text. On wide screens the window stays in
-           place while the page scrolls, and the clips slide in from the sides under the frame,
-           one after another (site.js, "intro window"). Everywhere else, in print and with reduced
-           motion, the clips are plain blocks in reading order under the picture. -->
+      <!-- The intro is a DAW window that fills the screen. Its frame is built from crops of a
+           screenshot (assets/img/daw: the toolbar and ruler, the track panels, the lanes, the
+           scroll bar, the transport and mixer), a visual homage with no logo or product name.
+           Every track holds one clip with part of the About text, in reading order. On wide
+           screens the window stays in place while the page scrolls, and the track list scrolls
+           inside it, like the real program (site.js, "intro window"). Everywhere else, in print
+           and with reduced motion, the clips are plain blocks in reading order. -->
       <div class="rpr" data-reveal>
         <div class="rpr__stage">
           <div class="rpr__frame">
-            <span class="rpr__cap" aria-hidden="true" data-t="[kyrylo_kuzmenko_portfolio.RPP] - Careers Lab 2026"></span>
-            <i class="rpr__play" aria-hidden="true"></i>
-            <div class="rpr__arr">
-
-              <div class="rpr__clip rpr__clip--hey" data-lane="1" data-page="a" data-x="0" data-w="16">
-                <span class="rpr__lbl" aria-hidden="true" data-t="01-hey.mid"></span>
-                <div class="rpr__txt">
-                  <h2 class="rpr__hey" id="about-title">Hey,<span class="sr"> I am Kyrylo Kuzmenko.</span></h2>
+            <div class="rpr__top" aria-hidden="true"></div>
+            <div class="rpr__mid">
+              <div class="rpr__panels" aria-hidden="true">
+                <div class="rpr__plist">
+                <span class="rpr__pn rpr__pn--fx"><i data-t="1"></i><b data-t="Hey"></b></span>
+                <span class="rpr__pn"><i data-t="2"></i><b data-t="In short"></b></span>
+                <span class="rpr__pn"><i data-t="3"></i><b data-t="Study"></b></span>
+                <span class="rpr__pn"><i data-t="4"></i><b data-t="Art &amp; music"></b></span>
+                <span class="rpr__pn"><i data-t="5"></i><b data-t="Outside"></b></span>
+                <span class="rpr__pn"><i data-t="6"></i><b data-t="Team"></b></span>
+                <span class="rpr__pn"><i data-t="7"></i><b data-t="Code"></b></span>
+                <span class="rpr__pn"><i data-t="8"></i><b data-t="AI MVPs"></b></span>
+                <span class="rpr__pn"><i data-t="9"></i><b data-t="3D"></b></span>
+                <span class="rpr__pn"><i data-t="10"></i><b data-t="Specs"></b></span>
+                <span class="rpr__pn"><i data-t="11"></i><b data-t="Skills"></b></span>
+                <span class="rpr__pn"><i data-t="12"></i><b data-t="Contact"></b></span>
                 </div>
               </div>
+              <div class="rpr__arr">
+                <div class="rpr__lanes">
+                  <i class="rpr__hl" aria-hidden="true"></i>
 
-              <div class="rpr__clip rpr__clip--org" data-lane="2" data-page="a" data-x="1" data-w="45">
-                <span class="rpr__lbl" aria-hidden="true" data-t="02-in-short.mid"></span>
-                <div class="rpr__txt"><p>I enjoy creating something new and innovative, and solving problems with a unique approach, while remaining professional and productive.</p></div>
-              </div>
+                <div class="rpr__clip rpr__clip--hey" data-lane="1" data-x="0" data-w="16">
+                  <span class="rpr__lbl" aria-hidden="true" data-t="01-hey.mid"></span>
+                  <div class="rpr__txt">
+                    <h2 class="rpr__hey" id="about-title">Hey,<span class="sr"> I am Kyrylo Kuzmenko.</span></h2>
+                  </div>
+                </div>
+                <div class="rpr__clip rpr__clip--org" data-lane="2" data-x="1" data-w="45">
+                  <span class="rpr__lbl" aria-hidden="true" data-t="02-in-short.mid"></span>
+                  <div class="rpr__txt"><p>I enjoy creating something new and innovative, and solving problems with a unique approach, while remaining professional and productive.</p></div>
+                </div>
+                <div class="rpr__clip" data-lane="3" data-x="0" data-w="66">
+                  <span class="rpr__lbl" aria-hidden="true" data-t="03-study.mid"></span>
+                  <div class="rpr__txt"><p>I am a first-year Immersive Software Engineering student at the University of Limerick. I am looking forward to creating my first start-ups and growing my skills over the next four years of my education.</p></div>
+                </div>
+                <div class="rpr__clip" data-lane="4" data-x="2" data-w="62">
+                  <span class="rpr__lbl" aria-hidden="true" data-t="04-art-and-music.mid"></span>
+                  <div class="rpr__txt"><p>I enjoy making digital and physical art and design, as well as writing music with DAWs such as Cockos Reaper. I like to understand the deep logic behind a track and how sound engineering works.</p></div>
+                </div>
+                <div class="rpr__clip" data-lane="5" data-x="1" data-w="40">
+                  <span class="rpr__lbl" aria-hidden="true" data-t="05-outside.mid"></span>
+                  <div class="rpr__txt"><p>I am also interested in tennis and swimming, and in researching new ways of living and gaining new experiences.</p></div>
+                </div>
+                <div class="rpr__clip" data-lane="6" data-x="3" data-w="54">
+                  <span class="rpr__lbl" aria-hidden="true" data-t="06-team.mid"></span>
+                  <div class="rpr__txt"><p>I adapt quickly to changing environments, and I want to find a small team that respects everyone and will let me show my full creative approach and potential.</p></div>
+                </div>
+                <div class="rpr__clip" data-lane="7" data-x="0" data-w="36">
+                  <span class="rpr__lbl" aria-hidden="true" data-t="07-code.mid"></span>
+                  <div class="rpr__txt"><p>I build websites with modern tools and frameworks, and I write programs in C and Java.</p></div>
+                </div>
+                <div class="rpr__clip rpr__clip--org" data-lane="8" data-x="2" data-w="34">
+                  <span class="rpr__lbl" aria-hidden="true" data-t="08-ai-mvps.mid"></span>
+                  <div class="rpr__txt"><p>I like to experiment with AI to build MVPs that test my start-up ideas.</p></div>
+                </div>
+                <div class="rpr__clip" data-lane="9" data-x="1" data-w="40">
+                  <span class="rpr__lbl" aria-hidden="true" data-t="09-3d.mid"></span>
+                  <div class="rpr__txt"><p>I am also interested in 3D modelling and 3D game development in C# with Unity's hierarchy system.</p></div>
+                </div>
+                <div class="rpr__clip" data-lane="10" data-x="0" data-w="62">
+                  <span class="rpr__lbl" aria-hidden="true" data-t="10-specs.mid"></span>
+                  <div class="rpr__txt">
+                    <dl class="rpr__dl">
+                      <div><dt>studying</dt><dd>ISE · LM173 · year 1</dd></div>
+                      <div><dt>focus</dt><dd>web · C and Java · Unity and 3D</dd></div>
+                      <div><dt>method</dt><dd>sketch first, polish last, ship anyway</dd></div>
+                    </dl>
+                  </div>
+                </div>
+                <div class="rpr__clip" data-lane="11" data-x="0" data-w="72">
+                  <span class="rpr__lbl" aria-hidden="true" data-t="11-skills.mid"></span>
+                  <div class="rpr__txt">
+                    <dl class="rpr__dl">
+                      <div><dt>key skills</dt><dd>HTML · CSS · JavaScript · Python · C · Java · C# · Unity · Git · Web Audio</dd></div>
+                      <div><dt>career interests</dt><dd>Front-end engineering · Product interfaces · Start-ups</dd></div>
+                    </dl>
+                  </div>
+                </div>
+                <div class="rpr__clip rpr__clip--links" data-lane="12" data-x="1" data-w="52">
+                  <span class="rpr__lbl" aria-hidden="true" data-t="12-contact.mid"></span>
+                  <div class="rpr__txt">
+                    <p class="rpr__links">
+                      <a class="rpr__btn rpr__btn--org" href="https://www.linkedin.com/in/kyrylo-kuzmenko-k1/" target="_blank" rel="noopener noreferrer" data-linkedin>LinkedIn ↗</a>
+                      <a class="rpr__btn" href="mailto:dinosaurkiril@gmail.com">email me</a>
+                      <a class="rpr__btn" href="./assets/cv/Kyrylo_Kuzmenko_CV.pdf" target="_blank" rel="noopener noreferrer" data-cv>CV ↗</a>
+                      <a class="rpr__btn" href="https://github.com/K1llaro" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                    </p>
+                  </div>
+                </div>
 
-              <div class="rpr__clip" data-lane="3" data-page="a" data-x="0" data-w="66">
-                <span class="rpr__lbl" aria-hidden="true" data-t="03-study.mid"></span>
-                <div class="rpr__txt"><p>I am a first-year Immersive Software Engineering student at the University of Limerick. I am looking forward to creating my first start-ups and growing my skills over the next four years of my education.</p></div>
-              </div>
-
-              <div class="rpr__clip" data-lane="4" data-page="a" data-x="2" data-w="62">
-                <span class="rpr__lbl" aria-hidden="true" data-t="04-art-and-music.mid"></span>
-                <div class="rpr__txt"><p>I enjoy making digital and physical art and design, as well as writing music with DAWs such as Cockos Reaper. I like to understand the deep logic behind a track and how sound engineering works.</p></div>
-              </div>
-
-              <div class="rpr__clip" data-lane="5" data-page="a" data-x="1" data-w="40">
-                <span class="rpr__lbl" aria-hidden="true" data-t="05-outside.mid"></span>
-                <div class="rpr__txt"><p>I am also interested in tennis and swimming, and in researching new ways of living and gaining new experiences.</p></div>
-              </div>
-
-              <div class="rpr__clip" data-lane="6" data-page="a" data-x="3" data-w="54">
-                <span class="rpr__lbl" aria-hidden="true" data-t="06-team.mid"></span>
-                <div class="rpr__txt"><p>I adapt quickly to changing environments, and I want to find a small team that respects everyone and will let me show my full creative approach and potential.</p></div>
-              </div>
-
-              <div class="rpr__clip" data-lane="1" data-page="b" data-x="0" data-w="36">
-                <span class="rpr__lbl" aria-hidden="true" data-t="07-code.mid"></span>
-                <div class="rpr__txt"><p>I build websites with modern tools and frameworks, and I write programs in C and Java.</p></div>
-              </div>
-
-              <div class="rpr__clip rpr__clip--org" data-lane="2" data-page="b" data-x="2" data-w="34">
-                <span class="rpr__lbl" aria-hidden="true" data-t="08-ai-mvps.mid"></span>
-                <div class="rpr__txt"><p>I like to experiment with AI to build MVPs that test my start-up ideas.</p></div>
-              </div>
-
-              <div class="rpr__clip" data-lane="3" data-page="b" data-x="1" data-w="40">
-                <span class="rpr__lbl" aria-hidden="true" data-t="09-3d.mid"></span>
-                <div class="rpr__txt"><p>I am also interested in 3D modelling and 3D game development in C# with Unity's hierarchy system.</p></div>
-              </div>
-
-              <div class="rpr__clip" data-lane="4" data-page="b" data-x="0" data-w="62">
-                <span class="rpr__lbl" aria-hidden="true" data-t="10-specs.mid"></span>
-                <div class="rpr__txt">
-                  <dl class="rpr__dl">
-                    <div><dt>studying</dt><dd>ISE · LM173 · year 1</dd></div>
-                    <div><dt>focus</dt><dd>web · C and Java · Unity and 3D</dd></div>
-                    <div><dt>method</dt><dd>sketch first, polish last, ship anyway</dd></div>
-                  </dl>
                 </div>
               </div>
-
-              <div class="rpr__clip" data-lane="5" data-page="b" data-x="0" data-w="72">
-                <span class="rpr__lbl" aria-hidden="true" data-t="11-skills.mid"></span>
-                <div class="rpr__txt">
-                  <dl class="rpr__dl">
-                    <div><dt>key skills</dt><dd>HTML · CSS · JavaScript · Python · C · Java · C# · Unity · Git · Web Audio</dd></div>
-                    <div><dt>career interests</dt><dd>Front-end engineering · Product interfaces · Start-ups</dd></div>
-                  </dl>
-                </div>
-              </div>
-
-              <div class="rpr__clip rpr__clip--links" data-lane="6" data-page="b" data-x="1" data-w="52">
-                <span class="rpr__lbl" aria-hidden="true" data-t="12-contact.mid"></span>
-                <div class="rpr__txt">
-                  <p class="rpr__links">
-                    <a class="rpr__btn rpr__btn--org" href="https://www.linkedin.com/in/kyrylo-kuzmenko-k1/" target="_blank" rel="noopener noreferrer" data-linkedin>LinkedIn ↗</a>
-                    <a class="rpr__btn" href="mailto:dinosaurkiril@gmail.com">email me</a>
-                    <a class="rpr__btn" href="./assets/cv/Kyrylo_Kuzmenko_CV.pdf" target="_blank" rel="noopener noreferrer" data-cv>CV ↗</a>
-                    <a class="rpr__btn" href="https://github.com/K1llaro" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-                  </p>
-                </div>
-              </div>
-
+              <div class="rpr__vs" aria-hidden="true"><i class="rpr__thumb"></i></div>
             </div>
+            <div class="rpr__bot" aria-hidden="true"><span class="rpr__status" data-t="Track 1: Hey"></span></div>
           </div>
         </div>
       </div>
@@ -564,6 +577,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=267" defer></script>
+  <script src="./assets/js/site.js?v=268" defer></script>
 </body>
 </html>
