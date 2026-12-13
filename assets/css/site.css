@@ -1683,6 +1683,7 @@ html.menu-open { overflow: hidden; }
 }
 
 .step .draft { margin-top: 10px; font-size: 12px; line-height: 1.8; }
+.step .txt { margin-top: 10px; font-size: 13.5px; line-height: 1.72; }
 
 /* ---------- Testimonials ---------- */
 .quotes {
