@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=258">
+  <link rel="stylesheet" href="./assets/css/site.css?v=259">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -216,7 +216,6 @@
       <div class="wrap">
         <header class="sec__head" data-reveal>
           <h2 class="sec__title" id="voices-title">Notes from <em>the room</em>.</h2>
-          <p class="sec__sub draft">[450–600 words in total. Four guest speakers, talks or employer events. For each one: the key message, what surprised you, what challenged you, and how it changes your plans.]</p>
         </header>
 
         <div class="talks">
@@ -261,20 +260,19 @@
           <details class="talk" data-reveal>
             <summary>
               <span class="talk__no">03</span>
-              <span class="talk__head"><span class="meta">employer event · add the date</span><span class="talk__title">Speaker or event three</span></span>
+              <span class="talk__head"><span class="meta">guest speaker · 18 November 2026</span><span class="talk__title">Dr. George Dierberger, “How to do Everything right and still fail”</span></span>
               <span class="talk__plus" aria-hidden="true"></span>
             </summary>
-            <div class="talk__body">
+            <div class="talk__body talk__body--side">
               <div class="fields">
-                <div><p class="meta">key message</p><p class="draft">[What the speaker wanted the room to remember.]</p></div>
-                <div><p class="meta">what surprised me</p><p class="draft">[The idea or detail you did not expect.]</p></div>
-                <div><p class="meta">what challenged me</p><p class="draft">[A belief of yours that the talk tested.]</p></div>
-                <div><p class="meta">how it shapes my next steps</p><p class="draft">[One decision or action that follows.]</p></div>
+                <div><p class="meta">key message</p><p>Dr. Dierberger told a story about a team that made baseball gloves with a sticky element. They faced a problem while making them, and in the end they were outplayed. His message was that you can do everything right and still fail.</p></div>
+                <div><p class="meta">what surprised me</p><p>I did not expect a team that worked carefully to lose anyway. I thought careful work was the safest way to win.</p></div>
+                <div><p class="meta">what challenged me</p><p>I build my projects carefully, with tests and notes, but nobody has used revISE yet. His story made me ask if good work is enough.</p></div>
+                <div><p class="meta">how it shapes my next steps</p><p>I will ask my classmates to try revISE and tell me what is missing, not only keep improving the code.</p></div>
               </div>
-              <div class="slot slot--wide" data-slot="Notes, a photo or a screenshot from this talk">
-                <span class="slot__plus" aria-hidden="true">＋</span>
-                <span>add notes, a photo or a screenshot from this talk</span>
-              </div>
+              <figure class="talk__shot">
+                <img src="assets/img/george-dierberger.jpg" alt="Dr. George Dierberger presenting “How to do Everything right and still fail” to the class" width="1600" height="1200" loading="lazy">
+              </figure>
             </div>
           </details>
 
@@ -517,6 +515,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=258" defer></script>
+  <script src="./assets/js/site.js?v=259" defer></script>
 </body>
 </html>
