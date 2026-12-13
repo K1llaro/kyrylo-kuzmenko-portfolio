@@ -2312,18 +2312,22 @@ html.menu-open { overflow: hidden; }
 .rpr__btn {
   display: inline-flex;
   align-items: center;
-  padding: 5px 14px;
-  border: 1px solid #1f1f1f;
-  border-radius: 2px;
-  background: linear-gradient(#b4b8b8, #7a7e7e);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  gap: 0.45em;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #1c1e1e;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   font: 600 14px/1.2 var(--ui);
-  color: #111;
+  letter-spacing: 0.01em;
+  color: #f2f2f2;
   text-decoration: none;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
-.rpr__btn--org { background: linear-gradient(#f29a6c, #d4581c); }
-.rpr__btn:hover { filter: brightness(1.08); }
-.rpr__btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.rpr__btn--org { background: #e8622a; color: #fff; }
+.rpr__btn:hover { transform: translateY(-1px); background: #2b2e2e; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
+.rpr__btn--org:hover { background: #f2723a; }
+.rpr__btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* ---- Live: the window fills the screen, the track list scrolls inside it. ---- */
 @media screen {
@@ -2459,7 +2463,7 @@ html.menu-open { overflow: hidden; }
   .rpr.is-live .rpr__dl dd { margin: calc(2 * var(--px)) 0 0; font-size: calc(20 * var(--px)); line-height: 1.25; }
 
   .rpr.is-live .rpr__links { gap: calc(12 * var(--px)); padding-top: calc(10 * var(--px)); }
-  .rpr.is-live .rpr__btn { padding: calc(6 * var(--px)) calc(18 * var(--px)); font-size: calc(18 * var(--px)); }
+  .rpr.is-live .rpr__btn { padding: calc(9 * var(--px)) calc(22 * var(--px)); font-size: calc(18 * var(--px)); }
 
   /* the scroll bar: two end caps from the shot, a thumb drawn here */
   .rpr.is-live .rpr__vs {
@@ -2679,5 +2683,5 @@ html.menu-open { overflow: hidden; }
   .rpr__arr::before { display: none; }
   .rpr__txt { box-shadow: none !important; padding: 0 !important; background: none !important; border: 0 !important; font: 10.5pt/1.5 var(--ui); color: #111 !important; }
   .rpr__hey { font-size: 26pt; }
-  .rpr__btn { padding: 2px 8px; background: none !important; box-shadow: none; font-size: 9pt; }
+  .rpr__btn { padding: 2px 8px; border: 1px solid #111; background: none !important; color: #111 !important; box-shadow: none; font-size: 9pt; }
 }
