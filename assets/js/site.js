@@ -1495,6 +1495,8 @@
     if (hudEl) hudEl.setAttribute("data-cover", n);
   };
   var coverChaos = $(".cover__chaos");
+  /* the chaos warp breathes (SVG animation); keep it still for reduced motion */
+  if (reduced) $$("#cover-chaos animate").forEach(function (el) { el.parentNode.removeChild(el); });
   var coverDraw = function () {
     if (coverChaos) {
       var fit = Math.min(1, document.documentElement.clientWidth * 0.86 / (coverChaos.offsetWidth || 1));
