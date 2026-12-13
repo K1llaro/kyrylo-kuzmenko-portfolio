@@ -332,6 +332,126 @@
       if (box) box.addEventListener("scroll", function () { box.scrollTop = 0; box.scrollLeft = 0; });
     });
 
+    /* Toy controls: every button in the frame can be pressed (and stays lit
+       until pressed again), the knobs turn and the faders slide. They do
+       nothing else. Positions are screenshot pixels inside each picture. */
+    var KNOB = 1.6;
+    var toy = function (host, spec) {
+      if (!host) return;
+      var el = document.createElement("span");
+      el.className = "rpr-c rpr-c--" + spec.t + (spec.k ? " rpr-c--" + spec.k : "");
+      el.style.setProperty("--x", spec.x);
+      el.style.setProperty("--y", spec.y);
+      el.style.setProperty("--w", spec.w);
+      el.style.setProperty("--h", spec.h);
+      if (spec.img) {
+        el.style.setProperty("--img", "url(" + spec.img + ")");
+        el.style.setProperty("--iw", spec.iw);
+        el.style.setProperty("--ih", spec.ih);
+      }
+      host.appendChild(el);
+
+      if (spec.t === "b") {
+        el.addEventListener("pointerdown", function () { el.classList.add("is-down"); });
+        ["pointerup", "pointerleave", "pointercancel"].forEach(function (n) {
+          el.addEventListener(n, function () { el.classList.remove("is-down"); });
+        });
+        el.addEventListener("click", function () { el.classList.toggle("is-on"); });
+        return;
+      }
+
+      /* knobs and faders: drag up and down; a double click resets */
+      var val = 0;
+      var start = 0;
+      var from = 0;
+      var set = function (v) {
+        val = Math.max(spec.min, Math.min(spec.max, v));
+        el.style.setProperty(spec.t === "k" ? "--a" : "--o", val.toFixed(1));
+      };
+      el.addEventListener("pointerdown", function (event) {
+        event.preventDefault();
+        el.setPointerCapture(event.pointerId);
+        el.classList.add("is-down");
+        start = event.clientY;
+        from = val;
+      });
+      el.addEventListener("pointermove", function (event) {
+        if (!el.hasPointerCapture(event.pointerId)) return;
+        var dy = event.clientY - start;
+        if (spec.t === "k") set(from - dy * KNOB);
+        else set(from + dy / (parseFloat(getComputedStyle(rpr.querySelector(".rpr__frame")).width) / 1920));
+      });
+      var end = function () { el.classList.remove("is-down"); };
+      el.addEventListener("pointerup", end);
+      el.addEventListener("pointercancel", end);
+      el.addEventListener("dblclick", function () { set(0); });
+      set(0);
+    };
+
+    var btn = function (host, x, y, w, h, k) { toy(host, { t: "b", x: x, y: y, w: w, h: h, k: k }); };
+    var knob = function (host, cx, cy, r, img, iw, ih) {
+      toy(host, { t: "k", x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, img: img, iw: iw, ih: ih, min: -140, max: 140 });
+    };
+    var fader = function (host, x, y, w, h, img, min, max) {
+      toy(host, { t: "f", x: x, y: y, w: w, h: h, img: img, iw: w, ih: h, min: min, max: max });
+    };
+    var IMG = new URL("./assets/img/daw/", document.baseURI).href;
+
+    /* toolbar */
+    var tTop = $(".rpr__top", rpr);
+    [13, 40, 70, 99, 128, 160, 189, 219].forEach(function (x) { btn(tTop, x, 18, 26, 26); });
+    [7, 37, 67, 97, 127, 157, 187, 217].forEach(function (x) { btn(tTop, x, 47, 28, 28); });
+
+    /* track panels (rows are 89 px tall) */
+    panels.forEach(function (row) {
+      btn(row, 30, 6, 21, 21, "rec");
+      btn(row, 53, 7, 13, 19);
+      knob(row, 229, 16, 11, IMG + "panel.png", 451, 89);
+      btn(row, 302, 6, 19, 20, "m");
+      btn(row, 322, 6, 19, 20, "s");
+      btn(row, 346, 6, 31, 20);
+      btn(row, 29, 32, 20, 20);
+      btn(row, 49, 32, 15, 20);
+      knob(row, 118, 43, 11, IMG + "panel.png", 451, 89);
+      btn(row, 134, 33, 19, 19);
+      btn(row, 153, 33, 58, 19);
+      btn(row, 216, 33, 42, 19);
+      btn(row, 264, 32, 41, 20);
+      btn(row, 307, 34, 18, 18, "round");
+    });
+
+    /* transport, play rate and the mixer (the bottom picture starts at y 629) */
+    var tBot = $(".rpr__bot", rpr);
+    var Y = 629;
+    [[8, 26, ""], [36, 25, ""], [64, 29, "rec"], [95, 28, ""], [124, 25, ""], [155, 27, ""], [182, 27, ""]].forEach(function (b) {
+      btn(tBot, b[0], 655 - Y, b[1], 30, (b[2] ? b[2] + " " : "") + "round");
+    });
+    btn(tBot, 1757, 664 - Y, 54, 17);
+    btn(tBot, 1734, 651 - Y, 13, 15);
+    btn(tBot, 1734, 669 - Y, 13, 16);
+    knob(tBot, 1836, 667 - Y, 16, IMG + "bottom.png", 1920, 318);
+
+    knob(tBot, 50, 718 - Y, 10, IMG + "bottom.png", 1920, 318);
+    [[697, 16, ""], [733, 16, "m"], [752, 16, "s"], [780, 18, ""], [818, 16, ""], [834, 17, ""], [860, 17, ""], [898, 17, ""]].forEach(function (b) {
+      btn(tBot, 106, b[0] - Y, 21, b[1], b[2]);
+    });
+    fader(tBot, 75, 796 - Y, 26, 46, IMG + "cap-master.png", -34, 96);
+
+    for (var st = 0; st < 20; st += 1) {
+      var dx = 88 * st;
+      knob(tBot, 176 + dx, 705 - Y, 10, IMG + "bottom.png", 1920, 318);
+      btn(tBot, 195 + dx, 727 - Y, 19, 17, "m");
+      btn(tBot, 195 + dx, 746 - Y, 19, 18, "s");
+      btn(tBot, 195 + dx, 772 - Y, 19, 19);
+      btn(tBot, 195 + dx, 801 - Y, 19, 21);
+      btn(tBot, 195 + dx, 822 - Y, 19, 15);
+      btn(tBot, 195 + dx, 844 - Y, 19, 18);
+      btn(tBot, 196 + dx, 874 - Y, 17, 17, "round");
+      btn(tBot, 163 + dx, 873 - Y, 24, 24, "rec round");
+      btn(tBot, 143 + dx, 876 - Y, 12, 18);
+      fader(tBot, 162 + dx, 754 - Y, 27, 46, IMG + "cap.png", -32, 76);
+    }
+
     rprMeasure();
     window.addEventListener("scroll", rprQueue, { passive: true });
     window.addEventListener("resize", rprMeasure);

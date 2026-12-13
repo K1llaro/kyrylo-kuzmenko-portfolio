@@ -2486,10 +2486,46 @@ html.menu-open { overflow: hidden; }
   }
 }
 
+/* Toy controls laid over the crops (site.js): buttons press and stay lit,
+   knobs turn, faders slide. Numbers are screenshot pixels. */
+.rpr__top { position: relative; }
+.rpr-c {
+  position: absolute;
+  left: calc(var(--x) * var(--px));
+  top: calc(var(--y) * var(--px));
+  width: calc(var(--w) * var(--px));
+  height: calc(var(--h) * var(--px));
+  border-radius: calc(3 * var(--px));
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.rpr-c--b.round, .rpr-c--round, .rpr-c--k { border-radius: 50%; }
+.rpr-c--b:hover { background: rgba(255, 255, 255, 0.07); }
+.rpr-c--b.is-on { background: rgba(255, 255, 255, 0.2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+.rpr-c--m.is-on { background: rgba(255, 58, 58, 0.5); }
+.rpr-c--s.is-on { background: rgba(255, 214, 64, 0.5); }
+.rpr-c--rec.is-on { background: rgba(255, 40, 40, 0.42); box-shadow: 0 0 calc(10 * var(--px)) rgba(255, 60, 60, 0.7); }
+.rpr-c--b.is-down { background: rgba(0, 0, 0, 0.4); box-shadow: inset 0 calc(2 * var(--px)) calc(4 * var(--px)) rgba(0, 0, 0, 0.6); }
+
+.rpr-c--k {
+  background: var(--img) calc(var(--x) * -1 * var(--px)) calc(var(--y) * -1 * var(--px)) / calc(var(--iw) * var(--px)) calc(var(--ih) * var(--px)) no-repeat;
+  transform: rotate(calc(var(--a, 0) * 1deg));
+  cursor: ns-resize;
+}
+.rpr-c--f {
+  background: var(--img) 0 0 / 100% 100% no-repeat;
+  transform: translateY(calc(var(--o, 0) * var(--px)));
+  cursor: ns-resize;
+}
+.rpr-c--k.is-down, .rpr-c--f.is-down { filter: brightness(1.15); }
+
 /* The program frame sits a little in the dark; the clips stay bright and
    glow from underneath (a black glow in the layer below them). */
 .rpr { --dim: 0.68; --glow: 0, 0, 0; }
 .rpr__top, .rpr__bot, .rpr__panels, .rpr__vs { filter: brightness(var(--dim)); }
+.rpr-c { pointer-events: auto; }
 .rpr__arr { position: relative; }
 .rpr__arr::before {
   content: "";
