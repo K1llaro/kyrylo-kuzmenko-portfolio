@@ -1481,11 +1481,62 @@
     if (toneReady) toneNow();
   };
 
+  /* The cover cycles through four looks, 1.5 s each, fading between them
+     (see the stylesheet). It only runs while the cover is open and motion
+     is welcome; leaving the cover brings the pixel name back. */
+  var coverVeil = $(".hud-veil");
+  var coverLines = $("[data-cover-lines]");
+  var coverStep = 0;
+  var coverTimer = 0;
+  var coverSet = function (n) {
+    coverStep = n;
+    if (coverVeil) coverVeil.setAttribute("data-cover", n);
+    if (hudEl) hudEl.setAttribute("data-cover", n);
+  };
+  var coverDraw = function () {
+    if (!coverLines) return;
+    var box = coverLines.parentNode;
+    var h = parseFloat(getComputedStyle(box).fontSize) * 1.5;
+    if (!h) return;
+    var mid = window.innerHeight / 2;
+    var above = Math.ceil((mid - h / 2) / h);
+    var count = above * 2 + 2;
+    var code = {};
+    code[above - 2] = '<b class="c">// about.js</b>';
+    code[above] = '<b class="k">const</b> <b class="v">name</b> = <b class="s">"KYRYLO KUZMENKO"</b>;<b class="cover__caret"></b>';
+    code[above + 1] = '<b class="t">console</b>.<b class="f">log</b>(<b class="v">name</b>);';
+    var html = "";
+    for (var i = 0; i < count; i += 1) {
+      html += '<div class="cover__ln' + (i === above ? " is-cur" : "") + '"><i>' + (i + 1) + "</i><span>" + (code[i] || "") + "</span></div>";
+    }
+    coverLines.innerHTML = html;
+    coverLines.style.top = (mid - h / 2 - above * h).toFixed(1) + "px";
+    /* the code column starts where the main line is centred on screen */
+    var rows = coverLines.children;
+    var main = rows[above] && rows[above].children[1];
+    var gutter = rows[above] && rows[above].children[0];
+    if (main && gutter) {
+      var pad = Math.max(0, (box.clientWidth - main.scrollWidth) / 2 - gutter.offsetWidth);
+      for (var r = 0; r < rows.length; r += 1) rows[r].children[1].style.paddingLeft = pad.toFixed(1) + "px";
+    }
+  };
+  var coverRun = function (on) {
+    window.clearInterval(coverTimer);
+    coverTimer = 0;
+    if (!on || reduced) { coverSet(0); return; }
+    coverDraw();
+    coverTimer = window.setInterval(function () { coverSet((coverStep + 1) % 4); }, 1500);
+  };
+  coverSet(0);
+  window.addEventListener("resize", function () { if (coverTimer) coverDraw(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (coverTimer) coverDraw(); });
+
   var hudState = function () {
     var open = (window.pageYOffset || 0) < 24;
     if (open === hudOpen) return;
     hudOpen = open;
     document.documentElement.classList.toggle("hud-open", open);
+    coverRun(open);
     setMainInert();
     if (open) {
       toneUpdate();
@@ -1581,6 +1632,7 @@
 
   /* A deep link to a section opens on that section, not on the cover. */
   if (!location.hash || location.hash === "#top") hudState();
+  if (hudOpen) coverRun(true);
 
   if (!hudOpen) {
     toneReady = true;

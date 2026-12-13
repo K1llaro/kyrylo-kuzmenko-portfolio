@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@300;400;500&family=Cormorant:wght@300&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=288">
+  <link rel="stylesheet" href="./assets/css/site.css?v=289">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -63,7 +63,11 @@
     </h1>
   </header>
 
-  <div class="hud-veil" aria-hidden="true"></div>
+  <div class="hud-veil" aria-hidden="true">
+    <div class="cover cover--plain"><span>KYRYLO KUZMENKO</span></div>
+    <div class="cover cover--code"><div class="cover__lines" data-cover-lines></div></div>
+    <div class="cover cover--rp"><span class="cover__rp"><span>KYRYLO KUZMENKO</span></span></div>
+  </div>
 
   <div class="menu-panel" id="menu" data-menu-panel role="dialog" aria-modal="true" aria-label="Portfolio sections" aria-hidden="true" inert>
     <div class="wrap menu-panel__in">
@@ -578,6 +582,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=288" defer></script>
+  <script src="./assets/js/site.js?v=289" defer></script>
 </body>
 </html>
