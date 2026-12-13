@@ -1806,6 +1806,9 @@ html.menu-open { overflow: hidden; }
 
 .req .draft { margin-top: 10px; font-size: 12px; line-height: 1.8; }
 .req .slot { flex: 1; margin-top: 18px; }
+.req .txt { margin-top: 10px; font-size: 13.5px; line-height: 1.72; }
+.req__shot { margin-top: 18px; border: 1px solid var(--line); }
+.req__shot img { display: block; width: 100%; height: auto; }
 
 /* ---------- Projects: pixel art cards ---------- */
 .releases { margin-top: clamp(30px, 4vw, 44px); }
