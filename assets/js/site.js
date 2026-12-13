@@ -615,63 +615,54 @@
 
     /* On hover and focus a contact button spells out where it goes (the
        link, the e-mail address; the CV button its full name) and grows to
-       fit; every other button goes back to its short name. When a button to
-       the left folds, the row gains just enough left padding that the button
-       under the pointer stays under it (left and right edges move in step,
-       so it never slips away mid-way). Leaving the row folds everything. */
+       the right over its neighbours, which never move: a negative right
+       margin keeps the row as it is. Nothing shifts under the pointer, so a
+       fast sweep cannot drag the row along. Off the buttons, all fold. */
     var btns = $$(".rpr__btn[data-alt]", rpr);
-    var btnRow = $(".rpr__links", rpr);
-    var btnPad = 0;
-    var btnLayout = function (k, x) {
-      if (!btnRow) return;
-      var all = btns.concat([btnRow]);
+    var btnShort = null;
+    var btnLayout = function (k) {
+      if (!btns.length) return;
       var from = btns.map(function (link) { return link.offsetWidth; });
-      /* the target layout, measured without animation and without padding */
-      all.forEach(function (el) { el.style.transition = "none"; });
-      btnRow.style.paddingLeft = "0px";
-      btns.forEach(function (link, i) {
-        link.textContent = link.getAttribute(i === k ? "data-alt" : "data-short");
-        link.style.width = "";
-      });
-      var want = btns.map(function (link) { return link.offsetWidth; });
-      var pad = 0;
-      if (k >= 0 && x !== null) {
-        var r = btns[k].getBoundingClientRect();
-        /* the smallest padding that keeps x inside button k, with a margin */
-        var m = Math.min(12, r.width / 2);
-        pad = Math.max(0, x + m - r.right);
+      btns.forEach(function (link) { link.style.transition = "none"; link.style.width = ""; link.style.marginRight = ""; });
+      if (!btnShort) {
+        btns.forEach(function (link) { link.textContent = link.getAttribute("data-short"); });
+        btnShort = btns.map(function (link) { return link.offsetWidth; });
       }
-      /* back to where things are now, then animate to the target */
-      btnRow.style.paddingLeft = btnPad + "px";
-      btns.forEach(function (link, i) { link.style.width = from[i] + "px"; });
-      void btnRow.offsetWidth;
-      all.forEach(function (el) { el.style.transition = ""; });
-      btnPad = pad;
-      btnRow.style.paddingLeft = pad + "px";
-      btns.forEach(function (link, i) { link.style.width = want[i] + "px"; });
+      btns.forEach(function (link, i) { link.textContent = link.getAttribute(i === k ? "data-alt" : "data-short"); });
+      var want = btns.map(function (link) { return link.offsetWidth; });
+      btns.forEach(function (link, i) {
+        link.style.width = from[i] + "px";
+        link.style.marginRight = (btnShort[i] - from[i]) + "px";
+      });
+      void btns[0].offsetWidth;
+      btns.forEach(function (link, i) {
+        link.style.transition = "";
+        link.style.width = want[i] + "px";
+        link.style.marginRight = (btnShort[i] - want[i]) + "px";
+        link.style.zIndex = i === k ? "2" : "";
+      });
     };
     btns.forEach(function (link, i) {
       link.setAttribute("data-short", link.textContent);
-      link.addEventListener("mouseenter", function (event) { btnLayout(i, event.clientX); });
-      link.addEventListener("focus", function () {
-        if (link.matches(":hover")) return;
-        var r = link.getBoundingClientRect();
-        btnLayout(i, r.left + r.width / 2);
+      link.addEventListener("mouseenter", function () { btnLayout(i); });
+      link.addEventListener("focus", function () { btnLayout(i); });
+      link.addEventListener("mouseleave", function (event) {
+        var to = event.relatedTarget;
+        if (to && btns.some(function (other) { return other === to || other.contains(to); })) return;
+        btnLayout(btns.indexOf(document.activeElement));
       });
       link.addEventListener("blur", function () {
-        if (!btnRow.matches(":hover")) btnLayout(-1, null);
+        var over = btns.filter(function (other) { return other.matches(":hover"); })[0];
+        btnLayout(over ? btns.indexOf(over) : -1);
       });
     });
     window.addEventListener("resize", function () {
-      btnPad = 0;
-      if (btnRow) btnRow.style.paddingLeft = "";
-      btns.forEach(function (link) { link.textContent = link.getAttribute("data-short"); link.style.width = ""; });
+      btnShort = null;
+      btns.forEach(function (link) {
+        link.textContent = link.getAttribute("data-short");
+        link.style.width = ""; link.style.marginRight = ""; link.style.zIndex = "";
+      });
     });
-    if (btnRow) btnRow.addEventListener("mouseleave", function () {
-      var active = btns.indexOf(document.activeElement);
-      btnLayout(active, null);
-    });
-
 
     rprMeasure();
     window.addEventListener("scroll", rprQueue, { passive: true });
@@ -1460,7 +1451,9 @@
         var win = toneBands[i].querySelector(".rpr");
         if (win) {
           var w = win.getBoundingClientRect();
-          daw = w.top <= probe + 2 && w.bottom > probe;
+          /* also above the window (the strip passed on the way to and from
+             the cover), so the old pixel name never flashes up there */
+          daw = w.bottom > probe;
         }
         break;
       }
