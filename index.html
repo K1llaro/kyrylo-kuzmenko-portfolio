@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=265">
+  <link rel="stylesheet" href="./assets/css/site.css?v=266">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -92,229 +92,173 @@
     <section class="hero" id="about" aria-labelledby="about-title">
       <div class="hero__aura" aria-hidden="true"></div>
 
-      <div class="wrap">
-        <!-- The intro is drawn as a DAW window (a visual homage, no logo or product name).
-             The title bar, menu, toolbar, ruler, track panels and transport are decoration:
-             aria-hidden, and their words are drawn by the stylesheet from data-t, so they stay
-             out of copied text and word counts. Track 1 holds the bio. Tracks 2 to 7 are the
-             section menu: each one is a single link with its own aria-label. -->
-        <div class="rpr" data-reveal>
+      <!-- The intro is drawn as a DAW window (a visual homage, no logo or product name).
+           It runs the full width of the page. The toolbar, the track panels, the transport and the
+           mixer strips are crops of a screenshot, so they are plain pictures (aria-hidden). Every
+           other word of the window is drawn by the stylesheet from data-t, so it stays out of copied
+           text and word counts. Track 1 holds the bio. Tracks 2 to 7 are the section menu: each one
+           is a single link with its own aria-label. The notes inside the menu items are SVG masks,
+           one per item, each different (assets/img/midi). -->
+      <div class="rpr" data-reveal>
 
-          <div class="rpr__chrome" aria-hidden="true">
-            <div class="rpr__title">
-              <i class="rpr__app"></i>
-              <span class="rpr__cap" data-t="[kyrylo_kuzmenko_portfolio.RPP] - Careers Lab 2026"></span>
-              <span class="rpr__win"><i></i><i></i><i></i></span>
-            </div>
-            <div class="rpr__menu">
-              <span class="rpr__mi"><u data-t="F"></u><i data-t="ile"></i></span><span class="rpr__mi"><u data-t="E"></u><i data-t="dit"></i></span><span class="rpr__mi"><u data-t="V"></u><i data-t="iew"></i></span><span class="rpr__mi"><u data-t="I"></u><i data-t="nsert"></i></span><span class="rpr__mi"><i data-t="It"></i><u data-t="e"></u><i data-t="m"></i></span><span class="rpr__mi"><u data-t="T"></u><i data-t="rack"></i></span><span class="rpr__mi"><u data-t="O"></u><i data-t="ptions"></i></span><span class="rpr__mi"><u data-t="A"></u><i data-t="ctions"></i></span><span class="rpr__mi"><u data-t="H"></u><i data-t="elp"></i></span>
-              <span class="rpr__hint" data-t="[Click a track to jump to a section]" data-default="[Click a track to jump to a section]"></span>
-              <span class="rpr__stat" data-t="[44.1kHz 24bit WAV : 2/2ch 1024spls ~43/187ms WaveOut]"></span>
-            </div>
+        <div class="rpr__chrome" aria-hidden="true">
+          <div class="rpr__title">
+            <span class="rpr__cap" data-t="[kyrylo_kuzmenko_portfolio.RPP] - Careers Lab 2026"></span>
+            <i class="rpr__win"></i>
           </div>
-
-          <div class="rpr__top" aria-hidden="true">
-            <div class="rpr__tools">
-              <i class="rpr__ico"><svg viewBox="0 0 18 18"><path d="M4.5 2.5h6l3 3v10h-9z M10.5 2.5v3h3"/></svg></i>
-              <i class="rpr__ico"><svg viewBox="0 0 18 18"><path d="M9 12V3.5 M5.8 6.7 9 3.5l3.2 3.2 M3 11v4h12v-4"/></svg></i>
-              <i class="rpr__ico"><svg viewBox="0 0 18 18"><path d="M9 3v8.5 M5.8 8.3 9 11.5l3.2-3.2 M3 11v4h12v-4"/></svg></i>
-              <i class="rpr__ico"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.3"/><path d="M9 8.2v4.3 M9 5.6v.2"/></svg></i>
-              <i class="rpr__ico rpr__ico--x"><svg viewBox="0 0 18 18"><path d="M6.2 4.8 3.3 7.7l2.9 2.9 M3.5 7.7h6.2a3.6 3.6 0 0 1 0 7.2H7.5"/></svg></i>
-              <i class="rpr__ico rpr__ico--x"><svg viewBox="0 0 18 18"><path d="M11.8 4.8l2.9 2.9-2.9 2.9 M14.5 7.7H8.3a3.6 3.6 0 0 0 0 7.2h2.2"/></svg></i>
-              <i class="rpr__ico rpr__ico--x"><svg viewBox="0 0 18 18"><path d="M5 15.5 6.8 3h4.4L13 15.5z M9 12.2 11.6 5.6"/></svg></i>
-              <i class="rpr__ico rpr__ico--x"><svg viewBox="0 0 18 18"><rect x="3.2" y="3.2" width="11.6" height="11.6" stroke-dasharray="2 2"/></svg></i>
-              <i class="rpr__ico rpr__ico--on"><svg viewBox="0 0 18 18"><path d="M2 12.5 5.2 5.5l2.4 5.6 2.2-7 2.4 8.4 1.7-3.6"/></svg></i>
-              <i class="rpr__ico rpr__ico--on"><svg viewBox="0 0 18 18"><rect x="2" y="6.3" width="8" height="5.4" rx="2.7"/><rect x="8" y="6.3" width="8" height="5.4" rx="2.7"/></svg></i>
-              <i class="rpr__ico"><svg viewBox="0 0 18 18"><path d="M3.5 3.5h2v2h-2z M8 3.5h2v2H8z M12.5 3.5h2v2h-2z M3.5 8h2v2h-2z M8 8h2v2H8z M12.5 8h2v2h-2z M3.5 12.5h2v2h-2z M8 12.5h2v2H8z M12.5 12.5h2v2h-2z"/></svg></i>
-              <i class="rpr__ico rpr__ico--on"><svg viewBox="0 0 18 18"><path d="M4 3v7a5 5 0 0 0 10 0V3 M4 6.5h3 M11 6.5h3"/></svg></i>
-              <i class="rpr__ico rpr__ico--x"><svg viewBox="0 0 18 18"><path d="M3 3v12 M6 3v12 M9 3v12 M12 3v12 M15 3v12"/></svg></i>
-              <i class="rpr__ico rpr__ico--x"><svg viewBox="0 0 18 18"><path d="M13.5 4.5a5.6 5.6 0 1 0 0 9 M13.8 3.8v3.6h-3.6"/></svg></i>
-              <i class="rpr__ico rpr__ico--x"><svg viewBox="0 0 18 18"><rect x="4" y="8" width="10" height="7" rx="1"/><path d="M6.2 8V6.2a2.8 2.8 0 0 1 5.6 0V8"/></svg></i>
-              <i class="rpr__ico rpr__ico--x"><svg viewBox="0 0 18 18"><path d="M3.5 14.5 12 6 M10.5 3.5l4 4 M3 11.5l3.5 3.5"/></svg></i>
-            </div>
-            <div class="rpr__ruler">
-              <i class="rpr__mark"></i>
-              <span style="--i:0" data-a="1.1" data-b="0:00.000"></span>
-              <span style="--i:1" data-a="3.1" data-b="0:04.000"></span>
-              <span style="--i:2" data-a="5.1" data-b="0:08.000"></span>
-              <span style="--i:3" data-a="7.1" data-b="0:12.000"></span>
-              <span style="--i:4" data-a="9.1" data-b="0:16.000"></span>
-              <span style="--i:5" data-a="11.1" data-b="0:20.000"></span>
-            </div>
+          <div class="rpr__menu">
+            <span class="rpr__mi"><u data-t="F"></u><i data-t="ile"></i></span><span class="rpr__mi"><u data-t="E"></u><i data-t="dit"></i></span><span class="rpr__mi"><u data-t="V"></u><i data-t="iew"></i></span><span class="rpr__mi"><u data-t="I"></u><i data-t="nsert"></i></span><span class="rpr__mi"><i data-t="It"></i><u data-t="e"></u><i data-t="m"></i></span><span class="rpr__mi"><u data-t="T"></u><i data-t="rack"></i></span><span class="rpr__mi"><u data-t="O"></u><i data-t="ptions"></i></span><span class="rpr__mi"><u data-t="A"></u><i data-t="ctions"></i></span><span class="rpr__mi"><u data-t="H"></u><i data-t="elp"></i></span>
+            <span class="rpr__hint" data-t="[Click a track to jump to a section]" data-default="[Click a track to jump to a section]"></span>
+            <span class="rpr__stat" data-t="[44.1kHz 24bit WAV : 2/2ch 1024spls ~43/187ms WaveOut]"></span>
           </div>
+        </div>
 
-          <div class="rpr__tracks">
-            <i class="rpr__cursor" aria-hidden="true"></i>
+        <div class="rpr__top" aria-hidden="true">
+          <i class="rpr__tools"></i>
+          <div class="rpr__ruler">
+            <span style="--i:0" data-a="1.1" data-b="0:00.000"></span>
+            <span style="--i:1" data-a="3.1" data-b="0:04.000"></span>
+            <span style="--i:2" data-a="5.1" data-b="0:08.000"></span>
+            <span style="--i:3" data-a="7.1" data-b="0:12.000"></span>
+            <span style="--i:4" data-a="9.1" data-b="0:16.000"></span>
+            <span style="--i:5" data-a="11.1" data-b="0:20.000"></span>
+            <span style="--i:6" data-a="13.1" data-b="0:24.000"></span>
+            <span style="--i:7" data-a="15.1" data-b="0:28.000"></span>
+            <i class="rpr__mark"></i>
+          </div>
+        </div>
 
-            <!-- Track 1: the bio -->
-            <div class="rpr__track rpr__track--main">
-              <span class="rpr__ctl rpr__ctl--sel" aria-hidden="true">
-                <i class="rpr__no" data-t="1"></i>
-                <span class="rpr__c1"><i class="rpr__rec"></i><b class="rpr__name" data-t="About me"></b><i class="rpr__knob"></i><em class="rpr__db" data-t="0.00dB"></em><b class="rpr__btn rpr__btn--m" data-t="M"></b><b class="rpr__btn rpr__btn--s" data-t="S"></b></span>
-                <span class="rpr__c2"><b class="rpr__fx" data-t="FX"></b><i class="rpr__pw"></i><em class="rpr__pan" data-t="center"></em><i class="rpr__knob"></i><b class="rpr__dd" data-t="Input 1"></b><b class="rpr__dd" data-t="in"></b></span>
-                <span class="rpr__scale"></span>
-              </span>
-              <div class="rpr__lane">
-                <div class="rpr__notes">
-                  <div class="rpr__label" aria-hidden="true"><span class="rpr__chips"><i></i><i data-t="M"></i><i data-t="FX"></i></span><span data-t="About me"></span></div>
-                  <div class="rpr__body">
-                    <header class="sec__head">
-                      <h2 class="sec__title" id="about-title">Hey,<span class="sr"> I am Kyrylo Kuzmenko.</span></h2>
-                    </header>
+        <div class="rpr__tracks">
+          <i class="rpr__vs" aria-hidden="true"></i>
+          <i class="rpr__cursor" aria-hidden="true"></i>
 
-                    <div class="about">
-                      <div class="about__bio">
-                        <p class="about__lead">I enjoy creating something new and innovative, and solving problems with a unique approach, while remaining professional and productive.</p>
-                        <p class="txt">I am a first-year Immersive Software Engineering student at the University of Limerick. I am looking forward to creating my first start-ups and growing my skills over the next four years of my education.</p>
-                        <p class="txt">I enjoy making digital and physical art and design, as well as writing music with DAWs such as Cockos Reaper. I like to understand the deep logic behind a track and how sound engineering works. I am also interested in tennis and swimming, and in researching new ways of living and gaining new experiences.</p>
-                        <p class="txt">I adapt quickly to changing environments, and I want to find a small team that respects everyone and will let me show my full creative approach and potential.</p>
-                        <p class="txt">I build websites with modern tools and frameworks, and I write programs in C and Java. I like to experiment with AI to build MVPs that test my start-up ideas. I am also interested in 3D modelling and 3D game development in C# with Unity's hierarchy system.</p>
-                      </div>
+          <!-- Track 1: the bio -->
+          <div class="rpr__track rpr__track--main">
+            <span class="rpr__ctl rpr__ctl--tall" aria-hidden="true"><i class="rpr__no" data-t="1"></i><b class="rpr__name" data-t="About me"></b></span>
+            <div class="rpr__lane">
+              <div class="rpr__notes">
+                <div class="rpr__label" aria-hidden="true"><span data-t="About me"></span></div>
+                <div class="rpr__body">
+                  <header class="sec__head">
+                    <h2 class="sec__title" id="about-title">Hey,<span class="sr"> I am Kyrylo Kuzmenko.</span></h2>
+                  </header>
 
-                      <div class="about__side">
-                        <!-- The professional photo goes here, above the facts. -->
-                        <dl class="specs">
-                          <div><dt>studying</dt><dd>ISE · LM173 · year 1</dd></div>
-                          <div><dt>focus</dt><dd>web · C and Java · Unity and 3D</dd></div>
-                          <div><dt>method</dt><dd>sketch first, polish last, ship anyway</dd></div>
-                        </dl>
+                  <div class="about">
+                    <div class="about__bio">
+                      <p class="about__lead">I enjoy creating something new and innovative, and solving problems with a unique approach, while remaining professional and productive.</p>
+                      <p class="txt">I am a first-year Immersive Software Engineering student at the University of Limerick. I am looking forward to creating my first start-ups and growing my skills over the next four years of my education.</p>
+                      <p class="txt">I enjoy making digital and physical art and design, as well as writing music with DAWs such as Cockos Reaper. I like to understand the deep logic behind a track and how sound engineering works. I am also interested in tennis and swimming, and in researching new ways of living and gaining new experiences.</p>
+                      <p class="txt">I adapt quickly to changing environments, and I want to find a small team that respects everyone and will let me show my full creative approach and potential.</p>
+                      <p class="txt">I build websites with modern tools and frameworks, and I write programs in C and Java. I like to experiment with AI to build MVPs that test my start-up ideas. I am also interested in 3D modelling and 3D game development in C# with Unity's hierarchy system.</p>
+                    </div>
 
-                        <div class="hero__cta">
-                          <a class="btn btn--blood" href="https://www.linkedin.com/in/kyrylo-kuzmenko-k1/" target="_blank" rel="noopener noreferrer" data-linkedin>LinkedIn <span class="btn__ico" aria-hidden="true">↗</span></a>
-                          <a class="btn btn--line" href="mailto:dinosaurkiril@gmail.com">email me</a>
-                          <a class="btn btn--line" href="./assets/cv/Kyrylo_Kuzmenko_CV.pdf" target="_blank" rel="noopener noreferrer" data-cv>CV <span class="btn__ico" aria-hidden="true">↗</span></a>
-                        </div>
+                    <div class="about__side">
+                      <!-- The professional photo goes here, above the facts. -->
+                      <dl class="specs">
+                        <div><dt>studying</dt><dd>ISE · LM173 · year 1</dd></div>
+                        <div><dt>focus</dt><dd>web · C and Java · Unity and 3D</dd></div>
+                        <div><dt>method</dt><dd>sketch first, polish last, ship anyway</dd></div>
+                      </dl>
+
+                      <div class="hero__cta">
+                        <a class="btn btn--blood" href="https://www.linkedin.com/in/kyrylo-kuzmenko-k1/" target="_blank" rel="noopener noreferrer" data-linkedin>LinkedIn <span class="btn__ico" aria-hidden="true">↗</span></a>
+                        <a class="btn btn--line" href="mailto:dinosaurkiril@gmail.com">email me</a>
+                        <a class="btn btn--line" href="./assets/cv/Kyrylo_Kuzmenko_CV.pdf" target="_blank" rel="noopener noreferrer" data-cv>CV <span class="btn__ico" aria-hidden="true">↗</span></a>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-
-            <!-- Tracks 2 to 7: the section menu -->
-            <nav class="rpr__nav" aria-label="Portfolio sections">
-              <ol class="rpr__list">
-                <li class="rpr__track">
-                  <a class="rpr__row" href="#learn" data-go="Learn more" aria-label="Learn more: What I stand for">
-                    <span class="rpr__ctl" aria-hidden="true">
-                      <i class="rpr__no" data-t="2"></i>
-                      <span class="rpr__c1"><i class="rpr__rec"></i><b class="rpr__name" data-t="Learn more"></b><i class="rpr__knob"></i><em class="rpr__db" data-t="0.00dB"></em><b class="rpr__btn rpr__btn--m" data-t="M"></b><b class="rpr__btn rpr__btn--s" data-t="S"></b></span>
-                      <span class="rpr__c2"><b class="rpr__fx" data-t="FX"></b><i class="rpr__pw"></i><em class="rpr__pan" data-t="center"></em><i class="rpr__knob"></i><b class="rpr__dd" data-t="Input 1"></b><b class="rpr__dd" data-t="in"></b></span>
-                      <span class="rpr__scale"></span>
-                    </span>
-                    <span class="rpr__lane" aria-hidden="true">
-                      <span class="rpr__item" style="--s:0;--l:7"><span class="rpr__label"><span class="rpr__chips"><i></i><i data-t="M"></i><i data-t="FX"></i></span><span data-t="What I stand for"></span></span></span>
-                    </span>
-                  </a>
-                </li>
-                <li class="rpr__track rpr__track--org">
-                  <a class="rpr__row" href="#voices" data-go="From others" aria-label="From others: Notes from the room">
-                    <span class="rpr__ctl rpr__ctl--org" aria-hidden="true">
-                      <i class="rpr__no" data-t="3"></i>
-                      <span class="rpr__c1"><i class="rpr__rec"></i><b class="rpr__name" data-t="From others"></b><i class="rpr__knob"></i><em class="rpr__db" data-t="0.00dB"></em><b class="rpr__btn rpr__btn--m" data-t="M"></b><b class="rpr__btn rpr__btn--s" data-t="S"></b></span>
-                      <span class="rpr__c2"><b class="rpr__fx" data-t="FX"></b><i class="rpr__pw"></i><em class="rpr__pan" data-t="center"></em><i class="rpr__knob"></i><b class="rpr__dd" data-t="Input 1"></b><b class="rpr__dd" data-t="in"></b></span>
-                      <span class="rpr__scale"></span>
-                    </span>
-                    <span class="rpr__lane" aria-hidden="true">
-                      <span class="rpr__item" style="--s:1;--l:7"><span class="rpr__label"><span class="rpr__chips"><i></i><i data-t="M"></i><i data-t="FX"></i></span><span data-t="Notes from the room"></span></span></span>
-                    </span>
-                  </a>
-                </li>
-                <li class="rpr__track">
-                  <a class="rpr__row" href="#industry" data-go="Industry" aria-label="Industry: Inside the industry">
-                    <span class="rpr__ctl" aria-hidden="true">
-                      <i class="rpr__no" data-t="4"></i>
-                      <span class="rpr__c1"><i class="rpr__rec"></i><b class="rpr__name" data-t="Industry"></b><i class="rpr__knob"></i><em class="rpr__db" data-t="0.00dB"></em><b class="rpr__btn rpr__btn--m" data-t="M"></b><b class="rpr__btn rpr__btn--s" data-t="S"></b></span>
-                      <span class="rpr__c2"><b class="rpr__fx" data-t="FX"></b><i class="rpr__pw"></i><em class="rpr__pan" data-t="center"></em><i class="rpr__knob"></i><b class="rpr__dd" data-t="Input 1"></b><b class="rpr__dd" data-t="in"></b></span>
-                      <span class="rpr__scale"></span>
-                    </span>
-                    <span class="rpr__lane" aria-hidden="true">
-                      <span class="rpr__item" style="--s:2;--l:7"><span class="rpr__label"><span class="rpr__chips"><i></i><i data-t="M"></i><i data-t="FX"></i></span><span data-t="Inside the industry"></span></span></span>
-                    </span>
-                  </a>
-                </li>
-                <li class="rpr__track rpr__track--org">
-                  <a class="rpr__row" href="#community" data-go="Beyond class" aria-label="Beyond class: Beyond the classroom">
-                    <span class="rpr__ctl rpr__ctl--org" aria-hidden="true">
-                      <i class="rpr__no" data-t="5"></i>
-                      <span class="rpr__c1"><i class="rpr__rec"></i><b class="rpr__name" data-t="Beyond class"></b><i class="rpr__knob"></i><em class="rpr__db" data-t="0.00dB"></em><b class="rpr__btn rpr__btn--m" data-t="M"></b><b class="rpr__btn rpr__btn--s" data-t="S"></b></span>
-                      <span class="rpr__c2"><b class="rpr__fx" data-t="FX"></b><i class="rpr__pw"></i><em class="rpr__pan" data-t="center"></em><i class="rpr__knob"></i><b class="rpr__dd" data-t="Input 1"></b><b class="rpr__dd" data-t="in"></b></span>
-                      <span class="rpr__scale"></span>
-                    </span>
-                    <span class="rpr__lane" aria-hidden="true">
-                      <span class="rpr__item" style="--s:3;--l:7"><span class="rpr__label"><span class="rpr__chips"><i></i><i data-t="M"></i><i data-t="FX"></i></span><span data-t="Beyond the classroom"></span></span></span>
-                    </span>
-                  </a>
-                </li>
-                <li class="rpr__track">
-                  <a class="rpr__row" href="#growth" data-go="Growth" aria-label="Growth: The year, in evidence">
-                    <span class="rpr__ctl" aria-hidden="true">
-                      <i class="rpr__no" data-t="6"></i>
-                      <span class="rpr__c1"><i class="rpr__rec"></i><b class="rpr__name" data-t="Growth"></b><i class="rpr__knob"></i><em class="rpr__db" data-t="0.00dB"></em><b class="rpr__btn rpr__btn--m" data-t="M"></b><b class="rpr__btn rpr__btn--s" data-t="S"></b></span>
-                      <span class="rpr__c2"><b class="rpr__fx" data-t="FX"></b><i class="rpr__pw"></i><em class="rpr__pan" data-t="center"></em><i class="rpr__knob"></i><b class="rpr__dd" data-t="Input 1"></b><b class="rpr__dd" data-t="in"></b></span>
-                      <span class="rpr__scale"></span>
-                    </span>
-                    <span class="rpr__lane" aria-hidden="true">
-                      <span class="rpr__item" style="--s:4;--l:7"><span class="rpr__label"><span class="rpr__chips"><i></i><i data-t="M"></i><i data-t="FX"></i></span><span data-t="The year, in evidence"></span></span></span>
-                    </span>
-                  </a>
-                </li>
-                <li class="rpr__track rpr__track--org">
-                  <a class="rpr__row" href="#next" data-go="Next" aria-label="Next: The next twelve months">
-                    <span class="rpr__ctl rpr__ctl--org" aria-hidden="true">
-                      <i class="rpr__no" data-t="7"></i>
-                      <span class="rpr__c1"><i class="rpr__rec"></i><b class="rpr__name" data-t="Next"></b><i class="rpr__knob"></i><em class="rpr__db" data-t="0.00dB"></em><b class="rpr__btn rpr__btn--m" data-t="M"></b><b class="rpr__btn rpr__btn--s" data-t="S"></b></span>
-                      <span class="rpr__c2"><b class="rpr__fx" data-t="FX"></b><i class="rpr__pw"></i><em class="rpr__pan" data-t="center"></em><i class="rpr__knob"></i><b class="rpr__dd" data-t="Input 1"></b><b class="rpr__dd" data-t="in"></b></span>
-                      <span class="rpr__scale"></span>
-                    </span>
-                    <span class="rpr__lane" aria-hidden="true">
-                      <span class="rpr__item" style="--s:5;--l:7"><span class="rpr__label"><span class="rpr__chips"><i></i><i data-t="M"></i><i data-t="FX"></i></span><span data-t="The next twelve months"></span></span></span>
-                    </span>
-                  </a>
-                </li>
-              </ol>
-            </nav>
           </div>
 
-          <div class="rpr__foot" aria-hidden="true">
-            <span class="rpr__status" data-t="About me [start] 1.1.00 [end] 12.1.00 [len] 11.0.00"></span>
-            <span class="rpr__hscroll"><i class="rpr__arrow rpr__arrow--l"></i><i class="rpr__thumb"></i><i class="rpr__arrow rpr__arrow--r"></i><i class="rpr__zoom" data-t="+"></i><i class="rpr__zoom" data-t="&minus;"></i></span>
-          </div>
+          <!-- Tracks 2 to 7: the section menu -->
+          <nav class="rpr__nav" aria-label="Portfolio sections">
+            <ol class="rpr__list">
+              <li class="rpr__track rpr__track--fx">
+                <a class="rpr__row" href="#learn" data-go="Learn more" aria-label="Learn more: What I stand for">
+                  <span class="rpr__ctl" aria-hidden="true"><i class="rpr__no" data-t="2"></i><b class="rpr__name" data-t="Learn more"></b></span>
+                  <span class="rpr__lane" aria-hidden="true">
+                    <span class="rpr__item rpr__item--learn" style="--s:0;--l:8"><span class="rpr__label"><span data-t="What I stand for"></span></span></span>
+                  </span>
+                </a>
+              </li>
+              <li class="rpr__track rpr__track--org">
+                <a class="rpr__row" href="#voices" data-go="From others" aria-label="From others: Notes from the room">
+                  <span class="rpr__ctl" aria-hidden="true"><i class="rpr__no" data-t="3"></i><b class="rpr__name" data-t="From others"></b></span>
+                  <span class="rpr__lane" aria-hidden="true">
+                    <span class="rpr__item rpr__item--voices" style="--s:1;--l:7"><span class="rpr__label"><span data-t="Notes from the room"></span></span></span>
+                  </span>
+                </a>
+              </li>
+              <li class="rpr__track">
+                <a class="rpr__row" href="#industry" data-go="Industry" aria-label="Industry: Inside the industry">
+                  <span class="rpr__ctl" aria-hidden="true"><i class="rpr__no" data-t="4"></i><b class="rpr__name" data-t="Industry"></b></span>
+                  <span class="rpr__lane" aria-hidden="true">
+                    <span class="rpr__item rpr__item--industry" style="--s:0;--l:8"><span class="rpr__label"><span data-t="Inside the industry"></span></span></span>
+                  </span>
+                </a>
+              </li>
+              <li class="rpr__track rpr__track--org">
+                <a class="rpr__row" href="#community" data-go="Beyond class" aria-label="Beyond class: Beyond the classroom">
+                  <span class="rpr__ctl" aria-hidden="true"><i class="rpr__no" data-t="5"></i><b class="rpr__name" data-t="Beyond class"></b></span>
+                  <span class="rpr__lane" aria-hidden="true">
+                    <span class="rpr__item rpr__item--beyond" style="--s:2;--l:6"><span class="rpr__label"><span data-t="Beyond the classroom"></span></span></span>
+                  </span>
+                </a>
+              </li>
+              <li class="rpr__track">
+                <a class="rpr__row" href="#growth" data-go="Growth" aria-label="Growth: The year, in evidence">
+                  <span class="rpr__ctl" aria-hidden="true"><i class="rpr__no" data-t="6"></i><b class="rpr__name" data-t="Growth"></b></span>
+                  <span class="rpr__lane" aria-hidden="true">
+                    <span class="rpr__item rpr__item--growth" style="--s:0;--l:8"><span class="rpr__label"><span data-t="The year, in evidence"></span></span></span>
+                  </span>
+                </a>
+              </li>
+              <li class="rpr__track rpr__track--org">
+                <a class="rpr__row" href="#next" data-go="Next" aria-label="Next: The next twelve months">
+                  <span class="rpr__ctl" aria-hidden="true"><i class="rpr__no" data-t="7"></i><b class="rpr__name" data-t="Next"></b></span>
+                  <span class="rpr__lane" aria-hidden="true">
+                    <span class="rpr__item rpr__item--next" style="--s:1;--l:7"><span class="rpr__label"><span data-t="The next twelve months"></span></span></span>
+                  </span>
+                </a>
+              </li>
+            </ol>
+          </nav>
+        </div>
 
-          <div class="rpr__transport" aria-hidden="true">
-            <span class="rpr__tr">
-              <i class="tb tb--sq tb--prev"></i><i class="tb tb--sq tb--next"></i>
-              <i class="tb tb--rec"></i><i class="tb tb--play"></i><i class="tb tb--loop"></i>
-              <i class="tb tb--stop"></i><i class="tb tb--pause"></i>
-            </span>
-            <span class="rpr__time" data-t="1.1.00 / 0:00.000"></span>
-            <span class="rpr__stopped" data-t="[Stopped]"></span>
-            <span class="rpr__sel"><i data-t="Selection:"></i><b data-t="1.1.00"></b><b data-t="1.1.00"></b><b data-t="0.0.00"></b></span>
-            <span class="rpr__sig" data-t="4/4"></span>
-            <span class="rpr__bpm" data-t="&#9833; = 120"></span>
-            <span class="rpr__rate" data-t="Rate: 1.0"></span>
-          </div>
+        <div class="rpr__foot" aria-hidden="true">
+          <span class="rpr__status" data-t="About me [start] 1.1.00 [end] 13.1.00 [len] 12.0.00"></span>
+          <span class="rpr__hscroll"><i class="rpr__thumb"></i></span>
+        </div>
 
-          <div class="rpr__dock">
-            <dl class="hero__meta">
-              <div>
-                <dt>key skills</dt>
-                <dd>HTML · CSS · JavaScript · Python · C · Java · C# · Unity · Git · Web Audio</dd>
-              </div>
-              <div>
-                <dt>career interests</dt>
-                <dd>Front-end engineering · Product interfaces · Start-ups</dd>
-              </div>
-              <div>
-                <dt>contact</dt>
-                <dd>
-                  <a href="mailto:dinosaurkiril@gmail.com">dinosaurkiril@gmail.com</a><br>
-                  <a href="https://github.com/K1llaro" target="_blank" rel="noopener noreferrer">github.com/K1llaro</a><br>
-                  <a href="https://www.linkedin.com/in/kyrylo-kuzmenko-k1/" target="_blank" rel="noopener noreferrer" data-linkedin>linkedin.com/in/kyrylo-kuzmenko-k1</a>
-                </dd>
-              </div>
-            </dl>
-          </div>
+        <div class="rpr__transport" aria-hidden="true">
+          <i class="rpr__btns"></i>
+          <span class="rpr__time" data-t="9.1.00 / 0:16.000"></span>
+          <span class="rpr__stopped" data-t="[Stopped]"></span>
+          <i class="rpr__tr2"></i>
+        </div>
+
+        <div class="rpr__dock">
+          <i class="rpr__master" aria-hidden="true"></i>
+          <dl class="hero__meta">
+            <div class="rpr__ch rpr__ch--fx" data-n="1">
+              <dt>key skills</dt>
+              <dd>HTML · CSS · JavaScript · Python · C · Java · C# · Unity · Git · Web Audio</dd>
+            </div>
+            <div class="rpr__ch rpr__ch--org" data-n="2">
+              <dt>career interests</dt>
+              <dd>Front-end engineering · Product interfaces · Start-ups</dd>
+            </div>
+            <div class="rpr__ch rpr__ch--norm" data-n="3">
+              <dt>contact</dt>
+              <dd>
+                <a href="mailto:dinosaurkiril@gmail.com">dinosaurkiril@gmail.com</a><br>
+                <a href="https://github.com/K1llaro" target="_blank" rel="noopener noreferrer">github.com/K1llaro</a><br>
+                <a href="https://www.linkedin.com/in/kyrylo-kuzmenko-k1/" target="_blank" rel="noopener noreferrer" data-linkedin>linkedin.com/in/kyrylo-kuzmenko-k1</a>
+              </dd>
+            </div>
+          </dl>
         </div>
       </div>
 
@@ -692,6 +636,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=265" defer></script>
+  <script src="./assets/js/site.js?v=266" defer></script>
 </body>
 </html>
