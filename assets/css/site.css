@@ -1223,7 +1223,8 @@ html.words .hud__type {
 
 @media (forced-colors: active) {
   .hud__type { color: CanvasText; }
-  .hud__canvas { display: none; }
+  .hud__canvas,
+  .hud__alt { display: none; }
 
   /* The canvas is gone, so the text must come back even when the JS set
      the words class before this mode turned on. */
@@ -2698,7 +2699,29 @@ html.menu-open { overflow: hidden; }
 .hud--daw .hud__daw u { text-decoration: underline; text-underline-offset: 2px; }
 .hud--daw .hud__menu { color: #e6e6e6; }
 .hud--daw .hud__menu:hover { color: #ffffff; }
-.hud--daw .hud__canvas { filter: none; opacity: 0.86; }
+/* Over the DAW window the name gives way to "ABOUT ME" in a thin serif. */
+.hud__alt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Cinzel", "Times New Roman", serif;
+  font-size: calc(var(--word-h) * 0.78);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  padding-left: 0.12em;
+  color: #ececec;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease), visibility 0.35s;
+}
+.hud--daw .hud__alt { opacity: 1; visibility: visible; }
+.hud__canvas { transition: filter 0.45s var(--ease), opacity 0.35s var(--ease); }
+.hud--daw .hud__canvas { filter: none; opacity: 0; }
 .hud--daw :focus-visible { outline-color: #fff; }
 
 @media (max-width: 900px) {
