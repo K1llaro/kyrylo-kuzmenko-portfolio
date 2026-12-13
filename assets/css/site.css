@@ -2780,7 +2780,7 @@ html.hud-open .hud[data-cover="3"] .hud__canvas { opacity: 0; }
 .cover--code {
   display: block;
   background: #1e1e1e;
-  --fs: min(calc(var(--word-h) * 0.4), 3.9vw);
+  --fs: min(calc(var(--word-h) * 0.4), 7vw);
   font: 400 var(--fs)/1.5 var(--mono);
   color: #d4d4d4;
 }
@@ -2803,12 +2803,7 @@ html.hud-open .hud[data-cover="3"] .hud__canvas { opacity: 0; }
 .cover__ln.is-cur { box-shadow: inset 0 0 0 2px #282828; }
 .cover__ln.is-cur i { color: #c6c6c6; }
 .cover__ln b { font-weight: 400; }
-.cover .k { color: #569cd6; }
-.cover .v { color: #4fc1ff; }
 .cover .s { color: #ce9178; }
-.cover .c { color: #6a9955; }
-.cover .f { color: #dcdcaa; }
-.cover .t { color: #4ec9b0; }
 .cover__caret {
   display: inline-block;
   width: 2px;

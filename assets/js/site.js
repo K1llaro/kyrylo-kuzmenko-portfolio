@@ -1503,9 +1503,7 @@
     var above = Math.ceil((mid - h / 2) / h);
     var count = above * 2 + 2;
     var code = {};
-    code[above - 2] = '<b class="c">// about.js</b>';
-    code[above] = '<b class="k">const</b> <b class="v">name</b> = <b class="s">"KYRYLO KUZMENKO"</b>;<b class="cover__caret"></b>';
-    code[above + 1] = '<b class="t">console</b>.<b class="f">log</b>(<b class="v">name</b>);';
+    code[above] = '<b class="s">"KYRYLO KUZMENKO"</b><b class="cover__caret"></b>';
     var html = "";
     for (var i = 0; i < count; i += 1) {
       html += '<div class="cover__ln' + (i === above ? " is-cur" : "") + '"><i>' + (i + 1) + "</i><span>" + (code[i] || "") + "</span></div>";
