@@ -1810,6 +1810,16 @@ html.menu-open { overflow: hidden; }
 .req__shot { margin-top: 18px; border: 1px solid var(--line); }
 .req__shot img { display: block; width: 100%; height: auto; }
 
+.req--icon { position: relative; }
+.req__icon {
+  position: absolute;
+  top: clamp(20px, 2.4vw, 28px);
+  right: clamp(20px, 2.4vw, 28px);
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+}
+.req--icon h3 { padding-right: 72px; }
 .req .fields { grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 16px 0 0; }
 .req .fields div > p:not(.meta) { font-size: 13.5px; line-height: 1.72; }
 .req .link { align-self: flex-start; margin-top: 18px; }
