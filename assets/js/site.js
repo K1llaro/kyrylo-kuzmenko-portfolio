@@ -244,12 +244,37 @@
     var SLOW = 1.7;
     var BOT = 318, BOT_MIN = 64;
     var rprBot = BOT;
+    var rprBotEl = $(".rpr__bot", rpr);
+    /* The mixer starts folded down to the transport row, so it does not cover
+       the tracks, and rises on its own near the end of the window's scroll.
+       Dragging its top edge takes over; a double click there hands it back. */
+    var rprAuto = true;
+    var rprViewFull = 0, rprMaxFull = 0;
+    var rprBotApply = function (h) {
+      rprBot = h;
+      rprView = rprViewFull + (BOT - h) * rprScale;
+      rprMax = Math.max(0, panels.length * TRACK * rprScale - rprView);
+      if (rprBotEl) rprBotEl.style.height = rprLive ? (h * rprScale).toFixed(2) + "px" : "";
+    };
+    var rprAutoBot = function (scrolled) {
+      var from = Math.max((rprMaxFull - (BOT - BOT_MIN) * rprScale) * SLOW, rprRun * 0.65);
+      var to = Math.min(from + window.innerHeight * 0.3, rprRun);
+      if (scrolled <= from) return BOT_MIN;
+      if (scrolled >= to || to <= from) return BOT;
+      var t = (scrolled - from) / (to - from);
+      return BOT_MIN + (BOT - BOT_MIN) * t * t * (3 - 2 * t);
+    };
 
     var rprDraw = function () {
       rprTick = 0;
       if (rprBar && rprLive && rprBar.offsetHeight !== rprTop) { rprMeasure(); return; }
       if (!rprLive) return;
-      var y = (rprTop - rpr.getBoundingClientRect().top) / SLOW;
+      var scrolled = rprTop - rpr.getBoundingClientRect().top;
+      if (rprAuto) {
+        var h = rprAutoBot(scrolled);
+        if (Math.abs(h - rprBot) > 0.05) rprBotApply(h);
+      }
+      var y = scrolled / SLOW;
       y = y < 0 ? 0 : y > rprMax ? rprMax : y;
       var shift = "translate3d(0," + (-y).toFixed(1) + "px,0)";
       if (rprPlist) rprPlist.style.transform = shift;
@@ -312,11 +337,11 @@
       rprLive = !rprMotion.matches && vw >= 1040 && rprView >= 2.2 * TRACK * rprScale;
       rprMax = Math.max(0, panels.length * TRACK * rprScale - rprView);
       rprRun = Math.round(rprMax * SLOW + window.innerHeight * 0.35);
-      /* The page length stays the same whatever the mixer height: a shorter
-         mixer shows more tracks, and the list simply stops scrolling sooner. */
-      rprView += (BOT - (rprLive ? rprBot : BOT)) * rprScale;
-      rprMax = Math.max(0, panels.length * TRACK * rprScale - rprView);
-      rpr.style.setProperty("--bot", rprLive ? rprBot : BOT);
+      /* The page length is set for the full mixer; a lower mixer shows more
+         tracks, and the list simply stops scrolling sooner. */
+      rprViewFull = rprView;
+      rprMaxFull = rprMax;
+      rprBotApply(!rprLive ? BOT : rprAuto ? rprAutoBot(rprTop - rpr.getBoundingClientRect().top) : rprBot);
       rpr.classList.toggle("is-live", rprLive);
       rpr.style.setProperty("--rpr-top", rprTop + "px");
       rpr.style.setProperty("--rpr-avail", avail + "px");
@@ -461,16 +486,19 @@
 
     /* The top edge of the mixer drags up and down, as the dock divider does in
        the program: the mixer gets shorter (it is cut off from below, the
-       transport row always stays) or taller again, up to its full height. */
+       transport row always stays) or taller again, up to its full height.
+       After a drag the mixer stays where it was put; a double click on the
+       edge lets it fold and rise with the scroll again. */
     var grip = $(".rpr__grip", rpr);
     if (grip) {
       var gripY = 0, gripFrom = 0;
       var gripMove = function (event) {
         var want = gripFrom - (event.clientY - gripY) / rprScale;
         want = Math.round(Math.max(BOT_MIN, Math.min(BOT, want)));
+        rprAuto = false;
         if (want === rprBot) return;
-        rprBot = want;
-        rprMeasure();
+        rprBotApply(want);
+        rprDraw();
       };
       var gripUp = function () {
         rpr.classList.remove("is-sizing");
@@ -482,13 +510,13 @@
         if (!rprLive || event.button !== 0) return;
         event.preventDefault();
         gripY = event.clientY;
-        gripFrom = rprBot;
+        gripFrom = Math.round(rprBot);
         rpr.classList.add("is-sizing");
         window.addEventListener("pointermove", gripMove);
         window.addEventListener("pointerup", gripUp);
         window.addEventListener("pointercancel", gripUp);
       });
-      grip.addEventListener("dblclick", function () { if (rprLive) { rprBot = BOT; rprMeasure(); } });
+      grip.addEventListener("dblclick", function () { if (rprLive) { rprAuto = true; rprDraw(); } });
     }
 
     /* transport, play rate and the mixer (the bottom picture starts at y 629) */
