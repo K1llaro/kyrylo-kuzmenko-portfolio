@@ -1500,7 +1500,7 @@
   if (reduced) $$("#cover-chaos animate").forEach(function (el) { el.parentNode.removeChild(el); });
   var coverDraw = function () {
     /* the filtered looks are drawn at a fixed size and shrunk to fit */
-    [coverChaos, $(".cover__chrome"), $(".cover__goth")].forEach(function (el) {
+    [coverChaos, $(".cover__goth")].forEach(function (el) {
       if (!el) return;
       var fit = Math.min(1, document.documentElement.clientWidth * 0.86 / (el.offsetWidth || 1));
       el.style.setProperty("--k", fit.toFixed(3));
