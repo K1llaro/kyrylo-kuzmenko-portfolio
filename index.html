@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@300;400;500&family=Cormorant:wght@300&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=309">
+  <link rel="stylesheet" href="./assets/css/site.css?v=310">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -69,7 +69,7 @@
     <div class="cover cover--rp"><span class="cover__rp"><span>KYRYLO KUZMENKO</span></span></div>
     <div class="cover cover--chaos"><span class="cover__chaos"><i style="--s:1.66">K</i><i style="--s:1.59">Y</i><i style="--s:1.41">R</i><i style="--s:1.15">Y</i><i style="--s:0.85">L</i><i style="--s:0.59">O</i><i class="sp"> </i><i style="--s:0.49">K</i><i style="--s:0.54">U</i><i style="--s:0.68">Z</i><i style="--s:0.89">M</i><i style="--s:1.11">E</i><i style="--s:1.32">N</i><i style="--s:1.46">K</i><i style="--s:1.51">O</i></span>
       <svg class="cover__fx" width="0" height="0" focusable="false">
-        <filter id="cover-chaos" color-interpolation-filters="sRGB" x="-15%" y="-60%" width="130%" height="220%"><feTurbulence x="0" y="0" width="600" height="400" type="fractalNoise" baseFrequency="0.004 0.009" numOctaves="1" seed="11" stitchTiles="stitch" result="t1"/><feTile in="t1" x="0" y="0" width="1200" height="400" result="t2"/><feOffset in="t2" x="0" y="0" width="600" height="400" dx="0" result="t3"><animate attributeName="dx" dur="9s" values="0;-600" repeatCount="indefinite"/></feOffset><feTile in="t3" result="t4"/><feGaussianBlur in="t4" stdDeviation="3" result="n"/><feGaussianBlur in="SourceGraphic" stdDeviation="2" result="src"/><feDisplacementMap in="src" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G" result="d"/><feComponentTransfer in="d" result="c"><feFuncA type="linear" slope="7" intercept="-3"/></feComponentTransfer><feTurbulence type="turbulence" baseFrequency="0.32 0.06" numOctaves="2" seed="3" result="r"/><feDisplacementMap in="c" in2="r" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter>
+        <filter id="cover-chaos" color-interpolation-filters="sRGB" x="-15%" y="-60%" width="130%" height="220%"><feTurbulence x="0" y="0" width="600" height="400" type="fractalNoise" baseFrequency="0.004 0.009" numOctaves="1" seed="11" stitchTiles="stitch" result="t1"/><feTile in="t1" x="0" y="0" width="1200" height="400" result="t2"/><feOffset in="t2" x="0" y="0" width="600" height="400" dx="0" result="t3"><animate attributeName="dx" dur="9s" values="0;-600" repeatCount="indefinite"/></feOffset><feTile in="t3" result="n"/><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="src"/><feDisplacementMap in="src" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="2.5" result="d2"/><feComponentTransfer in="d2"><feFuncA type="linear" slope="5" intercept="-2"/></feComponentTransfer></filter>
       </svg>
     </div>
   </div>
@@ -587,6 +587,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=309" defer></script>
+  <script src="./assets/js/site.js?v=310" defer></script>
 </body>
 </html>
