@@ -2743,10 +2743,9 @@ html.menu-open { overflow: hidden; }
 .hud--daw .hud__canvas { filter: none; opacity: 0; }
 .hud--daw :focus-visible { outline-color: #fff; }
 
-/* ---- The cover cycles through seven looks every second, each fading into
+/* ---- The cover cycles through five looks every second, each fading into
    the next: a plain font on black; a line of code in an editor; the DAW
-   serif on grey; warped "chaos" type; sliced glitch type; spiky chrome;
-   blackletter dripping blood. The pixel name only shows in the bar. The three new looks live in the veil, which
+   serif on grey; warped "chaos" type; sliced glitch type. The pixel name only shows in the bar. The three new looks live in the veil, which
    fills the screen; the bar goes see-through while the cover is open. ---- */
 html.hud-open .hud { background: transparent; }
 
@@ -2764,18 +2763,14 @@ html.hud-open .hud { background: transparent; }
 .hud-veil[data-cover="2"] .cover--code,
 .hud-veil[data-cover="3"] .cover--rp,
 .hud-veil[data-cover="4"] .cover--chaos,
-.hud-veil[data-cover="5"] .cover--glitch,
-.hud-veil[data-cover="6"] .cover--chrome,
-.hud-veil[data-cover="7"] .cover--goth { opacity: 1; }
+.hud-veil[data-cover="5"] .cover--glitch { opacity: 1; }
 
 html.hud-open .hud .hud__canvas { transition: filter 0.45s var(--ease), opacity 0.6s ease; }
 html.hud-open .hud[data-cover="1"] .hud__canvas,
 html.hud-open .hud[data-cover="2"] .hud__canvas,
 html.hud-open .hud[data-cover="3"] .hud__canvas,
 html.hud-open .hud[data-cover="4"] .hud__canvas,
-html.hud-open .hud[data-cover="5"] .hud__canvas,
-html.hud-open .hud[data-cover="6"] .hud__canvas,
-html.hud-open .hud[data-cover="7"] .hud__canvas { opacity: 0; }
+html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
 
 /* 1: the plainest font there is */
 .cover--plain { background: #000; }
@@ -2931,91 +2926,6 @@ html.hud-open .hud[data-cover="7"] .hud__canvas { opacity: 0; }
 /* the blur sits outside the clip, so the cut strip smears softly */
 .gl__smear { position: absolute; left: 0; top: 0; filter: url(#cover-smear); opacity: 0.85; }
 
-/* 6: liquid chrome on black, after the Euphoria title. The lettering is an
-   SVG outline made from Grenze Gotisch Light: its sharp corners were pulled
-   into thorns, long curved blades grow from the tops and bottoms of the
-   letters and the word is gently warped (made once with a script).
-   Filled with banded steel; the filter adds bevel highlights, a
-   bright rim and a blue glow. */
-.cover--chrome { background: #000; }
-.cover__chrome {
-  display: block;
-  width: min(86vw, 1240px);
-  height: auto;
-  overflow: visible;
-}
-
-/* 7: blackletter in blood on near-black. Letters and drips go through one
-   SVG filter that melts them together and gives them a wet shine. Each drip
-   creeps, stalls, surges, stops, lets a drop fall, then dries away, each on
-   its own clock. Fixed size, scaled by --k like 6. */
-.cover--goth { background: #141414; }
-.cover__goth {
-  position: relative;
-  font: 700 120px/1.2 "UnifrakturCook", "Times New Roman", serif;
-  white-space: nowrap;
-  transform: scale(var(--k, 1));
-  filter: url(#cover-blood);
-}
-.goth__txt { position: relative; color: #7e0000; }
-.goth__drip,
-.goth__drip::before,
-.goth__drip::after,
-.goth__drip b { background: #7e0000; }
-.goth__drip {
-  position: absolute;
-  left: var(--l);
-  top: 0.84em;
-  width: var(--w);
-  margin-left: calc(var(--w) / -2);
-  height: 0;
-  border-radius: 0 0 50% 50% / 0 0 100% 100%;
-  animation: goth-run var(--dur) var(--d) infinite;
-}
-.goth__drip::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -0.06em;
-  width: calc(var(--w) * 2.8);
-  height: calc(var(--w) * 1.6);
-  border-radius: 50%;
-  transform: translateX(-50%);
-}
-.goth__drip::after,
-.goth__drip b {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--w) * -1);
-  border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
-}
-.goth__drip::after {
-  content: "";
-  width: calc(var(--w) * 1.8);
-  height: calc(var(--w) * 2.2);
-  transform: translateX(-50%);
-}
-.goth__drip b {
-  width: calc(var(--w) * 1.6);
-  height: calc(var(--w) * 2);
-  transform: translate(-50%, 0);
-  animation: goth-drop var(--dur) var(--d) infinite;
-}
-@keyframes goth-run {
-  0% { height: 0; animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
-  16% { height: calc(var(--h) * 0.2); animation-timing-function: linear; }
-  30% { height: calc(var(--h) * 0.24); animation-timing-function: cubic-bezier(.5, 0, .4, 1); }
-  46% { height: calc(var(--h) * 0.6); animation-timing-function: ease-out; }
-  58% { height: calc(var(--h) * 0.66); animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
-  72% { height: var(--h); }
-  92% { height: var(--h); opacity: 1; }
-  100% { height: var(--h); opacity: 0; }
-}
-@keyframes goth-drop {
-  0%, 74% { transform: translate(-50%, 0); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, 1, 1); }
-  88% { transform: translate(-50%, 1.4em); opacity: 1; }
-  89%, 100% { transform: translate(-50%, 1.4em); opacity: 0; }
-}
 
 @media (forced-colors: active) {
   .cover { display: none; }
@@ -3023,8 +2933,6 @@ html.hud-open .hud[data-cover="7"] .hud__canvas { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .cover { transition: none; }
   .cover__caret { animation: none; }
-  .goth__drip { animation: none; height: var(--h); }
-  .goth__drip b { animation: none; }
 }
 @media print { .cover { display: none !important; } }
 

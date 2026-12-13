@@ -1481,7 +1481,7 @@
     if (toneReady) toneNow();
   };
 
-  /* The cover cycles through seven looks, one second each, fading between them
+  /* The cover cycles through five looks, one second each, fading between them
      (see the stylesheet), starting with the plain one. It only cycles while
      the cover is open and motion is welcome (otherwise the plain look
      stays); leaving the cover brings the pixel name back to the bar. */
@@ -1500,7 +1500,7 @@
   if (reduced) $$("#cover-chaos animate").forEach(function (el) { el.parentNode.removeChild(el); });
   var coverDraw = function () {
     /* the filtered looks are drawn at a fixed size and shrunk to fit */
-    [coverChaos, $(".cover__goth")].forEach(function (el) {
+    [coverChaos].forEach(function (el) {
       if (!el) return;
       var fit = Math.min(1, document.documentElement.clientWidth * 0.86 / (el.offsetWidth || 1));
       el.style.setProperty("--k", fit.toFixed(3));
@@ -1541,7 +1541,7 @@
     coverSet(1);
     if (reduced) return;
     coverDraw();
-    coverTimer = window.setInterval(function () { coverSet(coverStep % 7 + 1); }, 1000);
+    coverTimer = window.setInterval(function () { coverSet(coverStep % 5 + 1); }, 1000);
   };
   coverSet(hudOpen ? 1 : 0);
   window.addEventListener("resize", function () { if (coverTimer) coverDraw(); });
