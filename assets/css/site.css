@@ -1444,19 +1444,6 @@ html.menu-open { overflow: hidden; }
 /* ---------- About ---------- */
 .hero .sec__head { margin-top: clamp(18px, 3vw, 30px); }
 
-/* The greeting is the biggest line on the page. The masthead above it already
-   says the name, so the title is just "Hey,". The hidden words give screen
-   readers and the PDF copy the full sentence. The id beats the smaller
-   .sec__title sizes at every screen width. */
-#about-title {
-  max-width: none;
-  margin-left: -0.06em; /* the stem of the H lines up with the text below */
-  font-size: clamp(3.75rem, 8.5vw, 8rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.05em;
-}
-
 .about { display: block; }
 
 .about__bio { max-width: 780px; }
@@ -2195,16 +2182,19 @@ html.menu-open { overflow: hidden; }
 
 /* ============================================================
    24. Intro window
-   The About slide is drawn as a DAW window, a visual homage in the
-   look of a classic dark DAW (no logo, no product name). It runs the
-   full width of the page. The toolbar, the track panels, the
-   transport and the mixer strips are crops of a screenshot
-   (assets/img/daw). The words on them are drawn here from data-t, so
-   they stay out of copied text. Track 1 holds the bio on a dark item
-   so the text stays easy to read. Tracks 2 to 7 are the real section
-   menu: one link each. The notes in each item are an SVG mask of its
-   own (assets/img/midi), so no two items look alike.
+   The About slide is a DAW window: one picture of the whole program
+   frame (assets/img/daw/frame.png, a visual homage with the logo and
+   product name removed). Its track lanes are empty. The clips hold
+   the About text. On wide screens (.is-live, set by site.js) the
+   window stays in place while the page scrolls, and the clips slide
+   in from the sides under the frame, one after another. Elsewhere,
+   in print and with reduced motion, the clips are plain blocks in
+   reading order under the picture. Sizes inside the frame are in cqw,
+   so the clips scale with the picture (1cqw = 19.2px of the 1920px
+   screenshot).
    ============================================================ */
+.hero:has(.rpr) { overflow: clip; }
+
 .rpr,
 .rpr *,
 .rpr *::before,
@@ -2212,688 +2202,206 @@ html.menu-open { overflow: hidden; }
 
 .rpr {
   --ui: "Segoe UI", "Selawik", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --ctl-w: 443px;
-  --t0: 8px;
-  --bar: 101px;
-  --item-gray: #818989;
-  --item-org: #de4a00;
-  --item-lit: #cbcdcd;
-
+  --lane: #424242;
+  --clip: #818989;
+  --clip-org: #e98654;
   position: relative;
-  margin-top: clamp(0px, 1vh, 10px);
-  background: #333;
-  color: #d6d6d6;
-  font-family: var(--ui);
-  font-size: 12px;
-  line-height: 1.2;
-  text-align: left;
-  box-shadow: 0 44px 90px -44px rgba(0, 0, 0, 0.95);
+  width: 100%;
+  margin-top: 8px;
+  scroll-margin-top: var(--hud-h);
+  background: #000;
+  color: #111;
 }
 
-.rpr i, .rpr b, .rpr em { font-style: normal; font-weight: 400; }
-
-/* The words of the window are drawn here, not typed in the markup: they stay out of
-   copied text, find-in-page and word counts. */
 .rpr [data-t]::before { content: attr(data-t); }
 
-/* ---- Title bar and menu ---- */
-.rpr__title {
-  display: flex;
-  align-items: center;
-  height: 26px;
-  padding-left: 10px;
-  border-top: 1px solid #191919;
-  background: #000;
-  color: #e8e8e8;
-  font-size: 12.5px;
-  white-space: nowrap;
+.rpr__frame {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  margin: 0 auto;
+  padding-top: 53.49%;                       /* 1027 / 1920: the picture */
+  background: #333 url("../img/daw/frame.png") 0 0 / 100% auto no-repeat;
 }
 
-.rpr__cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-
-.rpr__win {
-  flex: none;
-  width: 146px;
-  height: 25px;
-  margin-left: auto;
-  background: url("../img/daw/win.png") 0 0 no-repeat;
-}
-
-.rpr__menu {
+.rpr__cap {
+  position: absolute;
+  top: 0;
+  left: 0.6cqw;
+  height: 1.354cqw;
   display: flex;
   align-items: center;
-  height: 23px;
-  padding-left: 4px;
-  background: #242424;
+  font: 400 0.72cqw/1 var(--ui);
   color: #fff;
-  font-size: 13px;
   white-space: nowrap;
-  overflow: hidden;
 }
 
-.rpr__menu > span { padding: 0 8px; }
-.rpr__menu u { text-decoration: underline; text-underline-offset: 2px; }
-.rpr__hint { padding-left: 14px !important; color: #e6e6e6; }
-.rpr__stat { margin-left: auto; padding-right: 10px !important; color: #fff; }
+.rpr__play { display: none; }
 
-/* ---- Toolbar and ruler ---- */
-.rpr__top {
+/* Fallback: the clips are blocks under the picture. */
+.rpr__arr {
   display: grid;
-  grid-template-columns: var(--ctl-w) minmax(0, 1fr);
-  height: 99px;
-  background: #333;
-}
-
-.rpr__tools { display: block; background: url("../img/daw/toolbar.png") 8px 17px no-repeat; }
-
-.rpr__ruler {
-  position: relative;
-  overflow: hidden;
+  gap: 14px;
+  padding: 18px clamp(12px, 3vw, 40px) 24px;
   background:
-    linear-gradient(90deg, #848484 1px, transparent 1px) var(--t0) 100% / calc(var(--bar) * 2) 42px repeat-x,
-    linear-gradient(90deg, #848484 1px, transparent 1px) var(--t0) 100% / var(--bar) 11px repeat-x,
-    linear-gradient(90deg, transparent 24px, #848484 24px 25px, transparent 25px 49px, #848484 49px 50px, transparent 50px 75px, #848484 75px 76px, transparent 76px) var(--t0) 100% / 101px 5px repeat-x,
-    linear-gradient(#3c3c3c, #3c3c3c) 0 38px / 100% 14px no-repeat,
-    linear-gradient(#3c3c3c, #3c3c3c) 0 19px / 100% 1px no-repeat;
+    repeating-linear-gradient(90deg, transparent 0 99px, #2c2c2c 99px 100px),
+    var(--lane);
 }
 
-.rpr__ruler > span {
-  position: absolute;
-  left: calc(var(--t0) + var(--i) * var(--bar) * 2);
-  top: 57px;
-  padding-left: 4px;
-  color: #848484;
-  font-size: 11px;
-  line-height: 14px;
-  white-space: nowrap;
-}
+.rpr__clip { position: relative; }
 
-.rpr__ruler > span::before {
-  content: attr(data-a);
-  display: block;
-  font-size: 13px;
-  line-height: 16px;
-  border-bottom: 1px solid #848484;
-}
-
-.rpr__ruler > span::after { content: attr(data-b); display: block; }
-
-/* The play head: a flag on the ruler and a line down the tracks */
-.rpr__mark {
-  position: absolute;
-  z-index: 1;
-  left: calc(var(--t0) + var(--bar) * 8);
-  top: 54px;
-  bottom: 0;
-  width: 1px;
-  background: #339887;
-}
-
-.rpr__mark::before,
-.rpr__mark::after { content: ""; position: absolute; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.rpr__mark::before { left: -6px; top: 0; width: 13px; height: 11px; background: #829090; }
-.rpr__mark::after { left: -4px; top: 1px; width: 9px; height: 8px; background: #539086; }
-
-/* ---- Tracks ---- */
-.rpr__tracks { position: relative; padding-right: 20px; }
-
-/* The vertical scroll bar: two end caps and a thumb */
-.rpr__vs {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 20px;
-  background:
-    url("../img/daw/vs-top.png") right 3px top 0 no-repeat,
-    url("../img/daw/vs-bottom.png") right 3px bottom 0 no-repeat,
-    linear-gradient(#595959, #595959) right 5px top 23px / 11px 122px no-repeat,
-    #333;
-}
-
-.rpr__cursor {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--ctl-w) + var(--t0) + var(--bar) * 8);
-  width: 1px;
-  background: #339887;
-  pointer-events: none;
-}
-
-.rpr__list { margin: 0; padding: 0; list-style: none; }
-
-.rpr__track--main { display: grid; grid-template-columns: var(--ctl-w) minmax(0, 1fr); }
-
-.rpr__row {
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--ctl-w) minmax(0, 1fr);
-  height: 89px;
-  color: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Track panel: a crop of the real thing. Only the name and the number are drawn here. */
-.rpr__ctl {
-  position: relative;
-  display: block;
-  width: var(--ctl-w);
-  min-height: 89px;
-  background: url("../img/daw/ctl-norm.png") 0 0 no-repeat, #3b3b3b;
-}
-
-.rpr__track--fx .rpr__ctl { background-image: url("../img/daw/ctl-fx.png"); }
-.rpr__track--org .rpr__ctl { background-image: url("../img/daw/ctl-org.png"); background-color: #6d4029; }
-
-/* The meter scale on the right edge of the panel */
-.rpr__ctl::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 48px;
-  background: #262626 url("../img/daw/meter.png") 0 0 no-repeat;
-}
-
-/* The "selected" panel, faded in over the normal one on hover and focus */
-.rpr__row .rpr__ctl::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 48px;
-  bottom: 0;
-  left: 0;
-  background: url("../img/daw/ctl-sel.png") 0 0 no-repeat;
-  opacity: 0;
-  transition: opacity 0.12s ease;
-}
-
-.rpr__row:hover .rpr__ctl::after,
-.rpr__row:focus-visible .rpr__ctl::after { opacity: 1; }
-
-.rpr__no,
-.rpr__name {
-  position: absolute;
-  z-index: 1;
-  display: block;
-  white-space: nowrap;
-}
-
-.rpr__no {
-  left: 2px;
-  top: 36px;
-  width: 19px;
-  height: 14px;
-  color: #f1f1f1;
-  font-size: 11px;
-  line-height: 14px;
-  text-align: center;
-}
-
-.rpr__name {
-  left: 71px;
-  top: 7px;
-  width: 146px;
-  height: 16px;
-  overflow: hidden;
-  color: #dcdcdc;
-  font-size: 13px;
-  line-height: 16px;
-  text-overflow: ellipsis;
-  transition: color 0.12s ease;
-}
-
-.rpr__track--org .rpr__name { color: #de4a00; }
-.rpr__row:hover .rpr__name,
-.rpr__row:focus-visible .rpr__name { color: #262626; }
-
-/* Track 1 is a tall track: the panel is the same crop, then plain panel below it */
-.rpr__ctl--tall {
-  background:
-    url("../img/daw/ctl-sel-tall.png") 0 0 no-repeat,
-    linear-gradient(90deg, #333 0 2px, #3b3b3b 2px 21px, #262626 21px 22px, #4b4b4b 22px);
-  box-shadow: inset 0 -1px 0 #262626;
-}
-
-.rpr__ctl--tall .rpr__name { color: #262626; }
-
-/* Lane: the grid of the timeline, bars and beats */
-.rpr__lane {
-  position: relative;
-  display: block;
-  min-height: 89px;
-  background-color: #424242;
-  background-image:
-    linear-gradient(90deg, #333 var(--t0), transparent var(--t0)),
-    linear-gradient(90deg, #101010 0 1px, transparent 1px 25px, #2c2c2c 25px 26px, transparent 26px 50px, #2c2c2c 50px 51px, transparent 51px 76px, #2c2c2c 76px 77px, transparent 77px);
-  background-position: 0 0, var(--t0) 0;
-  background-size: 100% 100%, 101px 100%;
-  background-repeat: no-repeat, repeat-x;
-  transition: background-color 0.12s ease;
-}
-
-.rpr__row .rpr__lane {
-  overflow: hidden;
-  background-image:
-    linear-gradient(90deg, #333 var(--t0), transparent var(--t0)),
-    linear-gradient(#202020, #202020),
-    linear-gradient(90deg, #101010 0 1px, transparent 1px 25px, #2c2c2c 25px 26px, transparent 26px 50px, #2c2c2c 50px 51px, transparent 51px 76px, #2c2c2c 76px 77px, transparent 77px);
-  background-position: 0 0, 0 86px, var(--t0) 0;
-  background-size: 100% 100%, 100% 1px, 101px 100%;
-  background-repeat: no-repeat, no-repeat, repeat-x;
-}
-
-.rpr__track--main .rpr__lane { border-bottom: 1px solid #202020; }
-
-/* A MIDI item: its name sits on the lane, its body carries the notes */
-.rpr__item {
-  --item: var(--item-gray);
-  --note: #1a1a1a;
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--t0) + var(--s) * var(--bar));
-  width: calc(var(--l) * var(--bar));
-  display: block;
-}
-
-.rpr__track--org .rpr__item { --item: var(--item-org); --note: #4a2512; }
-
-.rpr__item::before,
-.rpr__item::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 16px;
-  height: 69px;
-  transition: background-color 0.12s ease;
-}
-
-.rpr__item::before { background: var(--item); box-shadow: -1px 0 0 #101111, inset 0 1px 0 rgba(0, 0, 0, 0.4); }
-
-.rpr__item::after {
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-}
-
-.rpr__item--learn::after { -webkit-mask-image: url("../img/midi/learn.svg"); mask-image: url("../img/midi/learn.svg"); }
-.rpr__item--voices::after { -webkit-mask-image: url("../img/midi/voices.svg"); mask-image: url("../img/midi/voices.svg"); }
-.rpr__item--industry::after { -webkit-mask-image: url("../img/midi/industry.svg"); mask-image: url("../img/midi/industry.svg"); }
-.rpr__item--beyond::after { -webkit-mask-image: url("../img/midi/beyond.svg"); mask-image: url("../img/midi/beyond.svg"); }
-.rpr__item--growth::after { -webkit-mask-image: url("../img/midi/growth.svg"); mask-image: url("../img/midi/growth.svg"); }
-.rpr__item--next::after { -webkit-mask-image: url("../img/midi/next.svg"); mask-image: url("../img/midi/next.svg"); }
-
-.rpr__label {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  top: 0;
-  display: block;
-  max-width: 100%;
-  height: 15px;
-  overflow: hidden;
-  background: #424242; /* keeps the grid lines from running through the name */
+.rpr__lbl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  font: 400 12px/1 var(--ui);
   color: #a7adad;
-  font-size: 12.5px;
-  line-height: 15px;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  overflow: hidden;
 }
 
-/* the small circle, M and FX tags that sit before an item name */
-.rpr__label::before {
+.rpr__lbl::after {                           /* the item's three chips, a crop */
   content: "";
-  display: inline-block;
+  order: -1;
+  flex: none;
   width: 55px;
   height: 15px;
-  margin-right: 5px;
-  vertical-align: top;
-  background: url("../img/daw/chips.png") 0 0 no-repeat;
+  background: url("../img/daw/chips.png") 0 0 / 100% 100% no-repeat;
 }
 
-/* The "selected" look: light item, darker notes, lighter lane */
-.rpr__row:hover .rpr__lane,
-.rpr__row:focus-visible .rpr__lane { background-color: #515151; }
-.rpr__row:hover .rpr__label,
-.rpr__row:focus-visible .rpr__label { background-color: #515151; }
-.rpr__row:hover .rpr__item,
-.rpr__row:focus-visible .rpr__item { --item: var(--item-lit); --note: #555; }
-
-/* The ring is a layer of its own: the panel and the lane are positioned, so a plain
-   outline on the link would be painted under them. */
-.rpr__row:focus-visible { outline: 0; }
-.rpr__row:focus-visible::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  border: 2px solid #fff;
-  pointer-events: none;
+.rpr__txt {
+  padding: 12px 16px 14px;
+  background: var(--clip);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+  font: 400 16px/1.5 var(--ui);
+  color: #111;
 }
 
-/* Track 1: the bio on a dark item, with the item name above it */
-.rpr__notes {
-  position: relative;
-  z-index: 3; /* above the play head line, so the line never crosses the text */
-  margin: 0 0 4px var(--t0);
-  padding-top: 16px;
-  width: min(calc(100% - var(--t0) - 8px), calc(var(--bar) * 12));
+.rpr__clip--org .rpr__txt { background: var(--clip-org); }
+
+.rpr__txt p { margin: 0; }
+
+.rpr__hey {
+  margin: 0;
+  font: 700 clamp(40px, 8vw, 72px)/1 var(--ui);
+  letter-spacing: -0.02em;
+  color: #111;
 }
 
-.rpr__notes > .rpr__label { left: 0; }
-
-.rpr__body {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(236px, 292px);
-  column-gap: clamp(26px, 4.4vw, 64px);
-  align-items: start;
-  padding: clamp(6px, 1.2vw, 16px) clamp(18px, 3vw, 40px) clamp(22px, 3vw, 38px);
-  background: #262626;
-  box-shadow: inset 0 0 0 1px #cbcdcd;
+.rpr__dl { display: grid; gap: 8px; margin: 0; }
+.rpr__dl div { min-width: 0; }
+.rpr__dl dt {
+  font: 600 11px/1.3 var(--ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #2b2f2f;
 }
+.rpr__dl dd { margin: 2px 0 0; }
 
-/* One big, quiet, unique piano roll behind the text */
-.rpr__body::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  -webkit-mask: url("../img/midi/bio.svg") 0 0 no-repeat;
-  mask: url("../img/midi/bio.svg") 0 0 no-repeat;
-  pointer-events: none;
-}
+.rpr__links { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* The notes are masks: where masks are not supported the layers stay empty instead of
-   turning into solid blocks. */
-@supports ((-webkit-mask-image: url("a.svg")) or (mask-image: url("a.svg"))) {
-  .rpr__item::after { background: var(--note); }
-  .rpr__body::before { background: rgba(255, 255, 255, 0.06); }
-}
-
-.rpr .sec__head { position: relative; z-index: 1; grid-column: 1; grid-row: 1; margin: 0 0 clamp(12px, 1.6vw, 20px); max-width: none; }
-
-/* .about only groups the two columns: its children sit in the body grid */
-.rpr .about { display: contents; }
-.rpr .about__bio { position: relative; z-index: 1; grid-column: 1; grid-row: 2; max-width: 58ch; }
-.rpr .about__side { position: relative; z-index: 1; grid-column: 2; grid-row: 1 / span 2; }
-
-/* While the long bio scrolls, the facts and the links stay in view next to it.
-   overflow: clip keeps the hero clipped without making it a scroll container. */
-.hero { overflow: clip; }
-.rpr .about__side { position: sticky; top: calc(var(--hud-h) + 18px); padding-top: 6px; }
-.rpr .about__side .specs { margin-top: 0; }
-.rpr .about__side .hero__cta { margin-top: 22px; gap: 8px; }
-
-/* Buttons in the look of the raised buttons of the panels */
-.rpr .btn {
-  padding: 8px 14px;
+.rpr__btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
   border: 1px solid #1f1f1f;
   border-radius: 2px;
-  background: linear-gradient(#909393, #616565);
-  box-shadow: none;
-  color: #1b1b1b;
-  font: 600 12.5px/1 var(--ui);
-  letter-spacing: 0;
-  text-transform: none;
-  transition: filter 0.12s ease;
+  background: linear-gradient(#b4b8b8, #7a7e7e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  font: 600 14px/1.2 var(--ui);
+  color: #111;
+  text-decoration: none;
 }
+.rpr__btn--org { background: linear-gradient(#f29a6c, #d4581c); }
+.rpr__btn:hover { filter: brightness(1.08); }
+.rpr__btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-.rpr .btn:hover { transform: none; border-color: #1f1f1f; background: linear-gradient(#a3a6a6, #727676); color: #111; }
+/* ---- Live: the window holds still, the clips ride in. ---- */
+@media screen {
+  .rpr.is-live { height: calc(var(--rpr-avail) + var(--rpr-run)); }
 
-.rpr .btn--blood {
-  border-color: #6f2400;
-  background: #de4a00;
-  color: #fff;
-}
-
-.rpr .btn--blood:hover { border-color: #6f2400; background: #ee5a10; box-shadow: none; color: #fff; }
-.rpr .btn__ico { font-size: 11px; }
-
-/* ---- Scroll bar, status line, transport ---- */
-.rpr__foot {
-  display: grid;
-  grid-template-columns: var(--ctl-w) minmax(0, 1fr);
-  height: 20px;
-  padding-right: 20px;
-  background: #333;
-  color: #b4b4b4;
-  font-size: 11.5px;
-}
-
-.rpr__status { padding: 3px 0 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.rpr__hscroll { display: flex; margin-left: var(--t0); height: 19px; }
-.rpr__hscroll::before { content: ""; flex: none; width: 30px; background: url("../img/daw/hs-left.png") 0 0 no-repeat; }
-.rpr__hscroll::after { content: ""; flex: none; width: 64px; background: url("../img/daw/hs-right.png") 0 0 no-repeat; }
-.rpr__thumb { flex: 1 1 auto; align-self: flex-start; height: 11px; margin-top: 4px; background: #595959; box-shadow: 0 -1px 0 #3a3a3a; }
-
-.rpr__transport {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 42px;
-  padding: 0 20px 0 6px;
-  overflow: hidden;
-  background: #333;
-  color: #b0b0b0;
-  white-space: nowrap;
-}
-
-.rpr__btns { flex: none; width: 202px; height: 37px; background: url("../img/daw/transport-left.png") 0 0 no-repeat; }
-.rpr__time { margin-left: 12px; font-size: 22px; font-weight: 600; letter-spacing: 0.01em; }
-.rpr__stopped { position: absolute; left: 585px; top: 0; font-size: 13px; line-height: 42px; }
-.rpr__tr2 { position: absolute; right: 20px; top: 0; width: 638px; height: 42px; background: url("../img/daw/transport-right.png") 0 0 no-repeat; }
-
-/* ---- Docked profile: the mixer. Each group is one strip and its notes ---- */
-.rpr__dock {
-  display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
-  border-top: 4px solid #333;
-  background: #202020;
-}
-
-.rpr__master { display: block; width: 132px; height: 274px; background: url("../img/daw/mx-master.png") 0 0 no-repeat; }
-
-.rpr__dock .hero__meta {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  min-height: 274px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.rpr__ch {
-  --top: #202020;
-  --num: #202020;
-  position: relative;
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  grid-template-rows: 30px minmax(0, 1fr) 20px;
-  background: linear-gradient(to bottom, var(--top) 30px, #262626 30px, #262626 calc(100% - 20px), var(--num) calc(100% - 20px));
-}
-
-.rpr__ch::before {
-  content: "";
-  grid-column: 1;
-  grid-row: 1 / -1;
-  background: url("../img/daw/mx-fx.png") 0 0 no-repeat;
-}
-
-.rpr__ch--org { --top: #5a2d16; --num: #de4a00; }
-.rpr__ch--org::before { background-image: url("../img/daw/mx-org.png"); }
-.rpr__ch--norm::before { background-image: url("../img/daw/mx-norm.png"); }
-
-/* the strip number, drawn here */
-.rpr__ch::after {
-  content: attr(data-n);
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 88px;
-  height: 20px;
-  color: #f1f1f1;
-  font-size: 12px;
-  line-height: 20px;
-  text-align: center;
-}
-
-.rpr__dock .hero__meta dt {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: center;
-  padding: 0 18px;
-  font-family: var(--ui);
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  color: #cfcfcf;
-}
-
-.rpr__dock .hero__meta dd {
-  grid-column: 2;
-  grid-row: 2;
-  margin: 0;
-  padding: 14px 18px 8px;
-  font-size: 15px;
-  line-height: 1.6;
-  color: #ececec;
-}
-
-.rpr__dock .hero__meta a { border-bottom-color: rgba(255, 255, 255, 0.35); }
-
-/* ---- Narrower windows ---- */
-/* The bio and the facts sit side by side only when the item is wide enough for both */
-@media (max-width: 1259px) {
-  .rpr__body { display: block; }
-  .rpr .about { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px 0; }
-  .rpr .sec__head, .rpr .about__bio, .rpr .about__side { grid-column: auto; grid-row: auto; }
-  .rpr .about__bio { max-width: none; }
-  .rpr .about__bio > p { max-width: 62ch; }
-  .rpr .about__side { position: static; max-width: 460px; padding-top: 0; }
-}
-
-@media (max-width: 1280px) {
-  .rpr__stopped { display: none; }
-}
-
-@media (max-width: 1199px) {
-  .rpr__stat { display: none; }
-}
-
-@media (max-width: 1099px) {
-  .rpr { --ctl-w: 252px; }
-
-  /* panels: the left of the crop, then a plain name field */
-  .rpr__ctl,
-  .rpr__track--fx .rpr__ctl,
-  .rpr__track--org .rpr__ctl { background-image: none; }
-  .rpr__ctl::before {
-    right: auto;
-    width: 130px;
-    background: url("../img/daw/ctl-norm.png") 0 0 no-repeat;
-  }
-  .rpr__track--fx .rpr__ctl::before { background-image: url("../img/daw/ctl-fx.png"); }
-  .rpr__track--org .rpr__ctl::before { background-image: url("../img/daw/ctl-org.png"); }
-  .rpr__ctl--tall::before { background-image: url("../img/daw/ctl-sel-tall.png"); }
-  .rpr__row .rpr__ctl::after { right: auto; width: 130px; }
-  .rpr__ctl--tall { background-image: linear-gradient(90deg, #333 0 2px, #3b3b3b 2px 21px, #262626 21px 22px, #4b4b4b 22px); }
-
-  .rpr__name {
-    left: 71px;
-    right: 8px;
-    top: 6px;
-    width: auto;
-    height: 22px;
-    padding: 3px 0 0 6px;
-    background: #272725;
-    transition: color 0.12s ease, background-color 0.12s ease;
+  .rpr.is-live .rpr__stage {
+    position: sticky;
+    top: var(--rpr-top);
+    height: var(--rpr-avail);
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .rpr__row:hover .rpr__name,
-  .rpr__row:focus-visible .rpr__name,
-  .rpr__ctl--tall .rpr__name { background: #cac8c8; }
+  .rpr.is-live .rpr__frame { width: var(--rpr-fw); padding-top: 0; aspect-ratio: 1920 / 1027; }
 
-  .rpr__top { grid-template-columns: 252px minmax(0, 1fr); }
+  .rpr.is-live .rpr__arr {
+    position: absolute;
+    left: 23.49cqw;                          /* x 451 */
+    top: 7.708cqw;                           /* y 148 */
+    width: 75.47cqw;                         /* to x 1900 */
+    height: 27.71cqw;                        /* to y 680 */
+    display: block;
+    padding: 0;
+    overflow: hidden;
+    background: none;
+  }
 
-  .rpr__tr2, .rpr__stat { display: none; }
+  .rpr.is-live .rpr__clip {
+    position: absolute;
+    top: calc(var(--l, 0) * 4.635cqw);
+    left: calc(var(--x, 0) * 5.234cqw + 0.1cqw);
+    width: calc(var(--w, 40) * 1cqw);
+    transform: translateX(calc(var(--dx, 200) * 1cqw));
+    will-change: transform;
+  }
 
-  .rpr__dock { grid-template-columns: minmax(0, 1fr); }
-  .rpr__master { display: none; }
-  .rpr__dock .hero__meta { min-height: 0; }
-  .rpr__dock .hero__meta .rpr__ch { display: block; background: #262626; border-left: 1px solid #131313; }
-  .rpr__ch::before, .rpr__ch::after { display: none; }
-  .rpr__dock .hero__meta dt { min-width: 0; padding: 14px 18px 0; color: #a9a9a9; }
-  .rpr__dock .hero__meta dd { margin: 0; padding: 6px 18px 16px; font-size: 14px; }
+  .rpr.is-live .rpr__lbl {
+    gap: 0.3cqw;
+    height: 0.78cqw;
+    font-size: 0.66cqw;
+  }
+  .rpr.is-live .rpr__lbl::after { width: 2.865cqw; height: 0.78cqw; }
+
+  .rpr.is-live .rpr__txt {
+    height: 3.594cqw;
+    padding: 0.42cqw 0.8cqw 0;
+    overflow: hidden;
+    font-size: 1.15cqw;
+    line-height: 1.25;
+  }
+
+  .rpr.is-live .rpr__hey { font-size: 2.7cqw; line-height: 1.12; }
+
+  .rpr.is-live .rpr__dl {
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
+    justify-content: start;
+    gap: 0 2.2cqw;
+  }
+  .rpr.is-live .rpr__dl dt { font-size: 0.66cqw; line-height: 1.4; }
+  .rpr.is-live .rpr__dl dd { margin: 0.12cqw 0 0; font-size: 1.05cqw; line-height: 1.25; }
+
+  .rpr.is-live .rpr__links { gap: 0.6cqw; padding-top: 0.55cqw; }
+  .rpr.is-live .rpr__btn { padding: 0.32cqw 0.95cqw; font-size: 0.95cqw; }
+
+  /* the play cursor runs across the arrange view as the page scrolls */
+  .rpr.is-live .rpr__play {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    top: 5.0cqw;
+    left: calc(23.49cqw + var(--p, 0) * 75.4cqw);
+    width: max(1px, 0.06cqw);
+    height: 30.42cqw;
+    background: #e6f2ef;
+    pointer-events: none;
+  }
 }
 
-@media (max-width: 900px) {
-  .rpr { --ctl-w: 172px; }
-
-  .rpr__menu > span:not(.rpr__hint) { display: none; }
-  .rpr__hint { padding-left: 10px !important; }
-
-  .rpr__top { grid-template-columns: minmax(0, 1fr); }
-  .rpr__ruler, .rpr__cursor { display: none; }
-
-  .rpr__ctl::before { width: 72px; }
-  .rpr__row .rpr__ctl::after { width: 72px; }
-  .rpr__name { left: 74px; }
-
-  .rpr__tracks { padding-right: 0; }
-  .rpr__vs { display: none; }
-
-  .rpr__item { left: var(--t0); width: calc(100% - var(--t0) - 6px); }
-  .rpr__item::after { -webkit-mask-size: auto 100%; mask-size: auto 100%; }
-
-  .rpr__track--main { display: block; }
-  .rpr__ctl--tall { width: 100%; height: 36px; min-height: 0; }
-  .rpr__ctl--tall::before { width: 72px; }
-  .rpr__ctl--tall .rpr__name { left: 74px; }
-  .rpr__ctl--tall .rpr__no { top: 12px; }
-  .rpr__notes { width: auto; margin: 0 6px 6px; }
-
-  .rpr__foot { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
-  .rpr__status { display: none; }
-  .rpr__hscroll { margin: 0 8px; }
-
-  .rpr__transport { padding-right: 8px; }
-  .rpr__time { font-size: 18px; }
-  .rpr__dock .hero__meta { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 480px) {
-  .rpr__name { font-size: 12.5px; }
-  .rpr__label::before { display: none; }
-  .rpr__time { display: none; }
-  .rpr__body { padding: 18px 16px 24px; }
-}
-
-/* ---- Preferences ---- */
-/* The crops are 1x screenshots: on 2x screens, scale them by whole pixels so they stay crisp. */
 @media (min-resolution: 2dppx) {
-  .rpr__win, .rpr__tools, .rpr__vs, .rpr__ctl, .rpr__ctl::before, .rpr__ctl::after,
-  .rpr__label::before, .rpr__btns, .rpr__tr2, .rpr__hscroll::before, .rpr__hscroll::after,
-  .rpr__master, .rpr__ch::before { image-rendering: pixelated; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rpr__ctl::after, .rpr__name, .rpr__lane, .rpr__item::before, .rpr__item::after, .rpr .btn { transition: none; }
+  .rpr__frame, .rpr__lbl::after { image-rendering: pixelated; }
 }
 
 @media (forced-colors: active) {
-  .rpr, .rpr__notes, .rpr__body, .rpr__ctl, .rpr .btn { border: 1px solid CanvasText; }
-  .rpr__item::after, .rpr__body::before { display: none; }
-  .rpr__row:focus-visible::after { border-color: Highlight; }
+  .rpr__txt, .rpr__btn { border: 1px solid CanvasText; }
 }
 
 /* ---------- Print / PDF archive copy ---------- */
@@ -3017,28 +2525,13 @@ html.menu-open { overflow: hidden; }
   .declaration h2 { font-size: 13pt; margin-bottom: 8px; }
   .declaration h3 { font-size: 11pt; margin: 12px 0 6px; }
 
-  /* Intro window: the chrome stays on screen, the text goes to paper. */
-  .rpr, .rpr__notes, .rpr__body, .rpr__dock, .rpr__ch {
-    border: 0 !important;
-    background: #fff !important;
-    box-shadow: none !important;
-    color: #111 !important;
-  }
-  .rpr__chrome, .rpr__top, .rpr__vs, .rpr__cursor, .rpr__nav, .rpr__foot, .rpr__transport,
-  .rpr__track--main > .rpr__ctl, .rpr__notes > .rpr__label, .rpr__body::before,
-  .rpr__master, .rpr__ch::before, .rpr__ch::after { display: none !important; }
-  .rpr__tracks { padding: 0; }
-  .rpr__track--main, .rpr .about, .rpr__body { display: block !important; }
-  .rpr__lane { display: block; min-height: 0; border: 0; background: none !important; }
-  .rpr__notes { width: auto; margin: 0; padding: 0; }
-  .rpr__body { padding: 0; }
-  .rpr .sec__head { margin: 0 0 10px; }
-  .rpr .about__bio { max-width: none; }
-  .rpr .about__side { position: static !important; margin-top: 12px; padding: 0; }
-  .rpr__dock { display: block; }
-  .rpr__dock .hero__meta { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: 0; }
-  .rpr__ch { display: block; padding: 8px 12px 0 0; }
-  .rpr__dock .hero__meta dt { padding: 0; color: #555 !important; }
-  .rpr__dock .hero__meta dd { padding: 4px 0 0; font-size: 10pt; color: #111 !important; }
-  .rpr .btn { font: 600 9pt/1.2 var(--ui); }
+  /* Intro window: the picture stays on screen, the text goes to paper. */
+  .rpr { background: none !important; }
+  .rpr__frame { padding-top: 0 !important; background: none !important; }
+  .rpr__cap, .rpr__lbl, .rpr__play { display: none !important; }
+  .rpr__arr { display: block !important; padding: 0 !important; background: none !important; }
+  .rpr__clip { margin: 0 0 8px; }
+  .rpr__txt { padding: 0 !important; background: none !important; border: 0 !important; font: 10.5pt/1.5 var(--ui); color: #111 !important; }
+  .rpr__hey { font-size: 26pt; }
+  .rpr__btn { padding: 2px 8px; background: none !important; box-shadow: none; font-size: 9pt; }
 }
