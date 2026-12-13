@@ -2483,8 +2483,8 @@ html.menu-open { overflow: hidden; }
 }
 
 /* The program frame sits a little in the dark; the clips stay bright and
-   glow from underneath (an orange light in the layer below them). */
-.rpr { --dim: 0.68; --glow: 255, 122, 40; }
+   glow from underneath (a black glow in the layer below them). */
+.rpr { --dim: 0.68; --glow: 0, 0, 0; }
 .rpr__top, .rpr__bot, .rpr__panels, .rpr__vs { filter: brightness(var(--dim)); }
 .rpr__arr { position: relative; }
 .rpr__arr::before {
@@ -2497,16 +2497,16 @@ html.menu-open { overflow: hidden; }
 .rpr__lanes { position: relative; z-index: 1; }
 .rpr__txt {
   box-shadow:
-    0 0 26px 3px rgba(var(--glow), 0.42),
-    0 0 7px 1px rgba(var(--glow), 0.6),
-    inset 0 0 18px rgba(255, 214, 170, 0.28);
+    0 0 26px 3px rgba(var(--glow), 0.75),
+    0 0 7px 1px rgba(var(--glow), 0.85),
+    inset 0 0 18px rgba(0, 0, 0, 0.18);
 }
 @media screen {
   .rpr.is-live .rpr__txt {
     box-shadow:
-      0 0 calc(26 * var(--px)) calc(3 * var(--px)) rgba(var(--glow), 0.42),
-      0 0 calc(7 * var(--px)) calc(1 * var(--px)) rgba(var(--glow), 0.6),
-      inset 0 0 calc(18 * var(--px)) rgba(255, 214, 170, 0.28);
+      0 0 calc(26 * var(--px)) calc(3 * var(--px)) rgba(var(--glow), 0.75),
+      0 0 calc(7 * var(--px)) calc(1 * var(--px)) rgba(var(--glow), 0.85),
+      inset 0 0 calc(18 * var(--px)) rgba(0, 0, 0, 0.18);
   }
 }
 
