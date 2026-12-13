@@ -2232,7 +2232,29 @@ html.menu-open { overflow: hidden; }
 .rpr__bot {
   position: relative;
   height: calc(318 * var(--px));
-  background: url("../img/daw/bottom.png") 0 0 / 100% 100% no-repeat;
+  background: url("../img/daw/bottom.png") 0 0 / 100% calc(318 * var(--px)) no-repeat;
+}
+
+/* The mixer's top edge is a handle (live window only); the mixer is cut off
+   from below when it is dragged shorter. */
+.rpr__grip { display: none; }
+@media screen {
+  .rpr.is-live .rpr__bot {
+    height: calc(var(--bot, 318) * var(--px));
+    overflow: hidden;
+  }
+  .rpr.is-live .rpr__grip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    display: block;
+    height: max(7px, calc(9 * var(--px)));
+    cursor: ns-resize;
+    touch-action: none;
+  }
+  .rpr.is-sizing, .rpr.is-sizing * { cursor: ns-resize !important; user-select: none; }
 }
 
 .rpr__status {

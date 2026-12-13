@@ -242,6 +242,8 @@
     var rprSel = -1;
     var rprTick = 0;
     var SLOW = 1.7;
+    var BOT = 318, BOT_MIN = 64;
+    var rprBot = BOT;
 
     var rprDraw = function () {
       rprTick = 0;
@@ -306,10 +308,15 @@
       rprTop = rprBar ? rprBar.offsetHeight : 0;
       var avail = window.innerHeight - rprTop;
       rprScale = vw / 1920;
-      rprView = avail - (97 + 318) * rprScale;
+      rprView = avail - (97 + BOT) * rprScale;
       rprLive = !rprMotion.matches && vw >= 1040 && rprView >= 2.2 * TRACK * rprScale;
       rprMax = Math.max(0, panels.length * TRACK * rprScale - rprView);
       rprRun = Math.round(rprMax * SLOW + window.innerHeight * 0.35);
+      /* The page length stays the same whatever the mixer height: a shorter
+         mixer shows more tracks, and the list simply stops scrolling sooner. */
+      rprView += (BOT - (rprLive ? rprBot : BOT)) * rprScale;
+      rprMax = Math.max(0, panels.length * TRACK * rprScale - rprView);
+      rpr.style.setProperty("--bot", rprLive ? rprBot : BOT);
       rpr.classList.toggle("is-live", rprLive);
       rpr.style.setProperty("--rpr-top", rprTop + "px");
       rpr.style.setProperty("--rpr-avail", avail + "px");
@@ -451,6 +458,38 @@
       tap(row, 264, 32, 41, 20);
       tog(row, 310, 35, 16, 16, "", true);
     });
+
+    /* The top edge of the mixer drags up and down, as the dock divider does in
+       the program: the mixer gets shorter (it is cut off from below, the
+       transport row always stays) or taller again, up to its full height. */
+    var grip = $(".rpr__grip", rpr);
+    if (grip) {
+      var gripY = 0, gripFrom = 0;
+      var gripMove = function (event) {
+        var want = gripFrom - (event.clientY - gripY) / rprScale;
+        want = Math.round(Math.max(BOT_MIN, Math.min(BOT, want)));
+        if (want === rprBot) return;
+        rprBot = want;
+        rprMeasure();
+      };
+      var gripUp = function () {
+        rpr.classList.remove("is-sizing");
+        window.removeEventListener("pointermove", gripMove);
+        window.removeEventListener("pointerup", gripUp);
+        window.removeEventListener("pointercancel", gripUp);
+      };
+      grip.addEventListener("pointerdown", function (event) {
+        if (!rprLive || event.button !== 0) return;
+        event.preventDefault();
+        gripY = event.clientY;
+        gripFrom = rprBot;
+        rpr.classList.add("is-sizing");
+        window.addEventListener("pointermove", gripMove);
+        window.addEventListener("pointerup", gripUp);
+        window.addEventListener("pointercancel", gripUp);
+      });
+      grip.addEventListener("dblclick", function () { if (rprLive) { rprBot = BOT; rprMeasure(); } });
+    }
 
     /* transport, play rate and the mixer (the bottom picture starts at y 629) */
     var tBot = $(".rpr__bot", rpr);
