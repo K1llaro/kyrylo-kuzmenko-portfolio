@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@300;400;500&family=Cormorant:wght@300&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=289">
+  <link rel="stylesheet" href="./assets/css/site.css?v=290">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -47,7 +47,7 @@
 
   <div class="progress" aria-hidden="true"><span data-progress></span></div>
 
-  <header class="hud">
+  <header class="hud" data-cover="1">
     <img class="hud__logo" src="./assets/img/daw/logo.png" alt="" width="180" height="192" aria-hidden="true">
     <div class="wrap hud__in">
       <button class="hud__menu" type="button" data-menu aria-expanded="false" aria-controls="menu">
@@ -63,7 +63,7 @@
     </h1>
   </header>
 
-  <div class="hud-veil" aria-hidden="true">
+  <div class="hud-veil" aria-hidden="true" data-cover="1">
     <div class="cover cover--plain"><span>KYRYLO KUZMENKO</span></div>
     <div class="cover cover--code"><div class="cover__lines" data-cover-lines></div></div>
     <div class="cover cover--rp"><span class="cover__rp"><span>KYRYLO KUZMENKO</span></span></div>
@@ -582,6 +582,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=289" defer></script>
+  <script src="./assets/js/site.js?v=290" defer></script>
 </body>
 </html>

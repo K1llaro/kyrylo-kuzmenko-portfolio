@@ -2743,9 +2743,9 @@ html.menu-open { overflow: hidden; }
 .hud--daw .hud__canvas { filter: none; opacity: 0; }
 .hud--daw :focus-visible { outline-color: #fff; }
 
-/* ---- The cover cycles through four looks every 1.5 s, each fading into
-   the next: the pixel name; a plain font on black; a line of code in an
-   editor; the DAW serif on grey. The three new looks live in the veil, which
+/* ---- The cover cycles through three looks every 1.5 s, each fading into
+   the next: a plain font on black; a line of code in an editor; the DAW
+   serif on grey. The pixel name only shows in the bar. The three new looks live in the veil, which
    fills the screen; the bar goes see-through while the cover is open. ---- */
 html.hud-open .hud { background: transparent; }
 
@@ -2848,8 +2848,12 @@ html.hud-open .hud[data-cover="3"] .hud__canvas { opacity: 0; }
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
 }
 
-@media (forced-colors: active), (prefers-reduced-motion: reduce) {
+@media (forced-colors: active) {
   .cover { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover { transition: none; }
+  .cover__caret { animation: none; }
 }
 @media print { .cover { display: none !important; } }
 

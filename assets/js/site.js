@@ -1481,9 +1481,10 @@
     if (toneReady) toneNow();
   };
 
-  /* The cover cycles through four looks, 1.5 s each, fading between them
-     (see the stylesheet). It only runs while the cover is open and motion
-     is welcome; leaving the cover brings the pixel name back. */
+  /* The cover cycles through three looks, 1.5 s each, fading between them
+     (see the stylesheet), starting with the plain one. It only cycles while
+     the cover is open and motion is welcome (otherwise the plain look
+     stays); leaving the cover brings the pixel name back to the bar. */
   var coverVeil = $(".hud-veil");
   var coverLines = $("[data-cover-lines]");
   var coverStep = 0;
@@ -1523,11 +1524,13 @@
   var coverRun = function (on) {
     window.clearInterval(coverTimer);
     coverTimer = 0;
-    if (!on || reduced) { coverSet(0); return; }
+    if (!on) { coverSet(0); return; }
+    coverSet(1);
+    if (reduced) return;
     coverDraw();
-    coverTimer = window.setInterval(function () { coverSet((coverStep + 1) % 4); }, 1500);
+    coverTimer = window.setInterval(function () { coverSet(coverStep % 3 + 1); }, 1500);
   };
-  coverSet(0);
+  coverSet(hudOpen ? 1 : 0);
   window.addEventListener("resize", function () { if (coverTimer) coverDraw(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (coverTimer) coverDraw(); });
 
