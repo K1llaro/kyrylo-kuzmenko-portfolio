@@ -525,6 +525,35 @@
     clockDraw(true);
     window.setInterval(clockDraw, 50);
 
+    /* The contact buttons show their full address in a tooltip on hover and focus. */
+    var tip = document.createElement("div");
+    tip.className = "rpr-tip";
+    tip.setAttribute("aria-hidden", "true");
+    document.body.appendChild(tip);
+    var tipFor = null;
+    var tipShow = function (link) {
+      tipFor = link;
+      tip.textContent = link.href.replace(/^mailto:/, "");
+      tip.classList.add("is-on");
+      var r = link.getBoundingClientRect();
+      var w = tip.offsetWidth;
+      var x = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - 8));
+      var y = r.top - tip.offsetHeight - 8;
+      if (y < 8) y = r.bottom + 8;
+      tip.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+    };
+    var tipHide = function () { tipFor = null; tip.classList.remove("is-on"); };
+    $$(".rpr__btn", rpr).forEach(function (link) {
+      link.addEventListener("mouseenter", function () { tipShow(link); });
+      link.addEventListener("focus", function () { tipShow(link); });
+      link.addEventListener("mouseleave", tipHide);
+      link.addEventListener("blur", tipHide);
+    });
+    window.addEventListener("scroll", function () {
+      if (!tipFor) return;
+      if (tipFor.matches(":hover") || tipFor === document.activeElement) tipShow(tipFor); else tipHide();
+    }, { passive: true });
+
     rprMeasure();
     window.addEventListener("scroll", rprQueue, { passive: true });
     window.addEventListener("resize", rprMeasure);
