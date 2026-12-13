@@ -211,8 +211,8 @@
   /* On wide screens the DAW window fills the screen under the bar and holds
      still while the page scrolls. The page scroll drives the track list inside
      it, like the program's own scroll bar: panels, lanes and clips move up
-     together, the thumb follows, and the track in the middle of the view is
-     the selected one. Sizes are in screenshot pixels (1920 px wide shot). */
+     together, and the thumb follows. The track under the mouse is the
+     selected one. Sizes are in screenshot pixels (1920 px wide shot). */
   var rpr = $("#about .rpr");
 
   if (rpr) {
@@ -252,18 +252,42 @@
       var th = Math.max(24, track * Math.min(1, rprView / content));
       rpr.style.setProperty("--rpr-th", th.toFixed(1) + "px");
       rpr.style.setProperty("--rpr-tt", (rprMax ? (track - th) * y / rprMax : 0).toFixed(1) + "px");
-      var sel = Math.min(panels.length - 1, Math.floor((y + rprView / 2) / (TRACK * rprScale)));
-      if (sel !== rprSel) {
-        if (panels[rprSel]) panels[rprSel].classList.remove("is-sel");
-        rprSel = sel;
-        panels[sel].classList.add("is-sel");
-        rpr.style.setProperty("--rpr-sel", sel);
-        if (rprStatus) {
-          var name = panels[sel].querySelector("b");
-          rprStatus.setAttribute("data-t", "Track " + (sel + 1) + ": " + (name ? name.getAttribute("data-t") : ""));
-        }
+      rprY = y;
+      if (rprPointer !== null) rprPick();
+    };
+
+    /* The track under the mouse is the selected one, as in the program. It stays
+       selected when the mouse leaves; scrolling under a still mouse moves it on. */
+    var rprY = 0;
+    var rprPointer = null;
+    var rprSetSel = function (sel) {
+      if (sel === rprSel || !panels[sel]) return;
+      if (panels[rprSel]) panels[rprSel].classList.remove("is-sel");
+      rprSel = sel;
+      panels[sel].classList.add("is-sel");
+      rpr.style.setProperty("--rpr-sel", sel);
+      if (rprStatus) {
+        var name = panels[sel].querySelector("b");
+        rprStatus.setAttribute("data-t", "Track " + (sel + 1) + ": " + (name ? name.getAttribute("data-t") : ""));
       }
     };
+    var rprPick = function () {
+      var mid = $(".rpr__mid", rpr);
+      if (!mid || !rprLive) return;
+      var r = mid.getBoundingClientRect();
+      var inY = rprPointer - r.top;
+      if (inY < 0 || inY >= r.height) return;
+      rprSetSel(Math.floor((inY + rprY) / (TRACK * rprScale)));
+    };
+    var rprMidEl = $(".rpr__mid", rpr);
+    if (rprMidEl) {
+      rprMidEl.addEventListener("pointermove", function (event) {
+        if (event.pointerType !== "mouse") return;
+        rprPointer = event.clientY;
+        rprPick();
+      });
+      rprMidEl.addEventListener("pointerleave", function () { rprPointer = null; });
+    }
 
     var rprQueue = function () {
       if (!rprTick) rprTick = window.requestAnimationFrame(rprDraw);
@@ -282,6 +306,7 @@
       rpr.style.setProperty("--rpr-top", rprTop + "px");
       rpr.style.setProperty("--rpr-avail", avail + "px");
       rpr.style.setProperty("--rpr-run", rprRun + "px");
+      if (rprLive && rprSel < 0) rprSetSel(0);
       if (!rprLive) {
         rpr.style.removeProperty("--rpr-y");
         if (panels[rprSel]) panels[rprSel].classList.remove("is-sel");
