@@ -1494,7 +1494,12 @@
     if (coverVeil) coverVeil.setAttribute("data-cover", n);
     if (hudEl) hudEl.setAttribute("data-cover", n);
   };
+  var coverChaos = $(".cover__chaos");
   var coverDraw = function () {
+    if (coverChaos) {
+      var fit = Math.min(1, document.documentElement.clientWidth * 0.86 / (coverChaos.offsetWidth || 1));
+      coverChaos.style.setProperty("--k", fit.toFixed(3));
+    }
     if (!coverLines) return;
     var box = coverLines.parentNode;
     var h = parseFloat(getComputedStyle(box).fontSize) * 1.5;

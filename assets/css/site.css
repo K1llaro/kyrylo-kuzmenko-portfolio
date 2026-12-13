@@ -2848,7 +2848,9 @@ html.hud-open .hud[data-cover="4"] .hud__canvas { opacity: 0; }
 
 /* 4: "chaos": heavy black capitals on pale grey, warped like liquid and
    smeared sideways; swollen at both ends of the name, pinched in the middle.
-   The warp and smear are an SVG filter (a lighter one on small screens). */
+   The warp and smear are an SVG filter. It is always drawn at full size and
+   the whole name is scaled down on narrow screens (--k, set by the script),
+   because the filter turns ragged on small type. */
 .cover--chaos { background: #efefef; }
 html.hud-open .hud[data-cover="4"] .hud__menu { color: #111; }
 .cover__fx { position: absolute; width: 0; height: 0; }
@@ -2856,9 +2858,10 @@ html.hud-open .hud[data-cover="4"] .hud__menu { color: #111; }
   display: inline-flex;
   align-items: center;
   padding: 0.4em 0.3em;
-  font: 800 min(calc(var(--word-h) * 0.95), 7.6vw)/1 "Inter", Arial, sans-serif;
+  font: 800 92px/1 "Inter", Arial, sans-serif;
   letter-spacing: -0.02em;
   color: #0b0b0b;
+  transform: scale(var(--k, 1));
   -webkit-text-stroke: 0.035em #0b0b0b;
   white-space: nowrap;
   filter: url(#cover-chaos);
@@ -2869,9 +2872,6 @@ html.hud-open .hud[data-cover="4"] .hud__menu { color: #111; }
   transform: scaleY(var(--s, 1));
 }
 .cover__chaos .sp { width: 0.3em; }
-@media (max-width: 700px) {
-  .cover__chaos { filter: url(#cover-chaos-s); }
-}
 
 @media (forced-colors: active) {
   .cover { display: none; }
