@@ -2743,9 +2743,9 @@ html.menu-open { overflow: hidden; }
 .hud--daw .hud__canvas { filter: none; opacity: 0; }
 .hud--daw :focus-visible { outline-color: #fff; }
 
-/* ---- The cover cycles through three looks every 1.5 s, each fading into
+/* ---- The cover cycles through four looks every 2.5 s, each fading into
    the next: a plain font on black; a line of code in an editor; the DAW
-   serif on grey. The pixel name only shows in the bar. The three new looks live in the veil, which
+   serif on grey; soft-focus white type on deep teal. The pixel name only shows in the bar. The three new looks live in the veil, which
    fills the screen; the bar goes see-through while the cover is open. ---- */
 html.hud-open .hud { background: transparent; }
 
@@ -2761,12 +2761,14 @@ html.hud-open .hud { background: transparent; }
 }
 .hud-veil[data-cover="1"] .cover--plain,
 .hud-veil[data-cover="2"] .cover--code,
-.hud-veil[data-cover="3"] .cover--rp { opacity: 1; }
+.hud-veil[data-cover="3"] .cover--rp,
+.hud-veil[data-cover="4"] .cover--soft { opacity: 1; }
 
 html.hud-open .hud .hud__canvas { transition: filter 0.45s var(--ease), opacity 0.6s ease; }
 html.hud-open .hud[data-cover="1"] .hud__canvas,
 html.hud-open .hud[data-cover="2"] .hud__canvas,
-html.hud-open .hud[data-cover="3"] .hud__canvas { opacity: 0; }
+html.hud-open .hud[data-cover="3"] .hud__canvas,
+html.hud-open .hud[data-cover="4"] .hud__canvas { opacity: 0; }
 
 /* 1: the plainest font there is */
 .cover--plain { background: #000; }
@@ -2800,7 +2802,8 @@ html.hud-open .hud[data-cover="3"] .hud__canvas { opacity: 0; }
   text-align: right;
   color: #6e7681;
 }
-.cover__ln.is-cur { box-shadow: inset 0 0 0 2px #282828; }
+.cover__ln { border-bottom: 1px solid #2b2b2b; }
+.cover__ln.is-cur { box-shadow: inset 0 0 0 2px #333; }
 .cover__ln.is-cur i { color: #c6c6c6; }
 .cover__ln b { font-weight: 400; }
 .cover .s { color: #ce9178; }
@@ -2841,6 +2844,24 @@ html.hud-open .hud[data-cover="3"] .hud__canvas { opacity: 0; }
   height: 1px;
   background: #7f8a87;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+}
+
+/* 4: heavy white type, soft at the edges, on deep teal with film grain */
+.cover--soft {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.13 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>") 0 0 / 160px 160px,
+    radial-gradient(120% 90% at 50% 50%, #0f4a5c 0%, #073545 55%, #032531 100%);
+}
+.cover--soft span {
+  font: 700 min(calc(var(--word-h) * 1.05), 9.4vw)/1 "Inter", Arial, sans-serif;
+  letter-spacing: -0.035em;
+  color: #fff;
+  white-space: nowrap;
+  filter: blur(0.9px);
+  text-shadow:
+    0 0 3px rgba(255, 255, 255, 0.8),
+    0 0 10px rgba(225, 245, 250, 0.5),
+    0 0 26px rgba(190, 230, 240, 0.28);
 }
 
 @media (forced-colors: active) {

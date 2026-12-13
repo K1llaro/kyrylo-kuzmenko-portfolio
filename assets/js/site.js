@@ -1481,7 +1481,7 @@
     if (toneReady) toneNow();
   };
 
-  /* The cover cycles through three looks, 1.5 s each, fading between them
+  /* The cover cycles through four looks, 2.5 s each, fading between them
      (see the stylesheet), starting with the plain one. It only cycles while
      the cover is open and motion is welcome (otherwise the plain look
      stays); leaving the cover brings the pixel name back to the bar. */
@@ -1526,7 +1526,7 @@
     coverSet(1);
     if (reduced) return;
     coverDraw();
-    coverTimer = window.setInterval(function () { coverSet(coverStep % 3 + 1); }, 1500);
+    coverTimer = window.setInterval(function () { coverSet(coverStep % 4 + 1); }, 2500);
   };
   coverSet(hudOpen ? 1 : 0);
   window.addEventListener("resize", function () { if (coverTimer) coverDraw(); });
