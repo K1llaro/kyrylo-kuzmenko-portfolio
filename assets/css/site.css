@@ -2931,60 +2931,93 @@ html.hud-open .hud[data-cover="7"] .hud__canvas { opacity: 0; }
 /* the blur sits outside the clip, so the cut strip smears softly */
 .gl__smear { position: absolute; left: 0; top: 0; filter: url(#cover-smear); opacity: 0.85; }
 
-/* 6: spiky chrome lettering on black */
+/* 6: liquid chrome on black, after the Euphoria title: a spiky gothic face
+   filled with dark steel, bevel highlights, a bright rim and a blue glow (SVG
+   filter). Drawn at a fixed size and scaled to fit by --k (set by the script),
+   so the filter looks the same on every screen. */
 .cover--chrome { background: #000; }
 .cover__chrome {
-  font: 400 min(calc(var(--word-h) * 1.25), 11vw)/1.1 "Metal Mania", "Times New Roman", serif;
-  letter-spacing: 0.01em;
+  font: 400 120px/1.2 "Grenze Gotisch", "Times New Roman", serif;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   color: transparent;
-  background: linear-gradient(180deg, #ffffff 0%, #eef3f7 24%, #9aa6b1 44%, #2b3138 52%, #6f7b86 60%, #dfe6ec 74%, #ffffff 84%, #8d98a3 100%);
+  background: linear-gradient(180deg, #d9e4f0 0%, #7d8ea3 22%, #2b3644 40%, #0f1620 50%, #56677c 58%, #c7d4e3 70%, #5b6b80 86%, #1d2633 100%);
   -webkit-background-clip: text;
   background-clip: text;
-  -webkit-text-stroke: 0.012em rgba(235, 242, 248, 0.75);
-  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.7)) drop-shadow(0 0 10px rgba(170, 200, 235, 0.35));
+  transform: scale(var(--k, 1));
+  filter: url(#cover-chrome);
 }
 
-/* 7: blackletter in blood red on near-black, blood running down from the
-   strokes: each drip grows, then starts again, at its own pace */
+/* 7: blackletter in blood on near-black. Letters and drips go through one
+   SVG filter that melts them together and gives them a wet shine. Each drip
+   creeps, stalls, surges, stops, lets a drop fall, then dries away, each on
+   its own clock. Fixed size, scaled by --k like 6. */
 .cover--goth { background: #141414; }
 .cover__goth {
   position: relative;
-  font: 700 min(calc(var(--word-h) * 1.15), 10.5vw)/1.2 "UnifrakturCook", "Times New Roman", serif;
+  font: 700 120px/1.2 "UnifrakturCook", "Times New Roman", serif;
   white-space: nowrap;
+  transform: scale(var(--k, 1));
+  filter: url(#cover-blood);
 }
-.goth__txt {
-  position: relative;
-  color: #8a0303;
-  text-shadow: 0 0 0.06em rgba(110, 0, 0, 0.55);
-}
+.goth__txt { position: relative; color: #7e0000; }
+.goth__drip,
+.goth__drip::before,
+.goth__drip::after,
+.goth__drip b { background: #7e0000; }
 .goth__drip {
   position: absolute;
   left: var(--l);
-  top: var(--t);
+  top: 0.84em;
   width: var(--w);
-  height: var(--h);
   margin-left: calc(var(--w) / -2);
-  border-radius: 0 0 999px 999px;
-  background: linear-gradient(180deg, #8a0303, #7a0202);
-  transform-origin: top;
-  animation: goth-drip 3.6s cubic-bezier(.55, 0, .75, .5) var(--d) infinite;
+  height: 0;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  animation: goth-run var(--dur) var(--d) infinite;
 }
-.goth__drip::after {
+.goth__drip::before {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: calc(var(--w) * -0.6);
-  width: calc(var(--w) * 1.9);
-  height: calc(var(--w) * 2.3);
-  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
-  background: #7a0202;
+  top: -0.06em;
+  width: calc(var(--w) * 2.8);
+  height: calc(var(--w) * 1.6);
+  border-radius: 50%;
   transform: translateX(-50%);
 }
-@keyframes goth-drip {
-  0% { height: 0.05em; }
-  85% { height: var(--h); opacity: 1; }
+.goth__drip::after,
+.goth__drip b {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--w) * -1);
+  border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+}
+.goth__drip::after {
+  content: "";
+  width: calc(var(--w) * 1.8);
+  height: calc(var(--w) * 2.2);
+  transform: translateX(-50%);
+}
+.goth__drip b {
+  width: calc(var(--w) * 1.6);
+  height: calc(var(--w) * 2);
+  transform: translate(-50%, 0);
+  animation: goth-drop var(--dur) var(--d) infinite;
+}
+@keyframes goth-run {
+  0% { height: 0; animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+  16% { height: calc(var(--h) * 0.2); animation-timing-function: linear; }
+  30% { height: calc(var(--h) * 0.24); animation-timing-function: cubic-bezier(.5, 0, .4, 1); }
+  46% { height: calc(var(--h) * 0.6); animation-timing-function: ease-out; }
+  58% { height: calc(var(--h) * 0.66); animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
+  72% { height: var(--h); }
+  92% { height: var(--h); opacity: 1; }
   100% { height: var(--h); opacity: 0; }
+}
+@keyframes goth-drop {
+  0%, 74% { transform: translate(-50%, 0); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, 1, 1); }
+  88% { transform: translate(-50%, 1.4em); opacity: 1; }
+  89%, 100% { transform: translate(-50%, 1.4em); opacity: 0; }
 }
 
 @media (forced-colors: active) {
@@ -2993,7 +3026,8 @@ html.hud-open .hud[data-cover="7"] .hud__canvas { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .cover { transition: none; }
   .cover__caret { animation: none; }
-  .goth__drip { animation: none; }
+  .goth__drip { animation: none; height: var(--h); }
+  .goth__drip b { animation: none; }
 }
 @media print { .cover { display: none !important; } }
 

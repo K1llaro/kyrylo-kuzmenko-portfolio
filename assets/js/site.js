@@ -1499,10 +1499,12 @@
   /* the chaos warp breathes (SVG animation); keep it still for reduced motion */
   if (reduced) $$("#cover-chaos animate").forEach(function (el) { el.parentNode.removeChild(el); });
   var coverDraw = function () {
-    if (coverChaos) {
-      var fit = Math.min(1, document.documentElement.clientWidth * 0.86 / (coverChaos.offsetWidth || 1));
-      coverChaos.style.setProperty("--k", fit.toFixed(3));
-    }
+    /* the filtered looks are drawn at a fixed size and shrunk to fit */
+    [coverChaos, $(".cover__chrome"), $(".cover__goth")].forEach(function (el) {
+      if (!el) return;
+      var fit = Math.min(1, document.documentElement.clientWidth * 0.86 / (el.offsetWidth || 1));
+      el.style.setProperty("--k", fit.toFixed(3));
+    });
     if (coverGl) {
       var root = document.documentElement;
       var glFit = Math.min(1, root.clientWidth * 0.94 / 1480, window.innerHeight * 0.8 / 240);
