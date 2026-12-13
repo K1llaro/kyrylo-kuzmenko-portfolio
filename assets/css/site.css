@@ -2762,7 +2762,7 @@ html.hud-open .hud { background: transparent; }
 .hud-veil[data-cover="1"] .cover--plain,
 .hud-veil[data-cover="2"] .cover--code,
 .hud-veil[data-cover="3"] .cover--rp,
-.hud-veil[data-cover="4"] .cover--soft { opacity: 1; }
+.hud-veil[data-cover="4"] .cover--chaos { opacity: 1; }
 
 html.hud-open .hud .hud__canvas { transition: filter 0.45s var(--ease), opacity 0.6s ease; }
 html.hud-open .hud[data-cover="1"] .hud__canvas,
@@ -2846,46 +2846,32 @@ html.hud-open .hud[data-cover="4"] .hud__canvas { opacity: 0; }
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
 }
 
-/* 4: heavy white type, soft at the edges, on deep teal with film grain */
-.cover--soft {
-  background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>") 0 0 / 160px 160px,
-    radial-gradient(120% 95% at 50% 50%, #00687a 0%, #004a5a 50%, #002a35 100%);
-}
-/* Depth of field: the middle of the name is in focus and the letters blur
-   more and more towards both ends. Three copies of the name with growing
-   blur are blended across the width by complementary masks. Blur sizes are
-   in em, so the look is the same at any size. No glow: out of focus only. */
-.cover__dof {
-  position: relative;
-  display: inline-block;
-  font: 800 min(calc(var(--word-h) * 1.05), 9.4vw)/1.2 "Inter", Arial, sans-serif;
-  letter-spacing: -0.04em;
-  color: #fff;
+/* 4: "chaos": heavy black capitals on pale grey, warped like liquid and
+   smeared sideways; swollen at both ends of the name, pinched in the middle.
+   The warp and smear are an SVG filter (a lighter one on small screens). */
+.cover--chaos { background: #efefef; }
+html.hud-open .hud[data-cover="4"] .hud__menu { color: #111; }
+.cover__fx { position: absolute; width: 0; height: 0; }
+.cover__chaos {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4em 0.3em;
+  font: 800 min(calc(var(--word-h) * 0.95), 7.6vw)/1 "Inter", Arial, sans-serif;
+  letter-spacing: -0.02em;
+  color: #0b0b0b;
+  -webkit-text-stroke: 0.035em #0b0b0b;
   white-space: nowrap;
+  filter: url(#cover-chaos);
 }
-/* room around the letters, so the masks do not clip the blur */
-.cover__dof b { display: block; padding: 0.3em 0.45em; font-weight: inherit; }
-/* the three copies add up (their masks sum to one), so the letters stay
-   fully white where two copies meet */
-.cover__dof { isolation: isolate; }
-.cover__dof b + b { position: absolute; inset: 0; mix-blend-mode: plus-lighter; }
-.cover__dof b:nth-child(1) {
-  filter: blur(0.075em);
-  -webkit-mask-image: linear-gradient(90deg, #000 5%, transparent 25%, transparent 75%, #000 95%);
-          mask-image: linear-gradient(90deg, #000 5%, transparent 25%, transparent 75%, #000 95%);
+.cover__chaos i {
+  display: inline-block;
+  font-style: normal;
+  transform: scaleY(var(--s, 1));
 }
-.cover__dof b:nth-child(2) {
-  filter: blur(0.032em);
-  -webkit-mask-image: linear-gradient(90deg, transparent 5%, #000 25%, transparent 38%, transparent 62%, #000 75%, transparent 95%);
-          mask-image: linear-gradient(90deg, transparent 5%, #000 25%, transparent 38%, transparent 62%, #000 75%, transparent 95%);
+.cover__chaos .sp { width: 0.3em; }
+@media (max-width: 700px) {
+  .cover__chaos { filter: url(#cover-chaos-s); }
 }
-.cover__dof b:nth-child(3) {
-  filter: blur(0.006em);
-  -webkit-mask-image: linear-gradient(90deg, transparent 25%, #000 38%, #000 62%, transparent 75%);
-          mask-image: linear-gradient(90deg, transparent 25%, #000 38%, #000 62%, transparent 75%);
-}
-
 
 @media (forced-colors: active) {
   .cover { display: none; }

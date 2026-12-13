@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@300;400;500&family=Cormorant:wght@300&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=299">
+  <link rel="stylesheet" href="./assets/css/site.css?v=302">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -67,7 +67,12 @@
     <div class="cover cover--plain"><span>KYRYLO KUZMENKO</span></div>
     <div class="cover cover--code"><div class="cover__lines" data-cover-lines></div></div>
     <div class="cover cover--rp"><span class="cover__rp"><span>KYRYLO KUZMENKO</span></span></div>
-    <div class="cover cover--soft"><span class="cover__dof"><b>kyrylo kuzmenko</b><b>kyrylo kuzmenko</b><b>kyrylo kuzmenko</b></span></div>
+    <div class="cover cover--chaos"><span class="cover__chaos"><i style="--s:1.46">K</i><i style="--s:1.42">Y</i><i style="--s:1.29">R</i><i style="--s:1.10">Y</i><i style="--s:0.90">L</i><i style="--s:0.71">O</i><i class="sp"> </i><i style="--s:0.64">K</i><i style="--s:0.68">U</i><i style="--s:0.78">Z</i><i style="--s:0.92">M</i><i style="--s:1.08">E</i><i style="--s:1.22">N</i><i style="--s:1.32">K</i><i style="--s:1.36">O</i></span>
+      <svg class="cover__fx" width="0" height="0" focusable="false">
+        <filter id="cover-chaos" x="-15%" y="-60%" width="130%" height="220%"><feTurbulence type="fractalNoise" baseFrequency="0.0032 0.0075" numOctaves="1" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="70" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="6 4"/></filter>
+        <filter id="cover-chaos-s" x="-15%" y="-60%" width="130%" height="220%"><feTurbulence type="fractalNoise" baseFrequency="0.009 0.02" numOctaves="1" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="2.2 1.5"/></filter>
+      </svg>
+    </div>
   </div>
 
   <div class="menu-panel" id="menu" data-menu-panel role="dialog" aria-modal="true" aria-label="Portfolio sections" aria-hidden="true" inert>
@@ -583,6 +588,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=299" defer></script>
+  <script src="./assets/js/site.js?v=302" defer></script>
 </body>
 </html>
