@@ -585,34 +585,44 @@
     clockDraw(true);
     window.setInterval(clockDraw, 50);
 
-    /* The contact buttons show their full address in a tooltip on hover and focus. */
-    var tip = document.createElement("div");
-    tip.className = "rpr-tip";
-    tip.setAttribute("aria-hidden", "true");
-    document.body.appendChild(tip);
-    var tipFor = null;
-    var tipShow = function (link) {
-      tipFor = link;
-      tip.textContent = link.href.replace(/^mailto:/, "");
-      tip.classList.add("is-on");
-      var r = link.getBoundingClientRect();
-      var w = tip.offsetWidth;
-      var x = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - 8));
-      var y = r.top - tip.offsetHeight - 8;
-      if (y < 8) y = r.bottom + 8;
-      tip.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+    /* On hover and focus a contact button spells out where it goes (the
+       link, the e-mail address; the CV button its full name) and grows to
+       fit. Buttons left of the pointer stay as they are until the pointer
+       leaves the row, so the button under it never slides away; buttons to
+       its right fold back at once. */
+    var btns = $$(".rpr__btn[data-alt]", rpr);
+    var btnTo = function (link, open) {
+      var text = link.getAttribute(open ? "data-alt" : "data-short");
+      if (link.textContent === text) return;
+      var from = link.offsetWidth;
+      link.style.width = "";
+      link.textContent = text;
+      var want = link.offsetWidth;
+      link.style.width = from + "px";
+      void link.offsetWidth;
+      link.style.width = want + "px";
     };
-    var tipHide = function () { tipFor = null; tip.classList.remove("is-on"); };
-    $$(".rpr__btn", rpr).forEach(function (link) {
-      link.addEventListener("mouseenter", function () { tipShow(link); });
-      link.addEventListener("focus", function () { tipShow(link); });
-      link.addEventListener("mouseleave", tipHide);
-      link.addEventListener("blur", tipHide);
+    var btnOpen = function (k) {
+      btns.forEach(function (link, i) {
+        if (i === k) btnTo(link, true);
+        else if (i > k) btnTo(link, false);
+      });
+    };
+    var btnFold = function () {
+      var active = btns.indexOf(document.activeElement);
+      btns.forEach(function (link, i) { if (i !== active) btnTo(link, false); });
+    };
+    btns.forEach(function (link, i) {
+      link.setAttribute("data-short", link.textContent);
+      link.addEventListener("mouseenter", function () { btnOpen(i); });
+      link.addEventListener("focus", function () { btnOpen(i); });
+      link.addEventListener("blur", function () { if (!link.matches(":hover")) btnTo(link, false); });
+      link.addEventListener("transitionend", function (event) {
+        if (event.propertyName === "width" && link.textContent === link.getAttribute("data-short")) link.style.width = "";
+      });
     });
-    window.addEventListener("scroll", function () {
-      if (!tipFor) return;
-      if (tipFor.matches(":hover") || tipFor === document.activeElement) tipShow(tipFor); else tipHide();
-    }, { passive: true });
+    var btnRow = $(".rpr__links", rpr);
+    if (btnRow) btnRow.addEventListener("mouseleave", btnFold);
 
     rprMeasure();
     window.addEventListener("scroll", rprQueue, { passive: true });
