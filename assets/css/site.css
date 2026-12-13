@@ -2780,7 +2780,7 @@ html.hud-open .hud[data-cover="3"] .hud__canvas { opacity: 0; }
 .cover--code {
   display: block;
   background: #1e1e1e;
-  --fs: min(calc(var(--word-h) * 0.4), 7vw);
+  --fs: min(calc(var(--word-h) * 0.75), 7.2vw);
   font: 400 var(--fs)/1.5 var(--mono);
   color: #d4d4d4;
 }
@@ -2792,11 +2792,11 @@ html.hud-open .hud[data-cover="3"] .hud__canvas { opacity: 0; }
 }
 .cover__ln i {
   flex: none;
-  width: 3.2em;
-  padding-right: 1.2em;
+  width: 2.4em;
+  padding-right: 0.9em;
   font-style: normal;
-  font-size: 0.62em;
-  line-height: calc(1.5em / 0.62);
+  font-size: 0.45em;
+  line-height: calc(1.5em / 0.45);
   text-align: right;
   color: #6e7681;
 }
