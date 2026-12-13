@@ -227,6 +227,10 @@
     rpr.style.setProperty("--rpr-n", panels.length);
     var rprVs = $(".rpr__vs", rpr);
     var rprStatus = $(".rpr__status", rpr);
+    var rprPlist = $(".rpr__plist", rpr);
+    var rprLanes = $(".rpr__lanes", rpr);
+    var rprThumb = $(".rpr__thumb", rpr);
+    var rprHl = $(".rpr__hl", rpr);
     var rprBar = $(".hud");
     var rprMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     var rprLive = false;
@@ -245,13 +249,17 @@
       if (!rprLive) return;
       var y = (rprTop - rpr.getBoundingClientRect().top) / SLOW;
       y = y < 0 ? 0 : y > rprMax ? rprMax : y;
-      rpr.style.setProperty("--rpr-y", y.toFixed(1));
+      var shift = "translate3d(0," + (-y).toFixed(1) + "px,0)";
+      if (rprPlist) rprPlist.style.transform = shift;
+      if (rprLanes) rprLanes.style.transform = shift;
       var cap = 82 * rprScale;
       var track = (rprVs ? rprVs.clientHeight : 0) - cap;
       var content = panels.length * TRACK * rprScale;
       var th = Math.max(24, track * Math.min(1, rprView / content));
-      rpr.style.setProperty("--rpr-th", th.toFixed(1) + "px");
-      rpr.style.setProperty("--rpr-tt", (rprMax ? (track - th) * y / rprMax : 0).toFixed(1) + "px");
+      if (rprThumb) {
+        rprThumb.style.height = th.toFixed(1) + "px";
+        rprThumb.style.transform = "translateY(" + (rprMax ? (track - th) * y / rprMax : 0).toFixed(1) + "px)";
+      }
       rprY = y;
       if (rprPointer !== null) rprPick();
     };
@@ -265,7 +273,7 @@
       if (panels[rprSel]) panels[rprSel].classList.remove("is-sel");
       rprSel = sel;
       panels[sel].classList.add("is-sel");
-      rpr.style.setProperty("--rpr-sel", sel);
+      if (rprHl) rprHl.style.transform = "translateY(" + (sel * TRACK * rprScale).toFixed(1) + "px)";
       if (rprStatus) {
         var name = panels[sel].querySelector("b");
         rprStatus.setAttribute("data-t", "Track " + (sel + 1) + ": " + (name ? name.getAttribute("data-t") : ""));
@@ -307,8 +315,10 @@
       rpr.style.setProperty("--rpr-avail", avail + "px");
       rpr.style.setProperty("--rpr-run", rprRun + "px");
       if (rprLive && rprSel < 0) rprSetSel(0);
+      if (rprHl && rprSel >= 0) rprHl.style.transform = "translateY(" + (rprSel * TRACK * rprScale).toFixed(1) + "px)";
       if (!rprLive) {
-        rpr.style.removeProperty("--rpr-y");
+        if (rprPlist) rprPlist.style.transform = "";
+        if (rprLanes) rprLanes.style.transform = "";
         if (panels[rprSel]) panels[rprSel].classList.remove("is-sel");
         rprSel = -1;
       }
@@ -340,6 +350,7 @@
        Positions are screenshot pixels inside each picture. */
     var IMG = new URL("./assets/img/daw/", document.baseURI).href;
     var make = function (host, cls, x, y, w, h) {
+      if (!host) return null;
       var el = document.createElement("span");
       el.className = "rpr-c " + cls;
       el.style.setProperty("--x", x);
@@ -373,6 +384,7 @@
         window.clearTimeout(timer);
         timer = window.setTimeout(function () { el.classList.remove("is-flash"); }, 160);
       });
+      return el;
     };
     var drag = function (el, prop, min, max, per) {
       var val = 0;
@@ -433,7 +445,7 @@
       tap(row, 29, 32, 20, 20);
       tap(row, 49, 32, 15, 20);
       knob(row, 105, 30, 26, 26, "knob-pan.png", "pan", 6.6);
-      tog(row, 134, 33, 19, 19, "");
+      tap(row, 134, 33, 19, 19);
       tap(row, 153, 33, 58, 19);
       tap(row, 216, 33, 42, 19);
       tap(row, 264, 32, 41, 20);
@@ -443,16 +455,17 @@
     /* transport, play rate and the mixer (the bottom picture starts at y 629) */
     var tBot = $(".rpr__bot", rpr);
     var Y = 629;
-    tap(tBot, 9, 657 - Y, 23, 24, true);
+    var trGo = tap(tBot, 9, 657 - Y, 23, 24, true);
     tap(tBot, 37, 657 - Y, 23, 24, true);
     tog(tBot, 66, 657 - Y, 26, 26, "rec", true);
-    tog(tBot, 96, 657 - Y, 26, 26, "play", true);
-    tog(tBot, 125, 657 - Y, 23, 24, "", true);
-    tap(tBot, 156, 657 - Y, 24, 24, true);
-    tap(tBot, 183, 657 - Y, 24, 24, true);
+    var trPlay = make(tBot, "rpr-c--b rpr-c--play is-round is-on", 96, 657 - Y, 26, 26);
+    if (trPlay) press(trPlay);
+    tap(tBot, 125, 657 - Y, 23, 24, true);
+    var trStop = tap(tBot, 156, 657 - Y, 24, 24, true);
+    var trPause = tap(tBot, 183, 657 - Y, 24, 24, true);
     tap(tBot, 1757, 664 - Y, 54, 17);
-    tap(tBot, 1734, 651 - Y, 13, 15);
-    tap(tBot, 1734, 669 - Y, 13, 16);
+    tap(tBot, 1730, 652 - Y, 14, 15);
+    tap(tBot, 1730, 669 - Y, 14, 15);
     knob(tBot, 1818, 651 - Y, 34, 34, "knob-rate.png", "rate", 0);
 
     knob(tBot, 37, 707 - Y, 26, 26, "knob-master.png", "pan", 6.6);
@@ -471,30 +484,45 @@
       tap(tBot, 195 + dx, 801 - Y, 19, 21);
       tap(tBot, 195 + dx, 822 - Y, 19, 15);
       tap(tBot, 195 + dx, 844 - Y, 19, 18);
-      tog(tBot, 197 + dx, 871 - Y, 15, 15, "", true);
+      tog(tBot, 196 + dx, 870.5 - Y, 16, 16, "", true);
       tog(tBot, 165 + dx, 877 - Y, 20, 20, "rec", true);
       tog(tBot, 141 + dx, 876 - Y, 14, 20, "spk-mix");
       fader(tBot, 162 + dx, 754 - Y, 27, 46, "cap.png", -32, 76);
     }
 
-    /* The clock counts from the moment the page opened: bars.beats.hundredths
-       at 120 BPM in 4/4 (one beat is half a second), then minutes:seconds. */
+    /* The clock runs from the moment the page opened: bars.beats.hundredths
+       at 120 BPM in 4/4 (one beat is half a second), then minutes:seconds.
+       Go to start sets it to zero and it keeps running; pause holds it; play
+       runs it on; stop sets it to zero and holds it until play. */
     var clock = tBot ? make(tBot, "rpr__clock", 220, 655 - Y, 210, 31) : null;
-    var clock0 = window.performance ? performance.now() : Date.now();
+    var now = function () { return window.performance ? performance.now() : Date.now(); };
+    var clockRun = true;
+    var clockFrom = now();
+    var clockHeld = 0;
+    var clockText = "";
     var pad = function (n, len) { n = String(n); while (n.length < len) n = "0" + n; return n; };
-    var clockDraw = function () {
+    var clockMs = function () { return clockRun ? now() - clockFrom : clockHeld; };
+    var clockDraw = function (force) {
       if (!clock) return;
-      var t = ((window.performance ? performance.now() : Date.now()) - clock0) / 1000;
-      var beats = t * 2;
-      var bar = Math.floor(beats / 4) + 1;
-      var beat = Math.floor(beats % 4) + 1;
-      var hund = Math.floor((beats % 1) * 100);
-      var ms = Math.floor(t * 1000);
-      var text = bar + "." + beat + "." + pad(hund, 2) + " / " +
-                 Math.floor(ms / 60000) + ":" + pad(Math.floor(ms / 1000) % 60, 2) + "." + pad(ms % 1000, 3);
-      clock.setAttribute("data-t", text);
+      if (!force && document.hidden) return;
+      var ms = Math.floor(clockMs());
+      var beats = ms / 500;
+      var text = (Math.floor(beats / 4) + 1) + "." + (Math.floor(beats % 4) + 1) + "." + pad(Math.floor((beats % 1) * 100), 2) +
+                 " / " + Math.floor(ms / 60000) + ":" + pad(Math.floor(ms / 1000) % 60, 2) + "." + pad(ms % 1000, 3);
+      if (text !== clockText) { clockText = text; clock.setAttribute("data-t", text); }
     };
-    clockDraw();
+    var clockSet = function (run, ms) {
+      clockRun = run;
+      clockHeld = ms;
+      clockFrom = now() - ms;
+      if (trPlay) trPlay.classList.toggle("is-on", run);
+      clockDraw(true);
+    };
+    if (trGo) trGo.addEventListener("click", function () { clockSet(clockRun, 0); });
+    if (trPause) trPause.addEventListener("click", function () { if (clockRun) clockSet(false, clockMs()); });
+    if (trPlay) trPlay.addEventListener("click", function () { if (!clockRun) clockSet(true, clockHeld); });
+    if (trStop) trStop.addEventListener("click", function () { clockSet(false, 0); });
+    clockDraw(true);
     window.setInterval(clockDraw, 50);
 
     rprMeasure();

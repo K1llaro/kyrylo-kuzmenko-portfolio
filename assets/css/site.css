@@ -2368,7 +2368,6 @@ html.menu-open { overflow: hidden; }
     top: 0;
     left: 0;
     width: 100%;
-    transform: translateY(calc(var(--rpr-y, 0) * -1px));
     will-change: transform;
   }
 
@@ -2414,17 +2413,24 @@ html.menu-open { overflow: hidden; }
 
   .rpr.is-live .rpr__arr {
     padding: 0;
-    background: #424242 url("../img/daw/lanes.png") 0 calc(var(--rpr-y, 0) * -1px) / 100% calc(178 * var(--px)) repeat-y;
+    background: #2d2d2d;
   }
 
-  .rpr.is-live .rpr__lanes { display: block; height: calc(var(--rpr-n, 12) * 89 * var(--px)); }
+  .rpr.is-live .rpr__lanes {
+    display: block;
+    height: calc(var(--rpr-n, 12) * 89 * var(--px));
+    background:
+      linear-gradient(rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.32)),
+      url("../img/daw/lanes.png") 0 0 / 100% calc(178 * var(--px)) repeat-y;
+  }
+  .rpr.is-live .rpr__arr::before { display: none; }
 
   .rpr.is-live .rpr__hl {
     display: block;
     position: absolute;
     left: 0;
     right: 0;
-    top: calc(var(--rpr-sel, 0) * 89 * var(--px));
+    top: 0;
     height: calc(89 * var(--px));
     background: rgba(255, 255, 255, 0.07);
     pointer-events: none;
@@ -2478,8 +2484,8 @@ html.menu-open { overflow: hidden; }
     position: absolute;
     left: calc(3 * var(--px));
     right: calc(3 * var(--px));
-    top: calc(23 * var(--px) + var(--rpr-tt, 0px));
-    height: var(--rpr-th, 40px);
+    top: calc(23 * var(--px));
+    height: 40px;
     border: 1px solid #1a1a1a;
     border-radius: calc(3 * var(--px));
     background: #595959;
@@ -2599,7 +2605,17 @@ html.menu-open { overflow: hidden; }
 /* The program frame sits a little in the dark; the clips stay bright and
    glow from underneath (a black glow in the layer below them). */
 .rpr { --dim: 0.68; --glow: 0, 0, 0; }
-.rpr__top, .rpr__bot, .rpr__panels, .rpr__vs { filter: brightness(var(--dim)); }
+/* A dark veil on top of each part of the frame, not a filter: a filter would
+   repaint the whole part each time anything in it moves. */
+.rpr__top, .rpr__bot, .rpr__panels, .rpr__vs { position: relative; }
+.rpr__top::after, .rpr__bot::after, .rpr__panels::after, .rpr__vs::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgba(0, 0, 0, calc(1 - var(--dim)));
+  pointer-events: none;
+}
 .rpr-c { pointer-events: auto; }
 .rpr__arr { position: relative; }
 .rpr__arr::before {
