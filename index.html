@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=255">
+  <link rel="stylesheet" href="./assets/css/site.css?v=256">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -381,10 +381,10 @@
             <p class="tag">main project</p>
             <h3>revISE, an AI study platform for ISE students</h3>
             <div class="fields">
-              <div><p class="meta">situation</p><p>In September 2026 I started revISE, a study platform for ISE students at the University of Limerick. A student uploads lecture slides, and the app creates quizzes, programming tasks and code-reading exercises from them with the Gemini AI. I built it with AI-assisted development, using Astro, React, Supabase and Turso.</p></div>
-              <div><p class="meta">learning</p><p>I learned how to turn an idea into a full product. Only verified UL students can log in through GitHub, and the AI checks every uploaded file, so that useless material is not saved. I also compared two ways of hosting on AWS and chose the serverless one, because it costs nothing when nobody visits the site.</p></div>
-              <div><p class="meta">application</p><p>Every change to the main branch goes through automatic checks and tests in GitHub Actions, and I write down my big decisions in short notes, so that I can explain them later.</p></div>
-              <div><p class="meta">next step</p><p>Nobody has used revISE yet. I want to show it to my classmates, collect their feedback and improve the quality of the questions.</p></div>
+              <div><p class="meta">situation</p><p>In September 2026 I started revISE, a study platform for ISE students at the University of Limerick. A student uploads lecture slides, and the Gemini AI creates quizzes, programming tasks and code-reading exercises from them. I built it with AI-assisted development, using Astro, React, Supabase and Turso.</p></div>
+              <div><p class="meta">learning</p><p>I learned how to turn an idea into a full product. Only verified UL students can log in, and the AI checks every uploaded file. I also compared two ways of hosting on AWS and chose the serverless one, because it costs nothing when nobody visits the site.</p></div>
+              <div><p class="meta">application</p><p>Every change to the main branch goes through automatic tests in GitHub Actions, and I write down my big decisions in short notes.</p></div>
+              <div><p class="meta">next step</p><p>Nobody has used revISE yet. I want to show it to my classmates and improve the questions with their feedback.</p></div>
             </div>
             <a class="link" href="https://github.com/K1llaro/revISE" target="_blank" rel="noopener noreferrer">see the code on github <span aria-hidden="true">↗</span></a>
           </article>
@@ -393,10 +393,10 @@
             <p class="tag">main project</p>
             <h3>Coinage, a personal finance app for Windows</h3>
             <div class="fields">
-              <div><p class="meta">situation</p><p>In November 2026 I started Coinage, a Windows desktop app for personal finance. It shows the money from all accounts at the same time, helps to save it and shows detailed statistics about purchases and sales. It also gives budgeting advice with AI. I built the prototype with structured prompting in Freebuff and kept the architecture decisions with me.</p></div>
-              <div><p class="meta">learning</p><p class="draft">[What you learned.]</p></div>
-              <div><p class="meta">application</p><p class="draft">[Where you used it, or will use it.]</p></div>
-              <div><p class="meta">next step</p><p class="draft">[What development remains.]</p></div>
+              <div><p class="meta">situation</p><p>In November 2026 I started Coinage, a personal finance app for Windows. It connects to my real bank accounts, such as Revolut and AIB, in read-only mode. Then an AI coach, Coin, turns my real spending into a short plan for my savings goal. I built it with Next.js and structured prompting in Freebuff.</p></div>
+              <div><p class="meta">learning</p><p>I learned how to work with a real banking API safely. The app asks only for read-only access and keeps all the data on my computer. Only the merchant, the date and the amount go to the AI, and emails and account numbers are removed first.</p></div>
+              <div><p class="meta">application</p><p>I packaged the app as a Windows program that starts with one double-click and runs only on my own computer, so my financial data stays private.</p></div>
+              <div><p class="meta">next step</p><p>I want to test Coinage on my accounts for a longer time and fix the categories that the AI gets wrong.</p></div>
             </div>
           </article>
         </div>
@@ -514,6 +514,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=255" defer></script>
+  <script src="./assets/js/site.js?v=256" defer></script>
 </body>
 </html>
