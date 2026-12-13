@@ -2743,9 +2743,10 @@ html.menu-open { overflow: hidden; }
 .hud--daw .hud__canvas { filter: none; opacity: 0; }
 .hud--daw :focus-visible { outline-color: #fff; }
 
-/* ---- The cover cycles through five looks every second, each fading into
+/* ---- The cover cycles through seven looks every second, each fading into
    the next: a plain font on black; a line of code in an editor; the DAW
-   serif on grey; warped "chaos" type; sliced glitch type. The pixel name only shows in the bar. The three new looks live in the veil, which
+   serif on grey; warped "chaos" type; sliced glitch type; spiky chrome;
+   blackletter dripping blood. The pixel name only shows in the bar. The three new looks live in the veil, which
    fills the screen; the bar goes see-through while the cover is open. ---- */
 html.hud-open .hud { background: transparent; }
 
@@ -2763,14 +2764,18 @@ html.hud-open .hud { background: transparent; }
 .hud-veil[data-cover="2"] .cover--code,
 .hud-veil[data-cover="3"] .cover--rp,
 .hud-veil[data-cover="4"] .cover--chaos,
-.hud-veil[data-cover="5"] .cover--glitch { opacity: 1; }
+.hud-veil[data-cover="5"] .cover--glitch,
+.hud-veil[data-cover="6"] .cover--chrome,
+.hud-veil[data-cover="7"] .cover--goth { opacity: 1; }
 
 html.hud-open .hud .hud__canvas { transition: filter 0.45s var(--ease), opacity 0.6s ease; }
 html.hud-open .hud[data-cover="1"] .hud__canvas,
 html.hud-open .hud[data-cover="2"] .hud__canvas,
 html.hud-open .hud[data-cover="3"] .hud__canvas,
 html.hud-open .hud[data-cover="4"] .hud__canvas,
-html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
+html.hud-open .hud[data-cover="5"] .hud__canvas,
+html.hud-open .hud[data-cover="6"] .hud__canvas,
+html.hud-open .hud[data-cover="7"] .hud__canvas { opacity: 0; }
 
 /* 1: the plainest font there is */
 .cover--plain { background: #000; }
@@ -2874,15 +2879,16 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
 }
 .cover__chaos .sp { width: 0.3em; }
 
-/* 5: glitch type, white on black: a heavy name cut into horizontal strips
-   that slip sideways, one strip smeared, a thin rule and small code labels.
-   Drawn on a fixed 980 x 460 board, scaled to fit by --k (set by the script). */
+/* 5: glitch type, white on black: the name on one line, cut into
+   horizontal strips that slip sideways, two strips smeared, a thin rule and
+   small code labels. Drawn on a fixed 1480 x 240 board, scaled to fit by --k
+   (set by the script). */
 .cover--glitch { background: #0b0b0b; color: #f2f2f2; }
 .cover__gl {
   position: relative;
   flex: none;
-  width: 980px;
-  height: 460px;
+  width: 1480px;
+  height: 240px;
   transform: scale(var(--k, 1));
 }
 .gl__rule {
@@ -2911,9 +2917,9 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   line-height: 0.82;
   white-space: nowrap;
 }
-.gl__w--a { left: 186px; top: 24px; font-size: 190px; letter-spacing: -0.075em; }
-.gl__w--b { left: 200px; top: 256px; font-size: 112px; letter-spacing: -0.06em; }
+.gl__w { left: 186px; top: 46px; font-size: 140px; letter-spacing: -0.07em; }
 .gl__w em { font-style: normal; font-weight: 300; }
+.gl__sp { display: inline-block; width: 0.32em; }
 .gl__l {
   position: absolute;
   left: 0;
@@ -2925,12 +2931,69 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
 /* the blur sits outside the clip, so the cut strip smears softly */
 .gl__smear { position: absolute; left: 0; top: 0; filter: url(#cover-smear); opacity: 0.85; }
 
+/* 6: spiky chrome lettering on black */
+.cover--chrome { background: #000; }
+.cover__chrome {
+  font: 400 min(calc(var(--word-h) * 1.25), 11vw)/1.1 "Metal Mania", "Times New Roman", serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(180deg, #ffffff 0%, #eef3f7 24%, #9aa6b1 44%, #2b3138 52%, #6f7b86 60%, #dfe6ec 74%, #ffffff 84%, #8d98a3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 0.012em rgba(235, 242, 248, 0.75);
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.7)) drop-shadow(0 0 10px rgba(170, 200, 235, 0.35));
+}
+
+/* 7: blackletter in blood red on near-black, blood running down from the
+   strokes: each drip grows, then starts again, at its own pace */
+.cover--goth { background: #141414; }
+.cover__goth {
+  position: relative;
+  font: 700 min(calc(var(--word-h) * 1.15), 10.5vw)/1.2 "UnifrakturCook", "Times New Roman", serif;
+  white-space: nowrap;
+}
+.goth__txt {
+  position: relative;
+  color: #8a0303;
+  text-shadow: 0 0 0.06em rgba(110, 0, 0, 0.55);
+}
+.goth__drip {
+  position: absolute;
+  left: var(--l);
+  top: var(--t);
+  width: var(--w);
+  height: var(--h);
+  margin-left: calc(var(--w) / -2);
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(180deg, #8a0303, #7a0202);
+  transform-origin: top;
+  animation: goth-drip 3.6s cubic-bezier(.55, 0, .75, .5) var(--d) infinite;
+}
+.goth__drip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--w) * -0.6);
+  width: calc(var(--w) * 1.9);
+  height: calc(var(--w) * 2.3);
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: #7a0202;
+  transform: translateX(-50%);
+}
+@keyframes goth-drip {
+  0% { height: 0.05em; }
+  85% { height: var(--h); opacity: 1; }
+  100% { height: var(--h); opacity: 0; }
+}
+
 @media (forced-colors: active) {
   .cover { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cover { transition: none; }
   .cover__caret { animation: none; }
+  .goth__drip { animation: none; }
 }
 @media print { .cover { display: none !important; } }
 
