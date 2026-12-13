@@ -1533,7 +1533,7 @@
     coverSet(1);
     if (reduced) return;
     coverDraw();
-    coverTimer = window.setInterval(function () { coverSet(coverStep % 4 + 1); }, 2000);
+    coverTimer = window.setInterval(function () { coverSet(coverStep % 4 + 1); }, 1000);
   };
   coverSet(hudOpen ? 1 : 0);
   window.addEventListener("resize", function () { if (coverTimer) coverDraw(); });
