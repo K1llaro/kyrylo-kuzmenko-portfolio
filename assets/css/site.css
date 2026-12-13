@@ -2348,8 +2348,7 @@ html.menu-open { overflow: hidden; }
   text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
-  position: relative;
-  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, width 0.25s ease, margin-right 0.25s ease;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, width 0.25s ease;
 }
 .rpr__btn--org { background: #e8622a; color: #fff; }
 .rpr__btn:hover { transform: translateY(-1px); background: #2b2e2e; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }

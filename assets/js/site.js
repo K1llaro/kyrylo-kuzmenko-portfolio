@@ -615,54 +615,96 @@
 
     /* On hover and focus a contact button spells out where it goes (the
        link, the e-mail address; the CV button its full name) and grows to
-       the right over its neighbours, which never move: a negative right
-       margin keeps the row as it is. Nothing shifts under the pointer, so a
-       fast sweep cannot drag the row along. Off the buttons, all fold. */
+       fit; every other button goes back to its short name. When a button to
+       the left folds, the row gains just enough left padding that the button
+       under the pointer stays under it (left and right edges move in step,
+       so it never slips away mid-way); the padding only makes up for the
+       button that just folded, so it cannot build up on a fast sweep.
+       Leaving the buttons folds everything. */
     var btns = $$(".rpr__btn[data-alt]", rpr);
-    var btnShort = null;
-    var btnLayout = function (k) {
-      if (!btns.length) return;
+    var btnRow = $(".rpr__links", rpr);
+    var btnPad = 0;
+    var btnLayout = function (k, x) {
+      if (!btnRow) return;
+      var all = btns.concat([btnRow]);
       var from = btns.map(function (link) { return link.offsetWidth; });
-      btns.forEach(function (link) { link.style.transition = "none"; link.style.width = ""; link.style.marginRight = ""; });
-      if (!btnShort) {
-        btns.forEach(function (link) { link.textContent = link.getAttribute("data-short"); });
-        btnShort = btns.map(function (link) { return link.offsetWidth; });
-      }
-      btns.forEach(function (link, i) { link.textContent = link.getAttribute(i === k ? "data-alt" : "data-short"); });
+      /* the target layout, measured without animation and without padding */
+      all.forEach(function (el) { el.style.transition = "none"; });
+      btnRow.style.paddingLeft = "0px";
+      btns.forEach(function (link, i) {
+        link.textContent = link.getAttribute(i === k ? "data-alt" : "data-short");
+        link.style.width = "";
+      });
       var want = btns.map(function (link) { return link.offsetWidth; });
-      btns.forEach(function (link, i) {
-        link.style.width = from[i] + "px";
-        link.style.marginRight = (btnShort[i] - from[i]) + "px";
-      });
-      void btns[0].offsetWidth;
-      btns.forEach(function (link, i) {
-        link.style.transition = "";
-        link.style.width = want[i] + "px";
-        link.style.marginRight = (btnShort[i] - want[i]) + "px";
-        link.style.zIndex = i === k ? "2" : "";
-      });
+      var pad = 0;
+      if (k >= 0 && x !== null) {
+        var r = btns[k].getBoundingClientRect();
+        /* the smallest padding that keeps x inside button k, with a margin */
+        var m = Math.min(12, r.width / 2);
+        var folded = 0;
+        for (var j = 0; j < k; j += 1) folded = Math.max(folded, from[j] - want[j]);
+        pad = Math.min(Math.max(0, x + m - r.right), folded);
+      }
+      /* back to where things are now, then animate to the target */
+      btnRow.style.paddingLeft = btnPad + "px";
+      btns.forEach(function (link, i) { link.style.width = from[i] + "px"; });
+      void btnRow.offsetWidth;
+      all.forEach(function (el) { el.style.transition = ""; });
+      btnPad = pad;
+      btnRow.style.paddingLeft = pad + "px";
+      btns.forEach(function (link, i) { link.style.width = want[i] + "px"; });
     };
     btns.forEach(function (link, i) {
       link.setAttribute("data-short", link.textContent);
-      link.addEventListener("mouseenter", function () { btnLayout(i); });
-      link.addEventListener("focus", function () { btnLayout(i); });
+      link.addEventListener("mouseenter", function (event) { btnLayout(i, event.clientX); });
       link.addEventListener("mouseleave", function (event) {
         var to = event.relatedTarget;
         if (to && btns.some(function (other) { return other === to || other.contains(to); })) return;
-        btnLayout(btns.indexOf(document.activeElement));
+        btnLayout(btns.indexOf(document.activeElement), null);
+      });
+      link.addEventListener("focus", function () {
+        if (link.matches(":hover")) return;
+        var r = link.getBoundingClientRect();
+        btnLayout(i, r.left + r.width / 2);
       });
       link.addEventListener("blur", function () {
-        var over = btns.filter(function (other) { return other.matches(":hover"); })[0];
-        btnLayout(over ? btns.indexOf(over) : -1);
+        if (!btnRow.matches(":hover")) btnLayout(-1, null);
       });
     });
     window.addEventListener("resize", function () {
-      btnShort = null;
-      btns.forEach(function (link) {
-        link.textContent = link.getAttribute("data-short");
-        link.style.width = ""; link.style.marginRight = ""; link.style.zIndex = "";
-      });
+      btnPad = 0;
+      if (btnRow) btnRow.style.paddingLeft = "";
+      btns.forEach(function (link) { link.textContent = link.getAttribute("data-short"); link.style.width = ""; });
     });
+    /* Once things settle, the padding shrinks back to the least that still
+       keeps the button under the pointer, so the row never stays pushed
+       aside for nothing. */
+    var btnX = null;
+    var btnRelax = function () {
+      if (!btnRow || btnX === null || btnPad <= 0) return;
+      var k = -1;
+      btns.forEach(function (link, i) { if (link.matches(":hover")) k = i; });
+      if (k < 0) return;
+      var now = parseFloat(getComputedStyle(btnRow).paddingLeft) || 0;
+      var r = btns[k].getBoundingClientRect();
+      var m = Math.min(12, r.width / 2);
+      var need = Math.max(0, btnX + m - (r.right - now));
+      if (need < btnPad - 0.5) {
+        btnPad = need;
+        btnRow.style.paddingLeft = need + "px";
+      }
+    };
+    if (btnRow) {
+      btnRow.addEventListener("mousemove", function (event) { btnX = event.clientX; btnRelax(); });
+      btnRow.addEventListener("transitionend", function (event) {
+        if (event.propertyName === "width" || event.propertyName === "padding-left") btnRelax();
+      });
+    }
+    if (btnRow) btnRow.addEventListener("mouseleave", function () {
+      var active = btns.indexOf(document.activeElement);
+      btnLayout(active, null);
+    });
+
 
     rprMeasure();
     window.addEventListener("scroll", rprQueue, { passive: true });
