@@ -1444,6 +1444,19 @@ html.menu-open { overflow: hidden; }
 /* ---------- About ---------- */
 .hero .sec__head { margin-top: clamp(18px, 3vw, 30px); }
 
+/* The greeting is the biggest line on the page. The masthead above it already
+   says the name, so the title is just "Hey,". The hidden words give screen
+   readers and the PDF copy the full sentence. The id beats the smaller
+   .sec__title sizes at every screen width. */
+#about-title {
+  max-width: none;
+  margin-left: -0.06em; /* the stem of the H lines up with the text below */
+  font-size: clamp(5.5rem, 17vw, 15rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+
 .about { display: block; }
 
 .about__bio { max-width: 780px; }
@@ -2226,6 +2239,17 @@ html.menu-open { overflow: hidden; }
   .sec__sub { max-width: none; margin-top: 8px; color: #333 !important; }
 
   .sec__title, .contact__title { font-size: 20pt; color: #111 !important; }
+  #about-title { font-size: 20pt; line-height: 1.1; letter-spacing: -0.03em; }
+  #about-title .sr {
+    position: static;
+    display: inline !important;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
   .sec__title em, .contact__title em { color: #111 !important; }
 
   h1, h2, h3, p, li, dd, dt, .read__title, .draft { color: #111 !important; }
