@@ -2847,21 +2847,35 @@ html.hud-open .hud[data-cover="4"] .hud__canvas { opacity: 0; }
 }
 
 /* 4: heavy white type, soft at the edges, on deep teal with film grain */
+.cover__fx { position: absolute; width: 0; height: 0; }
 .cover--soft {
   background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.13 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>") 0 0 / 160px 160px,
-    radial-gradient(120% 90% at 50% 50%, #0f4a5c 0%, #073545 55%, #032531 100%);
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>") 0 0 / 160px 160px,
+    radial-gradient(120% 95% at 50% 50%, #00687a 0%, #004a5a 50%, #002a35 100%);
 }
 .cover--soft span {
+  position: relative;
   font: 700 min(calc(var(--word-h) * 1.05), 9.4vw)/1 "Inter", Arial, sans-serif;
   letter-spacing: -0.035em;
   color: #fff;
   white-space: nowrap;
-  filter: blur(0.9px);
-  text-shadow:
-    0 0 3px rgba(255, 255, 255, 0.8),
-    0 0 10px rgba(225, 245, 250, 0.5),
-    0 0 26px rgba(190, 230, 240, 0.28);
+  /* the letters themselves are a little out of focus */
+  filter: url(#cover-soft);
+}
+/* a second, much softer copy behind spreads the edges outwards, more up and
+   down than sideways, like a lens slightly out of focus */
+.cover--soft span::before {
+  content: attr(data-t);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: #e6fbff;
+  filter: url(#cover-halo);
+}
+/* small screens: smaller type, so less blur */
+@media (max-width: 700px) {
+  .cover--soft span { filter: url(#cover-soft-s); }
+  .cover--soft span::before { filter: url(#cover-halo-s); }
 }
 
 @media (forced-colors: active) {
