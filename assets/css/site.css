@@ -2209,7 +2209,7 @@ html.menu-open { overflow: hidden; }
 .rpr {
   --ui: "Segoe UI", "Selawik", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --clip: #818989;
-  --clip-org: #e98654;
+  --clip-org: #c4735f;  /* the red of the program icon, a little lighter for the text */
   position: relative;
   width: 100%;
   margin-top: 8px;
@@ -2353,9 +2353,7 @@ html.menu-open { overflow: hidden; }
   overflow: hidden;
   transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, width 0.25s ease;
 }
-.rpr__btn--org { background: #e8622a; color: #fff; }
 .rpr__btn:hover { transform: translateY(-1px); background: #2b2e2e; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
-.rpr__btn--org:hover { background: #f2723a; }
 .rpr__btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* ---- Live: the window fills the screen, the track list scrolls inside it. ---- */
