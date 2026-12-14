@@ -3356,6 +3356,93 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
 }
 .ed .ed__view .talk .talk__plus { left: calc(14px - var(--fold, 26px)); }
 
+/* Inside a tile the part reads as plain, formatted text. */
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) {
+  padding: 22px 30px 24px;
+  font: 400 15px/1.7 var(--display);
+  color: #d4d4d4;
+}
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) :is(.cl, .cli, .ln) { display: none; }
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) :is(h3, h4, p, summary, .slot, .talk__shot) {
+  min-height: 0;
+  max-width: 78ch;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  color: #d4d4d4;
+}
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) :is(h3, h4, p, .slot, .talk__title, .meta)::before,
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) :is(h3, h4, p, .talk__title)::after,
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) summary::after { content: none; }
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) :is(h3, h4):not(.z) {
+  margin: 0 0 8px;
+  font: 700 19px/1.3 var(--display);
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) h4:not(.z) { font-size: 17px; }
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) .meta {
+  margin: 18px 0 4px;
+  font: 700 11.5px/1.4 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ce9178;
+}
+.ed .ed__view .split__side:not(.z) .meta,
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) .fields > div:first-child .meta { margin-top: 0; }
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) .slot {
+  display: block;
+  margin-top: 10px;
+  padding: 16px 20px;
+  border: 1px dashed #4a4a4a;
+  border-radius: 6px;
+  font-style: italic;
+  color: #9d9d9d;
+}
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) summary:not(.z) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: none;
+  padding-right: 44px;
+}
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) .talk__head .meta { order: 0; margin: 0; }
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) .talk__title { order: 1; font: 700 19px/1.35 var(--display); letter-spacing: -0.01em; color: #ffffff; }
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) summary:hover .talk__title { color: #ffffff; }
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) .talk__plus { left: auto; right: 26px; top: 26px; }
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) .talk__body { margin-top: 6px; }
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) .talk__shot { margin-top: 20px; }
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) .talk__shot img { width: min(100%, 620px); border-radius: 6px; }
+
+/* The section title as ASCII art; the heading stays for readers. */
+.ed .ed__view .sec__head { padding: 16px 28px 8px var(--gx); }
+.ed .ed__view .sec__title.is-art {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ed-art {
+  margin: 0;
+  font-family: var(--mono);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: pre;
+  color: transparent;
+  background: linear-gradient(100deg, #ce9178 0%, #ce9178 35%, #f3d3c2 50%, #ce9178 65%, #ce9178 100%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: hc-sheen 3.2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .ed-art { animation: none; } }
+
 /* Syntax colours. */
 .ed .cl b,
 .ed .cli b { font-weight: 400; }
@@ -3669,6 +3756,10 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   .ed .ed__view :is(.value, .marks li, .split__side, .talk) { --gx: 12px; margin: 10px 10px 12px calc(var(--gxo) - 8px); }
   .ed .ed__view :is(.value, .marks li, .split__side, .talk) .ln { left: calc(8px - var(--gxo)); }
   .ed .ed__view .talk .talk__plus { left: calc(8px - var(--fold, 26px)); }
+  .ed .ed__view :is(.value, .marks li, .split__side, .talk) { padding: 16px 16px 18px; font-size: 14.5px; }
+  .ed .ed__view :is(.value, .marks li, .split__side, .talk) :is(h3, h4), .ed .ed__view :is(.value, .marks li, .split__side, .talk) .talk__title { font-size: 17px; }
+  .ed .ed__view :is(.value, .marks li, .split__side, .talk) .talk__plus { right: 14px; top: 18px; }
+  .ed .ed__view .sec__head { padding: 12px; }
 }
 
 /* ---------- Print / PDF archive copy ---------- */
@@ -3831,5 +3922,7 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   .ed .ed__view .talk summary::after { content: none !important; }
   .ed .ed__view .talk__shot img { width: 60% !important; border: 0 !important; }
   .ed .ed__view .slot::before { content: none !important; }
+  .ed .ed-art { display: none !important; }
+  .ed .ed__view .sec__title.is-art { position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; }
   .ed .ed__view :is(.value, .marks li, .split__side, .talk) { margin: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; }
 }

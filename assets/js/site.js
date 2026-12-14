@@ -2027,7 +2027,11 @@
   $$(".ed").forEach(function (ed) {
     var view = $(".ed__view", ed);
     if (!view) return;
-    var lines = $$(ED_LINE, view);
+    var TILE = ".value, .marks li, .split__side, .talk";
+    var tiles = $$(TILE, view);
+    var lines = $$(ED_LINE, view).filter(function (el) {
+      return !el.closest(TILE) && !el.classList.contains("sec__title");
+    });
     lines.forEach(function (el, i) {
       var ln = document.createElement("i");
       ln.className = "ln";
@@ -2050,7 +2054,7 @@
     var map = $(".ed__map", ed);
     var canvas = map && $(".ed__mm", map);
     if (canvas && canvas.getContext) {
-      edWins.push({ ed: ed, view: view, lines: lines, map: map, canvas: canvas,
+      edWins.push({ ed: ed, view: view, lines: lines.concat(tiles), map: map, canvas: canvas,
                     slider: $(".ed__slider", map), thumb: $(".ed__thumb", map), scale: 0.12 });
     }
   });
@@ -2091,6 +2095,11 @@
       var gx = parseFloat(window.getComputedStyle(w.view.parentNode).getPropertyValue("--gx")) || 74;
       var x = 3 + Math.max(0, padL - gx) / chW;
       g.fillStyle = edColour(el);
+      if (el.matches(".value, .marks li, .split__side, .talk")) {
+        g.fillStyle = "#3a3a3a";
+        g.fillRect(x, y + 1, Math.max(4, W - x - 6), Math.max(2, r.height * w.scale - 2));
+        return;
+      }
       if (el.classList.contains("talk__shot")) {
         g.globalAlpha = 0.9;
         g.fillRect(x, y + 2, Math.min(56, W - x - 4), Math.max(2, (r.height - 14) * w.scale));
@@ -2129,6 +2138,100 @@
       w.thumb.style.height = Math.max(20, vis / r.height * mapH).toFixed(1) + "px";
     }
   };
+
+  /* The section titles in ASCII art, built like the word in the bar. */
+  var ART_RAMP = " .:-=+*%#@";
+  var ART_ANY = "#%@&$*+=-:/\\|()[]{}<>?!01";
+  var edArts = [];
+  $$(".ed .sec__head").forEach(function (head) {
+    var h2 = $(".sec__title", head);
+    if (!h2) return;
+    var pre = document.createElement("pre");
+    pre.className = "ed-art";
+    pre.setAttribute("aria-hidden", "true");
+    head.appendChild(pre);
+    h2.classList.add("is-art");
+    edArts.push({ head: head, pre: pre, text: h2.textContent.replace(/\s+/g, " ").trim().toUpperCase(), size: "", mask: null });
+  });
+
+  var edArtMask = function (text, rows) {
+    var cv = document.createElement("canvas");
+    var cx = cv.getContext("2d");
+    var font = "800 " + rows * 1.25 + "px Inter, Arial, sans-serif";
+    cx.font = font;
+    var cols = Math.ceil(cx.measureText(text).width / 0.6) + 2;
+    cv.width = cols;
+    cv.height = rows;
+    cx.setTransform(1 / 0.6, 0, 0, 1, 1, 0);
+    cx.font = font;
+    cx.textBaseline = "middle";
+    cx.fillStyle = "#fff";
+    cx.fillText(text, 0, rows / 2 + rows * 0.04);
+    var data = cx.getImageData(0, 0, cols, rows).data;
+    var v = [];
+    for (var k = 0; k < cols * rows; k += 1) v.push(data[k * 4 + 3] / 255);
+    return { cols: cols, rows: rows, v: v };
+  };
+
+  var edArtDraw = function (a) {
+    if (!a.mask) return;
+    var out = "";
+    a.mask.forEach(function (m, n) {
+      if (n) out += "\n";
+      for (var y = 0; y < m.rows; y += 1) {
+        for (var x = 0; x < m.cols; x += 1) {
+          var v = m.v[y * m.cols + x];
+          if (v < 0.25) { out += " "; continue; }
+          var r = Math.random();
+          if (r < 0.22) out += ART_ANY.charAt(Math.floor(Math.random() * ART_ANY.length));
+          else out += ART_RAMP.charAt(Math.min(9, Math.max(2, Math.round(v * 9 - r * 2))));
+        }
+        out += "\n";
+      }
+    });
+    a.pre.textContent = out;
+  };
+
+  var edArtBuild = function (a) {
+    var cs = window.getComputedStyle(a.head);
+    var room = a.head.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    if (room <= 0) return;
+    var size = room + a.text;
+    if (size === a.size) return;
+    a.size = size;
+    var rows = 9;
+    var masks = [edArtMask(a.text, rows)];
+    var fs = Math.min(12, room / (masks[0].cols * 0.6));
+    if (fs < 5.5 && a.text.indexOf(" ") > 0) {
+      /* too small on one line: split the words into two lines */
+      var words = a.text.split(" ");
+      var best = 1, diff = 1e9;
+      for (var i = 1; i < words.length; i += 1) {
+        var d = Math.abs(words.slice(0, i).join(" ").length - words.slice(i).join(" ").length);
+        if (d < diff) { diff = d; best = i; }
+      }
+      masks = [words.slice(0, best).join(" "), words.slice(best).join(" ")].map(function (t) { return edArtMask(t, rows); });
+      fs = Math.min(12, room / (Math.max(masks[0].cols, masks[1].cols) * 0.6));
+    }
+    a.mask = masks;
+    a.pre.style.fontSize = fs.toFixed(2) + "px";
+    edArtDraw(a);
+  };
+
+  if (edArts.length) {
+    var edArtsAll = function () { edArts.forEach(edArtBuild); };
+    window.addEventListener("resize", edArtsAll);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { edArts.forEach(function (a) { a.size = ""; }); edArtsAll(); });
+    edArtsAll();
+    if (!reduced) window.setInterval(function () {
+      if (document.hidden) return;
+      edArts.forEach(function (a) {
+        var r = a.pre.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < (window.innerHeight || 800)) edArtDraw(a);
+      });
+    }, 120);
+  }
+
 
   if (edWins.length) {
     var edQueued = false;
