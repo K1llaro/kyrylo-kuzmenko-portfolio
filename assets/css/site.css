@@ -3827,36 +3827,58 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
 }
 
 /* ---------- Focused reading ----------
-   A switch beside "sections", shown over the editor. It dims the whole
-   window and lifts the text tiles, the titles and the labels above it. */
-.hud__focus {
+   A switch beside "sections", shown over the editor and over the DAW. It
+   dims the window and leaves the text bright. The switch and the menu
+   share one row, centred on the same line, in the same type. */
+@property --dim { syntax: "<number>"; inherits: true; initial-value: 0.68; }
+
+.hud__tools {
   position: absolute;
-  right: 104px;
+  right: 0;
   top: 50%;
-  display: inline-flex;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  transform: translateY(-50%);
+}
+.hud__tools .hud__menu { position: static; transform: none; line-height: 1; }
+
+.hud__focus {
+  display: none;
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  padding: 0 6px;
-  transform: translateY(-50%);
-  font: 400 11px/1 var(--mono);
-  letter-spacing: 0.02em;
-  color: #b4b4b4;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.35s ease, visibility 0s linear 0.35s, color 0.2s ease;
+  padding: 0;
+  font: inherit;
+  font-family: var(--pixel);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e6e6e6;
+  transition: color 0.2s ease;
 }
-.hud--ed .hud__focus { opacity: 1; visibility: visible; transition: opacity 0.35s ease, color 0.2s ease; }
+.hud--ed .hud__focus,
+.hud--daw .hud__focus { display: inline-flex; }
+.hud--ed .hud__focus {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  color: #b4b4b4;
+}
 .hud__focus:hover { color: #ffffff; }
+.hud__focus-txt { display: block; }
 
 /* a small switch: a track with a knob that slides right when on */
 .hud__focus-ico {
   position: relative;
+  flex: none;
   width: 24px;
   height: 13px;
   border: 1px solid currentColor;
   border-radius: 7px;
-  transition: border-color 0.3s ease, background-color 0.3s ease;
+  transition: background-color 0.3s ease;
 }
 .hud__focus-ico::before {
   content: "";
@@ -3867,11 +3889,15 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   height: 7px;
   border-radius: 50%;
   background: currentColor;
-  transition: transform 0.3s ease, background-color 0.3s ease;
+  transition: transform 0.3s ease;
 }
 .hud__focus[aria-pressed="true"] { color: #ce9178; }
 .hud__focus[aria-pressed="true"] .hud__focus-ico { background: rgba(206, 145, 120, 0.16); }
 .hud__focus[aria-pressed="true"] .hud__focus-ico::before { transform: translateX(11px); }
+
+/* In the DAW the frame's veil gets much darker; the clips stay lit. */
+.rpr { transition: --dim 0.5s ease; }
+html.is-focus .rpr { --dim: 0.2; }
 
 .sec--ed .ed { position: relative; }
 .sec--ed .ed::after {
@@ -3907,7 +3933,7 @@ html.is-focus .ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) 
 html.is-focus .ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) :is(p:not(.meta), .slot) { color: #ececec; }
 
 @media (max-width: 620px) {
-  .hud__focus { right: 78px; font-size: 10px; gap: 6px; }
+  .hud__tools { gap: 16px; }
   .hud__focus-txt { display: none; }
 }
 @media print { .hud__focus { display: none !important; } .sec--ed .ed::after { display: none !important; } }
