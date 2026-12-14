@@ -3981,6 +3981,49 @@ html.is-focus .ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) 
 }
 @media print { .hud__focus { display: none !important; } .sec--ed .ed::after { display: none !important; } }
 
+/* ---------- The photo: a floating video window in the DAW ----------
+   Over the track panels, as the program's video window floats over its
+   window. Elsewhere (phone, print) it is a small picture above the clips. */
+.rpr__video {
+  width: min(240px, 62%);
+  margin: 0 0 16px;
+  background: #111;
+  border: 1px solid #000;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.rpr__vbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  padding: 0 9px;
+  background: #3b3b3b;
+  border-bottom: 1px solid #141414;
+  font: 400 12px/1 var(--ui);
+  color: #dcdcdc;
+}
+.rpr__vbar i { font-style: normal; color: #a9a9a9; }
+.rpr__video img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+@media screen {
+  .rpr.is-live .rpr__video {
+    position: absolute;
+    z-index: 4;
+    left: calc(28 * var(--px));
+    top: calc(24 * var(--px));
+    width: calc(388 * var(--px));
+    margin: 0;
+  }
+  .rpr.is-live .rpr__vbar {
+    height: calc(30 * var(--px));
+    padding: 0 calc(11 * var(--px));
+    font-size: calc(15 * var(--px));
+  }
+}
+@media print {
+  .rpr__video { width: 38mm; box-shadow: none !important; border: 0; }
+  .rpr__vbar { display: none !important; }
+}
+
 /* ---------- Stacked windows: DAW, editor, document ----------
    Each window stays on screen at its last view while the next one slides
    up over it, like switching programs; the one behind shrinks a little
