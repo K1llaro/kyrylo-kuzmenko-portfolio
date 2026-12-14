@@ -3338,6 +3338,24 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
 .ed .ed__view .marks li::before { content: none; display: none; }
 .ed .ed__view :is(.value__no, .talk__no, .slot__plus) { display: none; }
 
+/* Each part sits on its own dark grey tile with a black glow; the line
+   numbers stay in the gutter outside it. */
+.sec--ed { --gxo: var(--gx); }
+.ed .ed__view :is(.value, .marks li, .split__side, .talk) {
+  --gx: 18px;
+  position: relative;
+  margin: 14px 28px 18px calc(var(--gxo) - 14px);
+  padding: 12px 0;
+  border-radius: 8px;
+  background: #2a2a2a;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 10px 34px rgba(0, 0, 0, 0.8), 0 0 18px rgba(0, 0, 0, 0.55);
+}
+.ed .ed__view :is(.value, .marks li, .split__side, .talk) .ln {
+  left: calc(14px - var(--gxo));
+  width: calc(var(--gxo) - var(--lnr, 34px));
+}
+.ed .ed__view .talk .talk__plus { left: calc(14px - var(--fold, 26px)); }
+
 /* Syntax colours. */
 .ed .cl b,
 .ed .cli b { font-weight: 400; }
@@ -3648,6 +3666,9 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   .ed__win svg { width: 34px; padding: 0 10px; }
   .ed__tabs-end { display: none; }
   .ed__tab { padding: 0 8px 0 10px; }
+  .ed .ed__view :is(.value, .marks li, .split__side, .talk) { --gx: 12px; margin: 10px 10px 12px calc(var(--gxo) - 8px); }
+  .ed .ed__view :is(.value, .marks li, .split__side, .talk) .ln { left: calc(8px - var(--gxo)); }
+  .ed .ed__view .talk .talk__plus { left: calc(8px - var(--fold, 26px)); }
 }
 
 /* ---------- Print / PDF archive copy ---------- */
@@ -3810,4 +3831,5 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   .ed .ed__view .talk summary::after { content: none !important; }
   .ed .ed__view .talk__shot img { width: 60% !important; border: 0 !important; }
   .ed .ed__view .slot::before { content: none !important; }
+  .ed .ed__view :is(.value, .marks li, .split__side, .talk) { margin: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; }
 }
