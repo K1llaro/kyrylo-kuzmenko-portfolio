@@ -2399,6 +2399,13 @@ html.menu-open { overflow: hidden; }
     width: 100%;
     will-change: transform;
   }
+  /* moved by the page scroll itself (keyframes written by the script) */
+  .rpr.is-live.rpr--sd .rpr__plist,
+  .rpr.is-live.rpr--sd .rpr__lanes {
+    animation: rpr-sd 1s linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--rpr-sd-a) var(--rpr-sd-b);
+  }
 
   .rpr.is-live .rpr__pn {
     position: relative;

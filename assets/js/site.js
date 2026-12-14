@@ -277,8 +277,10 @@
       var y = scrolled / SLOW;
       y = y < 0 ? 0 : y > rprMax ? rprMax : y;
       var shift = "translate3d(0," + (-y).toFixed(1) + "px,0)";
-      if (rprPlist) rprPlist.style.transform = shift;
-      if (rprLanes) rprLanes.style.transform = shift;
+      if (!rprSdOn) {
+        if (rprPlist) rprPlist.style.transform = shift;
+        if (rprLanes) rprLanes.style.transform = shift;
+      }
       var cap = 82 * rprScale;
       var track = (rprVs ? rprVs.clientHeight : 0) - cap;
       var content = panels.length * TRACK * rprScale;
@@ -328,6 +330,42 @@
       if (!rprTick) rprTick = window.requestAnimationFrame(rprDraw);
     };
 
+    /* Where the browser supports scroll-driven animations, the track list
+       is moved by the browser itself, in step with the page scroll, instead
+       of a script one frame behind (that lag is what made the window feel
+       slow). The script samples the same path it would draw (the list stops
+       while the mixer is folded, then follows the mixer up) into keyframes.
+       Dragging the mixer by hand falls back to the script. */
+    var rprSdOk = !!(window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()"));
+    var rprSdOn = false;
+    var rprSdStyle = null;
+    var rprYOf = function (scrolled) {
+      var h = rprAutoBot(scrolled);
+      var view = rprViewFull + (BOT - h) * rprScale;
+      var max = Math.max(0, panels.length * TRACK * rprScale - view);
+      var y = scrolled / SLOW;
+      return y < 0 ? 0 : y > max ? max : y;
+    };
+    var rprSd = function () {
+      var want = rprSdOk && rprLive && rprAuto;
+      if (want) {
+        var start = rpr.getBoundingClientRect().top + (window.pageYOffset || 0) - rprTop;
+        var N = 48, rule = "@keyframes rpr-sd {";
+        for (var i = 0; i <= N; i += 1) {
+          rule += (i * 100 / N).toFixed(3) + "%{transform:translate3d(0," + (-rprYOf(rprRun * i / N)).toFixed(1) + "px,0)}";
+        }
+        rule += "}";
+        if (!rprSdStyle) { rprSdStyle = document.createElement("style"); document.head.appendChild(rprSdStyle); }
+        rprSdStyle.textContent = rule;
+        rpr.style.setProperty("--rpr-sd-a", start.toFixed(1) + "px");
+        rpr.style.setProperty("--rpr-sd-b", (start + rprRun).toFixed(1) + "px");
+      }
+      if (want !== rprSdOn) {
+        rprSdOn = want;
+        rpr.classList.toggle("rpr--sd", want);
+      }
+    };
+
     var rprMeasure = function () {
       var vw = document.documentElement.clientWidth;
       rprTop = rprBar ? rprBar.offsetHeight : 0;
@@ -354,6 +392,7 @@
         if (panels[rprSel]) panels[rprSel].classList.remove("is-sel");
         rprSel = -1;
       }
+      rprSd();
       rprDraw();
     };
 
@@ -496,6 +535,7 @@
         var want = gripFrom - (event.clientY - gripY) / rprScale;
         want = Math.round(Math.max(BOT_MIN, Math.min(BOT, want)));
         rprAuto = false;
+        rprSd();
         if (want === rprBot) return;
         rprBotApply(want);
         rprDraw();
@@ -516,7 +556,7 @@
         window.addEventListener("pointerup", gripUp);
         window.addEventListener("pointercancel", gripUp);
       });
-      grip.addEventListener("dblclick", function () { if (rprLive) { rprAuto = true; rprDraw(); } });
+      grip.addEventListener("dblclick", function () { if (rprLive) { rprAuto = true; rprSd(); rprDraw(); } });
     }
 
     /* transport, play rate and the mixer (the bottom picture starts at y 629) */
