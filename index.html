@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@300;400;500&family=Cormorant:wght@300&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=361">
+  <link rel="stylesheet" href="./assets/css/site.css?v=362">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -49,6 +49,7 @@
 
   <header class="hud" data-cover="1">
     <img class="hud__logo" src="./assets/img/daw/logo.png" alt="" width="180" height="192" aria-hidden="true">
+    <img class="hud__vs" src="./assets/img/vscode-logo.png?v=1" alt="" width="192" height="191" aria-hidden="true">
     <div class="wrap hud__in">
       <div class="hud__tools">
         <button class="hud__focus" type="button" data-focus aria-pressed="false" title="Focused reading: dim everything but the text">
@@ -254,13 +255,13 @@
           <div class="ed__pane"><span class="ed__pane-head is-open"><i class="ed__chev"></i>Portfolio</span>
             <span class="ed__row ed__row--dir"><i class="ed__chev"></i>assets</span>
             <span class="ed__row ed__row--dir"><i class="ed__chev"></i>cv</span>
-            <span class="ed__row"><i class="fi fi--rpp">&#8801;</i>01-about.rpp</span>
-            <span class="ed__row is-on" data-file="02-learn.ts"><i class="fi fi--ts">TS</i>02-learn.ts</span>
-            <span class="ed__row" data-file="03-voices.ts"><i class="fi fi--ts">TS</i>03-voices.ts</span>
-            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>04-industry.md</span>
-            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>05-community.md</span>
-            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>06-growth.md</span>
-            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>07-next.md</span>
+            <span class="ed__row" data-go="about"><i class="fi fi--rpp">&#8801;</i>01-about.rpp</span>
+            <span class="ed__row is-on" data-file="02-learn.ts" data-go="learn"><i class="fi fi--ts">TS</i>02-learn.ts</span>
+            <span class="ed__row" data-file="03-voices.ts" data-go="voices"><i class="fi fi--ts">TS</i>03-voices.ts</span>
+            <span class="ed__row" data-go="industry"><i class="fi fi--md">M&#8595;</i>04-industry.md</span>
+            <span class="ed__row" data-go="community"><i class="fi fi--md">M&#8595;</i>05-community.md</span>
+            <span class="ed__row" data-go="growth"><i class="fi fi--md">M&#8595;</i>06-growth.md</span>
+            <span class="ed__row" data-go="next"><i class="fi fi--md">M&#8595;</i>07-next.md</span>
             <span class="ed__row"><i class="fi fi--json">{}</i>package.json</span>
             <span class="ed__row"><i class="fi fi--md">M&#8595;</i>README.md</span>
           </div>
@@ -269,8 +270,8 @@
         <div class="ed__main">
           <div class="ed__head" aria-hidden="true">
             <div class="ed__tabs">
-              <span class="ed__tab is-on" data-file="02-learn.ts"><i class="fi fi--ts">TS</i>02-learn.ts<i class="ed__x"></i></span>
-              <span class="ed__tab" data-file="03-voices.ts"><i class="fi fi--ts">TS</i>03-voices.ts<i class="ed__x"></i></span>
+              <span class="ed__tab is-on" data-file="02-learn.ts" data-go="learn"><i class="fi fi--ts">TS</i>02-learn.ts<i class="ed__x"></i></span>
+              <span class="ed__tab" data-file="03-voices.ts" data-go="voices"><i class="fi fi--ts">TS</i>03-voices.ts<i class="ed__x"></i></span>
               <span class="ed__tabs-end"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9"/><path d="M8 3.5v9"/></svg><i class="ed__more">&#183;&#183;&#183;</i></span>
             </div>
             <div class="ed__crumb"><span>portfolio</span><b></b><i class="fi fi--ts">TS</i><span class="ed__cf">02-learn.ts</span><b></b><i class="ed__sym"></i><span class="ed__cs">values</span></div>
@@ -704,6 +705,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=361" defer></script>
+  <script src="./assets/js/site.js?v=362" defer></script>
 </body>
 </html>

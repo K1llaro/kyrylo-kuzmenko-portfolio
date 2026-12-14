@@ -3786,6 +3786,51 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
 
 .hud--ed .hud__code { display: flex; }
 
+/* The editor's icon sits where the DAW's icon sits over the DAW. */
+.hud__vs { display: none; }
+.hud--ed .hud__vs {
+  position: absolute;
+  top: calc(48px + 0.075em);
+  left: calc(var(--word-h) + 1px - 0.795em);
+  display: block;
+  width: auto;
+  height: 0.72em;
+  font-size: calc(var(--word-h) * 0.92);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+/* ---- The editor's buttons: a light under the pointer, a flash on a click ---- */
+.ed__menu > span, .ed__cmd, .ed__win > svg, .ed__act-ico, .ed__more, .ed__pane-head,
+.ed__row, .ed__x, .ed__tab, .ed__tabs-end > svg, .ed__status > span:not(.ed__gap) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ed__win > svg, .ed__act-ico, .ed__more, .ed__x, .ed__tabs-end > svg, .ed__status > span, .ed__cmd, .ed__menu > span, .ed__pane-head {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.ed__more, .ed__tabs-end > svg, .ed__x { border-radius: 4px; }
+.ed__tabs-end > svg { box-sizing: content-box; padding: 2px; margin: -2px; }
+.ed [data-go] { cursor: pointer; }
+@media (hover: hover) {
+  .ed__menu > span:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
+  .ed__cmd:hover { border-color: #4a4a4a; background: #2a2a2a; color: #cccccc; }
+  .ed__win > svg:hover { background: rgba(255, 255, 255, 0.1); }
+  .ed__win > svg:last-child:hover { background: #e81123; color: #ffffff; }
+  .ed__act-ico:hover { color: #e7e7e7; }
+  .ed__more:hover, .ed__tabs-end > svg:hover, .ed__x:hover { background: rgba(255, 255, 255, 0.12); }
+  .ed__pane-head:hover { color: #ffffff; }
+  .ed__row:not(.is-on):hover { background: #2a2d2e; }
+  .ed__tab:not(.is-on):hover { background: rgba(255, 255, 255, 0.05); color: #cccccc; }
+  .ed__status > span:not(.ed__gap):hover { background: rgba(255, 255, 255, 0.12); }
+  .ed__status > .ed__remote:hover { background: #1f8ad2; }
+}
+html .ed .is-flash { transition: none; background-color: rgba(255, 255, 255, 0.26); color: #ffffff; }
+html .ed .ed__row.is-flash,
+html .ed .ed__tab.is-flash { background-color: #04395e; box-shadow: inset 0 0 0 1px #007fd4; }
+html .ed .ed__win > svg:last-child.is-flash { background-color: #f1707a; }
+html .ed .ed__status > .ed__remote.is-flash { background-color: #3aa0e8; }
+
 
 @media (max-width: 1200px) {
   .sec--ed { --sw: 0px; }
@@ -4226,7 +4271,7 @@ html.is-focus .ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) 
 
   /* Intro window: the frame stays on screen, the text goes to paper. */
   .rpr { background: none !important; }
-  .rpr__top, .rpr__bot, .rpr__panels, .rpr__vs, .rpr__hl, .rpr__lbl, .hud__logo { display: none !important; }
+  .rpr__top, .rpr__bot, .rpr__panels, .rpr__vs, .rpr__hl, .rpr__lbl, .hud__logo, .hud__vs { display: none !important; }
   .rpr__arr { padding: 0 !important; background: none !important; }
   .rpr__lanes { display: block !important; }
   .rpr__clip { margin: 0 0 8px; }

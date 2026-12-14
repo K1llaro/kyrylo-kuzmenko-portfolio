@@ -1283,7 +1283,7 @@
     var ASCII_RAMP = " .:-=+*%#@";
     var ASCII_ANY = "#%@&$*+=-:/\\|()[]{}<>?!01";
     var hudAsciiSize = "";
-    var hudAsciiBuild = function () {
+    var hudAsciiBuild = function (quiet) {
       if (!hudCode || !hudAsciiWord) return;
       /* hidden bars have no size yet: build when the editor look shows */
       if (!hudCode.clientWidth) { hudAsciiSize = ""; return; }
@@ -1318,7 +1318,7 @@
       var room = hudCode.clientWidth * 0.92;
       if (wide > room) fs *= room / wide;
       hudAsciiPre.style.fontSize = fs.toFixed(2) + "px";
-      hudAsciiDraw(true);
+      if (!quiet) hudAsciiDraw(true);
     };
     var hudAsciiDraw = function (all) {
       if (!hudAsciiMask || !hudAsciiPre) return;
@@ -1388,10 +1388,15 @@
       var fromWord = hudAsciiWord;
       if (hudMorph) { window.cancelAnimationFrame(hudMorph.frame); hudMorph = null; }
       hudAsciiWord = word;
-      hudAsciiBuild();
+      /* build the new word quietly: drawing it here would flash it for a
+         frame before the wave starts */
+      hudAsciiBuild(true);
       var to = hudAsciiMask;
       var shown = hudEl && hudEl.classList.contains("hud--ed") && hudCode.clientWidth;
-      if (reduced || !shown || !from || !to || !fromWord || from.rows !== to.rows || !hudAsciiPre) return;
+      if (reduced || !shown || !from || !to || !fromWord || from.rows !== to.rows || !hudAsciiPre) {
+        hudAsciiDraw(true);
+        return;
+      }
       var cols = Math.max(from.cols, to.cols);
       var jit = [];
       for (var y = 0; y < to.rows; y += 1) jit.push((Math.random() - 0.5) * 6 + (y - to.rows / 2) * 0.9);
@@ -1408,11 +1413,12 @@
         aOff: Math.floor((cols - from.cols) / 2), bOff: Math.floor((cols - to.cols) / 2),
         start: performance.now(), frame: 0
       };
-      hudMorph.frame = window.requestAnimationFrame(hudMorphDraw);
+      /* the first frame still shows the old word, drawn now, not next frame */
+      hudMorphDraw(hudMorph.start);
     };
     if (hudCode) {
       window.addEventListener("resize", function () { if (!hudMorph) hudAsciiBuild(); });
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { hudAsciiBuild(); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!hudMorph) hudAsciiBuild(); });
       if (!reduced) window.setInterval(function () {
         if (!hudEl || !hudEl.classList.contains("hud--ed") || document.hidden || hudMorph) return;
         if (hudAsciiSize !== hudCode.clientWidth + "x" + hudCode.clientHeight + hudAsciiWord) hudAsciiBuild();
@@ -2102,6 +2108,12 @@
     return top + off;
   };
 
+  var stackGo = function (target, id) {
+    var margin = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
+    window.scrollTo({ top: Math.max(0, stackY(target) - margin), behavior: reduced ? "auto" : "smooth" });
+    if (window.history && history.pushState) history.pushState(null, "", "#" + id);
+  };
+
   document.addEventListener("click", function (event) {
     var link = event.target.closest && event.target.closest('a[href^="#"]');
     if (!link || link.classList.contains("skip") || event.defaultPrevented) return;
@@ -2111,9 +2123,7 @@
     var stack = $(".stack");
     if (!target || !stack || !stack.contains(target)) return;
     event.preventDefault();
-    var margin = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
-    window.scrollTo({ top: Math.max(0, stackY(target) - margin), behavior: reduced ? "auto" : "smooth" });
-    if (window.history && history.pushState) history.pushState(null, "", "#" + id);
+    stackGo(target, id);
   });
 
   var skipLink = $(".skip");
@@ -2369,6 +2379,29 @@
       window.requestAnimationFrame(function () { edFileQueued = false; edFileNow(); });
     }, { passive: true });
     edFileNow();
+
+    /* The editor's buttons answer like the DAW's: they light under the
+       pointer and flash for a moment on a click, and do nothing else. A
+       file in the explorer or a tab opens its section of the page. */
+    var ED_HIT = ".ed__menu > span, .ed__cmd, .ed__win > svg, .ed__act-ico, .ed__more, .ed__pane-head, " +
+      ".ed__row, .ed__x, .ed__tab, .ed__tabs-end > svg, .ed__status > span:not(.ed__gap)";
+    edWin.addEventListener("click", function (event) {
+      var el = event.target.closest && event.target.closest(ED_HIT);
+      if (!el || !edWin.contains(el)) return;
+      el.classList.remove("is-flash");
+      void el.offsetWidth;
+      el.classList.add("is-flash");
+      window.clearTimeout(el.edFlash);
+      el.edFlash = window.setTimeout(function () { el.classList.remove("is-flash"); }, 160);
+      var go = el.getAttribute("data-go");
+      var target = go ? document.getElementById(go) : null;
+      /* the about file opens the DAW window itself, as the skip link does */
+      var daw = go === "about" ? $("#about .rpr") : null;
+      if (daw) {
+        window.scrollTo({ top: Math.max(0, stackY(daw)), behavior: reduced ? "auto" : "smooth" });
+        if (window.history && history.pushState) history.pushState(null, "", "#about");
+      } else if (target) stackGo(target, go);
+    });
   }
 
   /* The section titles in ASCII art, built like the word in the bar. */
