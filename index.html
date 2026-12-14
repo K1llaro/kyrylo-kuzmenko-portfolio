@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@300;400;500&family=Cormorant:wght@300&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=336">
+  <link rel="stylesheet" href="./assets/css/site.css?v=337">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -220,6 +220,11 @@
     <!-- ================= 02 / LEARN MORE ================= -->
     <section class="sec sec--ed" id="learn" aria-labelledby="learn-title">
       <div class="ed" data-reveal>
+        <div class="ed__title" aria-hidden="true">
+          <span class="ed__menu"><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Run</span><span>Terminal</span><span>Help</span></span>
+          <span class="ed__cmd"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg>portfolio</span>
+          <span class="ed__win"><svg viewBox="0 0 16 16"><path d="M3 8h10"/></svg><svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9"/></svg><svg viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></span>
+        </div>
         <div class="ed__act" aria-hidden="true">
           <span class="ed__act-ico is-on"><svg viewBox="0 0 24 24"><path d="M8 3h7l4 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 3v4h4"/></svg></span>
           <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></span>
@@ -231,17 +236,37 @@
           <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 18a5 5 0 0 1 9 0"/></svg></span>
           <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>
         </div>
-        <div class="ed__tabs" aria-hidden="true">
-          <span class="ed__tab"><i class="ed__ts">TS</i><span>02-learn.ts</span><i class="ed__dot"></i></span>
-          <span class="ed__win"><i></i><i></i><i></i></span>
+        <div class="ed__side" aria-hidden="true">
+          <div class="ed__side-head"><span>Explorer</span><i class="ed__more">&#183;&#183;&#183;</i></div>
+          <div class="ed__pane"><span class="ed__pane-head is-open"><i class="ed__chev"></i>Portfolio</span>
+            <span class="ed__row ed__row--dir"><i class="ed__chev"></i>assets</span>
+            <span class="ed__row ed__row--dir"><i class="ed__chev"></i>cv</span>
+            <span class="ed__row"><i class="fi fi--rpp">&#8801;</i>01-about.rpp</span>
+            <span class="ed__row is-on"><i class="fi fi--ts">TS</i>02-learn.ts</span>
+            <span class="ed__row"><i class="fi fi--ts">TS</i>03-voices.ts</span>
+            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>04-industry.md</span>
+            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>05-community.md</span>
+            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>06-growth.md</span>
+            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>07-next.md</span>
+            <span class="ed__row"><i class="fi fi--json">{}</i>package.json</span>
+            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>README.md</span>
+          </div>
+          <div class="ed__pane ed__pane--end"><span class="ed__pane-head"><i class="ed__chev"></i>Outline</span><span class="ed__pane-head"><i class="ed__chev"></i>Timeline</span></div>
         </div>
-        <div class="ed__crumb" aria-hidden="true"><i class="ed__ts ed__ts--sm">TS</i><span>portfolio</span><b>›</b><span>02-learn.ts</span></div>
+        <div class="ed__tabs" aria-hidden="true">
+          <span class="ed__tab is-on"><i class="fi fi--ts">TS</i>02-learn.ts<i class="ed__x"></i></span>
+          <span class="ed__tab"><i class="fi fi--ts">TS</i>03-voices.ts</span>
+          <span class="ed__tabs-end"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9"/><path d="M8 3.5v9"/></svg><i class="ed__more">&#183;&#183;&#183;</i></span>
+        </div>
+        <div class="ed__crumb" aria-hidden="true"><span>portfolio</span><b></b><i class="fi fi--ts">TS</i><span>02-learn.ts</span><b></b><i class="ed__sym"></i><span>values</span></div>
         <div class="ed__view">
             <header class="sec__head">
               <h2 class="sec__title" id="learn-title">What I <em>stand for</em>.</h2>
             </header>
+            <span class="cl" aria-hidden="true"></span>
 
         <div class="values" data-reveal>
+          <span class="cl i0" aria-hidden="true"><b class="k">export</b> <b class="k">const</b> <b class="v">values</b> = <b class="b1">{</b></span>
           <article class="value">
             <span class="value__no" aria-hidden="true">01</span>
             <h3>Creativity</h3>
@@ -250,6 +275,7 @@
             <p class="txt">I always come up with a unique approach.</p>
             <p class="meta">toward my goals</p>
             <p class="txt">I would like to bring my creativity into my actual work.</p>
+            <span class="cl i1" aria-hidden="true"><b class="b2">]</b>,</span>
           </article>
 
           <article class="value">
@@ -260,6 +286,7 @@
             <p class="txt">My ambitions keep me motivated to continue what I am doing.</p>
             <p class="meta">toward my goals</p>
             <p class="txt">I have ambitions that I want to achieve, and they push me to become smarter, more skilful and more experienced.</p>
+            <span class="cl i1" aria-hidden="true"><b class="b2">]</b>,</span>
           </article>
 
           <article class="value">
@@ -270,12 +297,16 @@
             <p class="txt">I tie innovation closely with creativity, which lets me look at problems from another angle.</p>
             <p class="meta">toward my goals</p>
             <p class="txt">This helps me find a better approach that has not been used yet.</p>
+            <span class="cl i1" aria-hidden="true"><b class="b2">]</b>,</span>
           </article>
+          <span class="cl i0" aria-hidden="true"><b class="b1">}</b>;</span>
         </div>
 
         <div class="split" data-reveal>
           <div class="split__text">
+            <span class="cl" aria-hidden="true"></span>
             <p class="meta">key strengths</p>
+            <span class="cl i0" aria-hidden="true"><b class="k">export</b> <b class="k">const</b> <b class="v">strengths</b> = <b class="b1">{</b></span>
             <ul class="marks">
               <li>
                 <h4>Critical and analytical thinking</h4>
@@ -290,8 +321,10 @@
                 <p>I enjoy solving problems, especially when I tie this to my creative and innovative approach. I never give up on a problem and try to solve it, even if I need to spend my free time on it.</p>
               </li>
             </ul>
+            <span class="cl i0" aria-hidden="true"><b class="b1">}</b>;</span>
           </div>
           <div class="split__side">
+            <span class="cl" aria-hidden="true"></span>
             <p class="meta">evidence</p>
             <div class="slot" data-slot="A project, a moment or a result that shows these values">
               <span class="slot__plus" aria-hidden="true">＋</span>
@@ -300,11 +333,18 @@
           </div>
         </div>
           </div>
-          <div class="ed__map" aria-hidden="true"><i class="ed__thumb"></i></div>
+          <div class="ed__map" aria-hidden="true"><canvas class="ed__mm"></canvas><i class="ed__slider"></i><i class="ed__thumb"></i></div>
           <div class="ed__status" aria-hidden="true">
-            <span>main*</span>
-            <span>Ln 1, Col 1</span>
-            <span>TypeScript · UTF-8</span>
+            <span class="ed__remote"><svg viewBox="0 0 16 16"><path d="M2.5 6.5L5.5 9.5 2.5 12.5M13.5 3.5L10.5 6.5 13.5 9.5"/></svg></span>
+            <span><svg viewBox="0 0 16 16"><circle cx="5" cy="3.5" r="1.6"/><circle cx="5" cy="12.5" r="1.6"/><circle cx="11.5" cy="5" r="1.6"/><path d="M5 5.1v5.8M11.5 6.6c0 3-6.5 2.2-6.5 4.3"/></svg>main*</span>
+            <span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M6 6l4 4M10 6l-4 4"/></svg>0 <svg viewBox="0 0 16 16"><path d="M8 2.5L14 13H2z"/><path d="M8 6.5v3M8 11v.5"/></svg>0</span>
+            <span class="ed__gap"></span>
+            <span class="ed__ln">Ln 1, Col 1</span>
+            <span class="ed__opt">Spaces: 4</span>
+            <span class="ed__opt">UTF-8</span>
+            <span class="ed__opt">LF</span>
+            <span class="ed__opt">{ } TypeScript</span>
+            <span><svg viewBox="0 0 16 16"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1H3zM6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg></span>
           </div>
         </div>
     </section>
@@ -312,6 +352,11 @@
     <!-- ================= 03 / WHAT I LEARNED FROM OTHERS ================= -->
     <section class="sec sec--ed" id="voices" aria-labelledby="voices-title">
       <div class="ed" data-reveal>
+        <div class="ed__title" aria-hidden="true">
+          <span class="ed__menu"><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Run</span><span>Terminal</span><span>Help</span></span>
+          <span class="ed__cmd"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg>portfolio</span>
+          <span class="ed__win"><svg viewBox="0 0 16 16"><path d="M3 8h10"/></svg><svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9"/></svg><svg viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></span>
+        </div>
         <div class="ed__act" aria-hidden="true">
           <span class="ed__act-ico is-on"><svg viewBox="0 0 24 24"><path d="M8 3h7l4 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 3v4h4"/></svg></span>
           <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></span>
@@ -323,99 +368,143 @@
           <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 18a5 5 0 0 1 9 0"/></svg></span>
           <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>
         </div>
-        <div class="ed__tabs" aria-hidden="true">
-          <span class="ed__tab"><i class="ed__ts">TS</i><span>03-voices.ts</span><i class="ed__dot"></i></span>
-          <span class="ed__win"><i></i><i></i><i></i></span>
+        <div class="ed__side" aria-hidden="true">
+          <div class="ed__side-head"><span>Explorer</span><i class="ed__more">&#183;&#183;&#183;</i></div>
+          <div class="ed__pane"><span class="ed__pane-head is-open"><i class="ed__chev"></i>Portfolio</span>
+            <span class="ed__row ed__row--dir"><i class="ed__chev"></i>assets</span>
+            <span class="ed__row ed__row--dir"><i class="ed__chev"></i>cv</span>
+            <span class="ed__row"><i class="fi fi--rpp">&#8801;</i>01-about.rpp</span>
+            <span class="ed__row"><i class="fi fi--ts">TS</i>02-learn.ts</span>
+            <span class="ed__row is-on"><i class="fi fi--ts">TS</i>03-voices.ts</span>
+            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>04-industry.md</span>
+            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>05-community.md</span>
+            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>06-growth.md</span>
+            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>07-next.md</span>
+            <span class="ed__row"><i class="fi fi--json">{}</i>package.json</span>
+            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>README.md</span>
+          </div>
+          <div class="ed__pane ed__pane--end"><span class="ed__pane-head"><i class="ed__chev"></i>Outline</span><span class="ed__pane-head"><i class="ed__chev"></i>Timeline</span></div>
         </div>
-        <div class="ed__crumb" aria-hidden="true"><i class="ed__ts ed__ts--sm">TS</i><span>portfolio</span><b>›</b><span>03-voices.ts</span></div>
+        <div class="ed__tabs" aria-hidden="true">
+          <span class="ed__tab"><i class="fi fi--ts">TS</i>02-learn.ts</span>
+          <span class="ed__tab is-on"><i class="fi fi--ts">TS</i>03-voices.ts<i class="ed__x"></i></span>
+          <span class="ed__tabs-end"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9"/><path d="M8 3.5v9"/></svg><i class="ed__more">&#183;&#183;&#183;</i></span>
+        </div>
+        <div class="ed__crumb" aria-hidden="true"><span>portfolio</span><b></b><i class="fi fi--ts">TS</i><span>03-voices.ts</span><b></b><i class="ed__sym"></i><span>talks</span></div>
         <div class="ed__view">
             <header class="sec__head">
               <h2 class="sec__title" id="voices-title">Notes from <em>the room</em>.</h2>
             </header>
+            <span class="cl" aria-hidden="true"></span>
 
             <div class="talks">
+          <span class="cl i0" aria-hidden="true"><b class="k">export</b> <b class="k">const</b> <b class="v">talks</b> = <b class="b1">[</b></span>
           <details class="talk" data-reveal open>
             <summary>
               <span class="talk__no">01</span>
-              <span class="talk__head"><span class="meta">guest speaker · 3 November 2026</span><span class="talk__title">John Hill, VP of Story at Whop</span></span>
+              <span class="cli" aria-hidden="true"><b class="b2">{</b> <b class="p">speaker</b>: </span><span class="talk__head"><span class="meta">guest speaker · 3 November 2026</span><span class="talk__title">John Hill, VP of Story at Whop</span></span>
               <span class="talk__plus" aria-hidden="true"></span>
             </summary>
             <div class="talk__body">
               <div class="fields">
+                <span class="cl i2" aria-hidden="true"><b class="p">notes</b>: <b class="b3">[</b></span>
                 <div><p class="meta">key message</p><p>Networking is very important for business and opportunities. John showed us how to use LinkedIn to find actual connections which can help with establishing businesses or work, with advice, or even financial funding. He also made it clear that the first step is not to collect contacts, but to build real relationships with people who can give advice, share experience or open a door later.</p></div>
                 <div><p class="meta">what surprised me</p><p>It was an incredible experience: towards the end, he gave us an opportunity to pitch our projects and show them to him. I did not expect that he would take time to listen to every project. It made the visit feel like a real conversation, not a lecture.</p></div>
                 <div><p class="meta">what challenged me</p><p>Presenting my projects to him at the end of the visit. I had to explain the idea quickly and clearly, without hiding behind slides.</p></div>
                 <div><p class="meta">how it shapes my next steps</p><p>I gained a lot of experience in networking during that visit and became better at presenting my projects. I also saw how much a short, clear pitch helps. I want to practise that before the next event.</p></div>
+                <span class="cl i2" aria-hidden="true"><b class="b3">]</b>,</span>
               </div>
+              <span class="cl i2" aria-hidden="true"><b class="p">photo</b>: <b class="s">"assets/img/john-hill.jpg"</b>,</span>
               <figure class="talk__shot">
                 <img src="assets/img/john-hill.jpg" alt="The class with John Hill at the University of Limerick" width="1600" height="607" loading="lazy">
               </figure>
+              <span class="cl i1" aria-hidden="true"><b class="b2">}</b>,</span>
             </div>
           </details>
 
           <details class="talk" data-reveal>
             <summary>
               <span class="talk__no">02</span>
-              <span class="talk__head"><span class="meta">guest speaker</span><span class="talk__title">Brian Flynn, founder of Shannonside Capital</span></span>
+              <span class="cli" aria-hidden="true"><b class="b2">{</b> <b class="p">speaker</b>: </span><span class="talk__head"><span class="meta">guest speaker</span><span class="talk__title">Brian Flynn, founder of Shannonside Capital</span></span>
               <span class="talk__plus" aria-hidden="true"></span>
             </summary>
             <div class="talk__body talk__body--side">
               <div class="fields">
+                <span class="cl i2" aria-hidden="true"><b class="p">notes</b>: <b class="b3">[</b></span>
                 <div><p class="meta">key message</p><p>He talked about sustainable competitive advantage and used the online pet shop Zooplus as a case study. Most companies cannot stay ahead for long, unless something stops new competitors from entering the market.</p></div>
                 <div><p class="meta">what surprised me</p><p>Zooplus grew to more than one billion euro in sales but earned almost no profit. I did not expect this. Growth is expensive.</p></div>
                 <div><p class="meta">what challenged me</p><p>I often think that a good idea and modern tools are enough to start a business. He showed me that ideas are copied quickly, so I must also ask what stops others from doing the same.</p></div>
                 <div><p class="meta">how it shapes my next steps</p><p>Before I start a business, I will check which barrier to entry I can build.</p></div>
+                <span class="cl i2" aria-hidden="true"><b class="b3">]</b>,</span>
               </div>
+              <span class="cl i2" aria-hidden="true"><b class="p">photo</b>: <b class="s">"assets/img/brian-flynn.jpg"</b>,</span>
               <figure class="talk__shot">
                 <img src="assets/img/brian-flynn.jpg" alt="Brian Flynn presenting the Zooplus case study to the ISE class" width="1600" height="1200" loading="lazy">
               </figure>
+              <span class="cl i1" aria-hidden="true"><b class="b2">}</b>,</span>
             </div>
           </details>
 
           <details class="talk" data-reveal>
             <summary>
               <span class="talk__no">03</span>
-              <span class="talk__head"><span class="meta">guest speaker · 18 November 2026</span><span class="talk__title">Dr. George Dierberger, “How to do Everything right and still fail”</span></span>
+              <span class="cli" aria-hidden="true"><b class="b2">{</b> <b class="p">speaker</b>: </span><span class="talk__head"><span class="meta">guest speaker · 18 November 2026</span><span class="talk__title">Dr. George Dierberger, “How to do Everything right and still fail”</span></span>
               <span class="talk__plus" aria-hidden="true"></span>
             </summary>
             <div class="talk__body talk__body--side">
               <div class="fields">
+                <span class="cl i2" aria-hidden="true"><b class="p">notes</b>: <b class="b3">[</b></span>
                 <div><p class="meta">key message</p><p>Dr. Dierberger told a story about a team that made baseball gloves with a sticky element. They faced a problem while making them, and in the end they were outplayed. His message was that you can do everything right and still fail.</p></div>
                 <div><p class="meta">what surprised me</p><p>I did not expect a team that worked carefully to lose anyway. I thought careful work was the safest way to win.</p></div>
                 <div><p class="meta">what challenged me</p><p>I build my projects carefully, with tests and notes, but nobody has used revISE yet. His story made me ask if good work is enough.</p></div>
                 <div><p class="meta">how it shapes my next steps</p><p>I will ask my classmates to try revISE and tell me what is missing, not only keep improving the code.</p></div>
+                <span class="cl i2" aria-hidden="true"><b class="b3">]</b>,</span>
               </div>
+              <span class="cl i2" aria-hidden="true"><b class="p">photo</b>: <b class="s">"assets/img/george-dierberger.jpg"</b>,</span>
               <figure class="talk__shot">
                 <img src="assets/img/george-dierberger.jpg" alt="Dr. George Dierberger presenting “How to do Everything right and still fail” to the class" width="1600" height="1200" loading="lazy">
               </figure>
+              <span class="cl i1" aria-hidden="true"><b class="b2">}</b>,</span>
             </div>
           </details>
 
           <details class="talk" data-reveal>
             <summary>
               <span class="talk__no">04</span>
-              <span class="talk__head"><span class="meta">professional engagement · November 2026</span><span class="talk__title">Michelle G., LinkedIn training for ISE students</span></span>
+              <span class="cli" aria-hidden="true"><b class="b2">{</b> <b class="p">speaker</b>: </span><span class="talk__head"><span class="meta">professional engagement · November 2026</span><span class="talk__title">Michelle G., LinkedIn training for ISE students</span></span>
               <span class="talk__plus" aria-hidden="true"></span>
             </summary>
             <div class="talk__body talk__body--side">
               <div class="fields">
+                <span class="cl i2" aria-hidden="true"><b class="p">notes</b>: <b class="b3">[</b></span>
                 <div><p class="meta">key message</p><p>Michelle talked about LinkedIn and how to build a profile that looks real, not perfect. She did not tell us to sell ourselves. People check your profile before they meet you, so it should show your course and what interests you.</p></div>
                 <div><p class="meta">what surprised me</p><p>I did not know your likes and comments are public. That made me think about what I post. She also said a blank connection request is a bad idea. A short message works better.</p></div>
                 <div><p class="meta">what challenged me</p><p>Writing about myself. I did not want to sound like I know everything. She said to skip words like "future CEO", so I wrote what I actually do.</p></div>
                 <div><p class="meta">what it taught me</p><p>That I do not need to pretend to be an expert. My profile should show what I am learning, not what I want to be in ten years. That made it feel easier.</p></div>
+                <span class="cl i2" aria-hidden="true"><b class="b3">]</b>,</span>
               </div>
+              <span class="cl i2" aria-hidden="true"><b class="p">photo</b>: <b class="s">"assets/img/michelle-g.jpg"</b>,</span>
               <figure class="talk__shot">
                 <img src="assets/img/michelle-g.jpg" alt="Michelle G. presenting the LinkedIn training to the ISE class" width="1600" height="1200" loading="lazy">
               </figure>
+              <span class="cl i1" aria-hidden="true"><b class="b2">}</b>,</span>
             </div>
           </details>
+          <span class="cl i0" aria-hidden="true"><b class="b1">]</b>;</span>
         </div>
           </div>
-          <div class="ed__map" aria-hidden="true"><i class="ed__thumb"></i></div>
+          <div class="ed__map" aria-hidden="true"><canvas class="ed__mm"></canvas><i class="ed__slider"></i><i class="ed__thumb"></i></div>
           <div class="ed__status" aria-hidden="true">
-            <span>main*</span>
-            <span>Ln 1, Col 1</span>
-            <span>TypeScript · UTF-8</span>
+            <span class="ed__remote"><svg viewBox="0 0 16 16"><path d="M2.5 6.5L5.5 9.5 2.5 12.5M13.5 3.5L10.5 6.5 13.5 9.5"/></svg></span>
+            <span><svg viewBox="0 0 16 16"><circle cx="5" cy="3.5" r="1.6"/><circle cx="5" cy="12.5" r="1.6"/><circle cx="11.5" cy="5" r="1.6"/><path d="M5 5.1v5.8M11.5 6.6c0 3-6.5 2.2-6.5 4.3"/></svg>main*</span>
+            <span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M6 6l4 4M10 6l-4 4"/></svg>0 <svg viewBox="0 0 16 16"><path d="M8 2.5L14 13H2z"/><path d="M8 6.5v3M8 11v.5"/></svg>0</span>
+            <span class="ed__gap"></span>
+            <span class="ed__ln">Ln 1, Col 1</span>
+            <span class="ed__opt">Spaces: 4</span>
+            <span class="ed__opt">UTF-8</span>
+            <span class="ed__opt">LF</span>
+            <span class="ed__opt">{ } TypeScript</span>
+            <span><svg viewBox="0 0 16 16"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1H3zM6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg></span>
           </div>
         </div>
     </section>
@@ -638,6 +727,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=336" defer></script>
+  <script src="./assets/js/site.js?v=337" defer></script>
 </body>
 </html>

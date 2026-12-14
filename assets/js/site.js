@@ -2016,4 +2016,149 @@
     }
   });
 
+  /* ---------------- editor sections: line numbers and minimap ---------------- */
+  /* Every line of the two files gets its number, in source order, so a
+     folded talk skips its numbers as folding does in the editor. The
+     minimap draws each line as thin bars in its syntax colour, and the
+     slider and scrollbar follow the part of the file on screen. */
+  var ED_LINE = ".cl, .sec__title, .value h3, .value p, .split .meta, .marks h4, .marks p, .slot, .talk summary, .fields p, .talk__shot";
+  var edWins = [];
+
+  $$(".ed").forEach(function (ed) {
+    var view = $(".ed__view", ed);
+    if (!view) return;
+    var lines = $$(ED_LINE, view);
+    lines.forEach(function (el, i) {
+      var ln = document.createElement("i");
+      ln.className = "ln";
+      ln.setAttribute("aria-hidden", "true");
+      ln.setAttribute("data-n", String(i + 1));
+      el.insertBefore(ln, el.firstChild);
+    });
+
+    var status = $(".ed__ln", ed);
+    if (status) {
+      view.addEventListener("mouseover", function (event) {
+        var ln = null;
+        for (var el = event.target; el && el !== view; el = el.parentNode) {
+          if (el.firstChild && el.firstChild.className === "ln") { ln = el.firstChild; break; }
+        }
+        if (ln) status.textContent = "Ln " + ln.getAttribute("data-n") + ", Col 1";
+      });
+    }
+
+    var map = $(".ed__map", ed);
+    var canvas = map && $(".ed__mm", map);
+    if (canvas && canvas.getContext) {
+      edWins.push({ ed: ed, view: view, lines: lines, map: map, canvas: canvas,
+                    slider: $(".ed__slider", map), thumb: $(".ed__thumb", map), scale: 0.12 });
+    }
+  });
+
+  var edColour = function (el) {
+    if (el.classList.contains("cl")) return el.textContent.indexOf("export") === 0 ? "#569cd6" : "#d4d4d4";
+    if (el.classList.contains("talk__shot")) return "#3a3a3a";
+    if (el.classList.contains("meta") || el.classList.contains("slot") || el.classList.contains("sec__title")) return "#6a9955";
+    if (el.tagName === "H3" || el.tagName === "H4") return "#9cdcfe";
+    return "#ce9178";
+  };
+
+  var edDraw = function (w) {
+    if (!w.map.offsetWidth) return;
+    var top = w.view.getBoundingClientRect().top;
+    var viewH = w.view.offsetHeight || 1;
+    var mapH = w.map.clientHeight || 1;
+    var cs = window.getComputedStyle(w.view);
+    var rowH = parseFloat(cs.lineHeight) || 25;
+    var chW = rowH / 1.75 * 0.6;
+    /* three pixels for each row of text, less if the file is long */
+    w.scale = Math.min(3 / rowH, mapH / viewH);
+    var dpr = window.devicePixelRatio || 1;
+    var W = 90, H = Math.max(1, Math.ceil(viewH * w.scale));
+    w.canvas.width = W * dpr;
+    w.canvas.height = H * dpr;
+    w.canvas.style.height = H + "px";
+    var g = w.canvas.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    var row = Math.max(1, rowH * w.scale * 0.66);
+    w.lines.forEach(function (el) {
+      if (!el.offsetParent) return;
+      var r = el.getBoundingClientRect();
+      var y = (r.top - top) * w.scale;
+      var ls = window.getComputedStyle(el);
+      var padL = parseFloat(ls.paddingLeft) || 0;
+      var gx = parseFloat(window.getComputedStyle(w.view.parentNode).getPropertyValue("--gx")) || 74;
+      var x = 3 + Math.max(0, padL - gx) / chW;
+      g.fillStyle = edColour(el);
+      if (el.classList.contains("talk__shot")) {
+        g.globalAlpha = 0.9;
+        g.fillRect(x, y + 2, Math.min(56, W - x - 4), Math.max(2, (r.height - 14) * w.scale));
+        g.globalAlpha = 1;
+        return;
+      }
+      var chars = el.textContent.length + (el.classList.contains("cl") ? 0 : 3);
+      var per = Math.max(10, Math.floor((r.width - padL - (parseFloat(ls.paddingRight) || 0)) / chW));
+      var rows = Math.max(1, Math.round(r.height / rowH));
+      g.globalAlpha = 0.75;
+      for (var k = 0; k < rows && chars > 0; k += 1) {
+        var n = Math.min(chars, per);
+        g.fillRect(x, y + k * rowH * w.scale, Math.min(n * 0.8, W - x - 2), row);
+        chars -= n;
+      }
+      g.globalAlpha = 1;
+    });
+    edPlace(w);
+  };
+
+  var edPlace = function (w) {
+    if (!w.map.offsetWidth) return;
+    var r = w.view.getBoundingClientRect();
+    var hud = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue("--hud-h")) || 0;
+    var winH = (window.innerHeight || 800) - hud;
+    var from = Math.max(0, hud - r.top);
+    var to = Math.min(r.height, hud - r.top + winH);
+    var vis = Math.max(0, to - from);
+    var mapH = w.map.clientHeight || 1;
+    if (w.slider) {
+      w.slider.style.transform = "translateY(" + (from * w.scale).toFixed(1) + "px)";
+      w.slider.style.height = (vis * w.scale).toFixed(1) + "px";
+    }
+    if (w.thumb) {
+      w.thumb.style.transform = "translateY(" + (from / r.height * mapH).toFixed(1) + "px)";
+      w.thumb.style.height = Math.max(20, vis / r.height * mapH).toFixed(1) + "px";
+    }
+  };
+
+  if (edWins.length) {
+    var edQueued = false;
+    var edDrawAll = function () {
+      edQueued = false;
+      edWins.forEach(edDraw);
+    };
+    var edLater = function () {
+      if (!edQueued) { edQueued = true; window.requestAnimationFrame(edDrawAll); }
+    };
+    var edPlaceQueued = false;
+    window.addEventListener("scroll", function () {
+      if (edPlaceQueued) return;
+      edPlaceQueued = true;
+      window.requestAnimationFrame(function () {
+        edPlaceQueued = false;
+        edWins.forEach(function (w) {
+          var r = w.ed.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < (window.innerHeight || 800)) edPlace(w);
+        });
+      });
+    }, { passive: true });
+    if (window.ResizeObserver) {
+      var edRo = new ResizeObserver(edLater);
+      edWins.forEach(function (w) { edRo.observe(w.view); edRo.observe(w.map); });
+    } else {
+      window.addEventListener("resize", edLater);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(edLater);
+    edLater();
+  }
+
 })();
