@@ -2209,10 +2209,7 @@ html.menu-open { overflow: hidden; }
 .rpr {
   --ui: "Segoe UI", "Selawik", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --clip: #818989;
-  /* the three colours of the program icon, a little calmer for the text */
-  --clip-org: #c4735f;
-  --clip-grn: #7aab52;
-  --clip-blu: #5fa3cf;
+  --clip-org: #c4735f;  /* the red of the program icon, a little lighter for the text */
   position: relative;
   width: 100%;
   margin-top: 8px;
@@ -2316,8 +2313,6 @@ html.menu-open { overflow: hidden; }
 }
 
 .rpr__clip--org .rpr__txt { background: var(--clip-org); }
-.rpr__clip--grn .rpr__txt { background: var(--clip-grn); }
-.rpr__clip--blu .rpr__txt { background: var(--clip-blu); }
 .rpr__txt strong { font-weight: 700; }
 
 .rpr__txt p { margin: 0; }
