@@ -1519,6 +1519,9 @@
 
     hudEl.classList.toggle("hud--light", dark && !daw);
     hudEl.classList.toggle("hud--daw", daw);
+    /* the DAW window covers the screen: switch off the full-screen grain
+       (a blend over the window's moving layers is what made it stutter) */
+    document.documentElement.classList.toggle("in-daw", daw);
   };
 
   var toneUpdate = function () {
@@ -1527,6 +1530,7 @@
       toneReady = false;
       hudEl.classList.remove("hud--light");
       hudEl.classList.remove("hud--daw");
+      document.documentElement.classList.remove("in-daw");
       return;
     }
     if (toneReady) toneNow();

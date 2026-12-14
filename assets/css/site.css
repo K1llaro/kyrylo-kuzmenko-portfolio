@@ -2744,6 +2744,7 @@ html.menu-open { overflow: hidden; }
 }
 .hud__canvas { transition: filter 0.45s var(--ease), opacity 0.35s var(--ease); }
 .hud--daw .hud__canvas { filter: none; opacity: 0; }
+html.in-daw .grain { visibility: hidden; }
 .hud--daw :focus-visible { outline-color: #fff; }
 
 /* ---- The cover cycles through five looks every second, each fading into
