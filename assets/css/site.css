@@ -216,13 +216,16 @@ main,
   z-index: 55;
   background: #000;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.5s var(--ease);
+  transition: opacity 0.5s var(--ease), visibility 0s 0.5s;
 }
 
 html.hud-open .hud-veil {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
+  transition: opacity 0.5s var(--ease), visibility 0s;
 }
 
 html.hud-open .hud { border-bottom-color: transparent; }
@@ -2756,14 +2759,15 @@ html.hud-open .hud { background: transparent; }
   align-items: center;
   justify-content: center;
   opacity: 0;
-  transition: opacity 0.6s ease;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0s 0.6s;
   overflow: hidden;
 }
 .hud-veil[data-cover="1"] .cover--plain,
 .hud-veil[data-cover="2"] .cover--code,
 .hud-veil[data-cover="3"] .cover--rp,
 .hud-veil[data-cover="4"] .cover--chaos,
-.hud-veil[data-cover="5"] .cover--glitch { opacity: 1; }
+.hud-veil[data-cover="5"] .cover--glitch { opacity: 1; visibility: visible; transition: opacity 0.6s ease, visibility 0s; }
 
 html.hud-open .hud .hud__canvas { transition: filter 0.45s var(--ease), opacity 0.6s ease; }
 html.hud-open .hud[data-cover="1"] .hud__canvas,

@@ -654,12 +654,27 @@
       btnRow.style.paddingLeft = pad + "px";
       btns.forEach(function (link, i) { link.style.width = want[i] + "px"; });
     };
+    /* When the row moves under a pointer that stands still, the browser
+       reports the pointer entering and leaving buttons. Those reports are
+       ignored (same coordinates as the last change), otherwise the row would
+       shake back and forth when the pointer stops in a gap. */
+    var btnAt = "";
+    var btnStill = function (event) {
+      var at = event.clientX + "," + event.clientY;
+      if (at === btnAt) return true;
+      btnAt = at;
+      return false;
+    };
     btns.forEach(function (link, i) {
       link.setAttribute("data-short", link.textContent);
-      link.addEventListener("mouseenter", function (event) { btnLayout(i, event.clientX); });
+      link.addEventListener("mouseenter", function (event) {
+        if (btnStill(event)) return;
+        btnLayout(i, event.clientX);
+      });
       link.addEventListener("mouseleave", function (event) {
         var to = event.relatedTarget;
         if (to && btns.some(function (other) { return other === to || other.contains(to); })) return;
+        if (btnStill(event)) return;
         btnLayout(btns.indexOf(document.activeElement), null);
       });
       link.addEventListener("focus", function () {
@@ -701,6 +716,7 @@
       });
     }
     if (btnRow) btnRow.addEventListener("mouseleave", function () {
+      btnAt = "";
       var active = btns.indexOf(document.activeElement);
       btnLayout(active, null);
     });
