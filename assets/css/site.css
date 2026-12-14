@@ -2209,7 +2209,7 @@ html.menu-open { overflow: hidden; }
 .rpr {
   --ui: "Segoe UI", "Selawik", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --clip: #818989;
-  --clip-org: #7aab52;  /* a calm take on the green of the program icon */
+  --clip-org: #c4735f;  /* the red of the program icon, a little lighter for the text */
   position: relative;
   width: 100%;
   margin-top: 8px;
