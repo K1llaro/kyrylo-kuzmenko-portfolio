@@ -3913,6 +3913,26 @@ html.is-focus .rpr__arr::before {
 .rpr__lbl, .rpr__hl { transition: opacity 0.5s ease, filter 0.5s ease; }
 html.is-focus .rpr__lbl,
 html.is-focus .rpr__hl { opacity: 0.18; filter: blur(2px); }
+/* in the live window the lanes draw their own stripes: a veil inside
+   them, under the clips, darkens and blurs those too */
+.rpr__lanes::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease, backdrop-filter 0.5s ease, -webkit-backdrop-filter 0.5s ease;
+}
+html.is-focus .rpr__lanes::before {
+  opacity: 1;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.rpr__lanes > .rpr__clip { z-index: 1; }
+.rpr__arr { transition: background-color 0.5s ease; }
+html.is-focus .rpr.is-live .rpr__arr { background-color: #080808; }
 
 .sec--ed .ed { position: relative; }
 .sec--ed .ed::after {
