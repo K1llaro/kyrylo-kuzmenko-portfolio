@@ -3696,6 +3696,26 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
 }
 @media print { .sec--ed::before { display: none; } }
 
+/* One window for both files: the tabs and breadcrumbs stay on screen
+   while the file scrolls, and the file in view becomes the active tab,
+   the selected row in the explorer and the breadcrumb. */
+.ed {
+  grid-template-columns: var(--aw) var(--sw) minmax(0, 1fr);
+  grid-template-areas:
+    "ttl ttl  ttl"
+    "act side main"
+    "st  st   st";
+}
+.ed__main { grid-area: main; min-width: 0; }
+.ed__head { position: sticky; top: var(--hud-h); z-index: 4; background: var(--ed-bg); }
+.ed__body { display: grid; grid-template-columns: minmax(0, 1fr) 104px; grid-template-areas: "view map"; }
+.ed__map { top: calc(var(--hud-h) + 57px); height: calc(100vh - var(--hud-h) - 57px); margin-bottom: 0; }
+.ed__tab:not(.is-on) .ed__x { display: none; }
+.ed__tab { transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease; }
+.ed__row { transition: background-color 0.3s ease, color 0.3s ease; }
+.ed .ed__file { display: block; scroll-margin-top: calc(var(--hud-h) + 57px); }
+.ed .ed__file + .ed__file { margin-top: 40px; }
+
 /* ---------- The bar over the editor sections, in the editor look ---------- */
 .hud--ed {
   background: #1e1e1e;
@@ -3799,6 +3819,11 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   .ed .ed__view :is(.value, .marks li, .split__side, .talk) :is(h3, h4), .ed .ed__view :is(.value, .marks li, .split__side, .talk) .talk__title { font-size: 17px; }
   .ed .ed__view :is(.value, .marks li, .split__side, .talk) .talk__plus { right: 14px; top: 18px; }
   .ed .ed__view .sec__head { padding: 12px; }
+}
+
+@media (max-width: 900px) {
+  .ed { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ttl" "main" "st"; }
+  .ed__body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "view"; }
 }
 
 /* ---------- Print / PDF archive copy ---------- */
@@ -3962,6 +3987,8 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   .ed .ed__view .talk__shot img { width: 60% !important; border: 0 !important; }
   .ed .ed__view .slot::before { content: none !important; }
   .ed .ed-art { display: none !important; }
+  .ed__head { display: none !important; }
+  .ed__main, .ed__body { display: block !important; }
   .ed .ed__view .sec__title.is-art { position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; }
   .ed .ed__view :is(.value, .marks li, .split__side, .talk) { margin: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; }
 }

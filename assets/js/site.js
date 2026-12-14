@@ -1609,7 +1609,7 @@
      next band touches the header. Every tone change fades, so the bar
      slides between the two looks instead of snapping. */
   var hudEl = $(".hud");
-  var toneBands = $$("main > section, .foot");
+  var toneBands = $$("main > section, main > .sec, .foot");
   var toneReady = false;
 
   var toneNow = function () {
@@ -2138,6 +2138,38 @@
       w.thumb.style.height = Math.max(20, vis / r.height * mapH).toFixed(1) + "px";
     }
   };
+
+  /* Both files share one window: the file in view is the active tab, the
+     selected row in the explorer and the name in the breadcrumbs. */
+  var edFiles = $$(".ed__file");
+  var edWin = edFiles.length ? edFiles[0].closest(".ed") : null;
+  var edCur = "";
+  var edFileNow = function () {
+    if (!edWin) return;
+    var head = $(".ed__head", edWin);
+    var line = (head ? head.getBoundingClientRect().bottom : 0) + (window.innerHeight || 800) * 0.25;
+    var cur = edFiles[0];
+    edFiles.forEach(function (f) { if (f.getBoundingClientRect().top <= line) cur = f; });
+    var name = cur.getAttribute("data-file");
+    if (name === edCur) return;
+    edCur = name;
+    $$(".ed__tab[data-file], .ed__row[data-file]", edWin).forEach(function (el) {
+      el.classList.toggle("is-on", el.getAttribute("data-file") === name);
+    });
+    var cf = $(".ed__cf", edWin);
+    var cs = $(".ed__cs", edWin);
+    if (cf) cf.textContent = name;
+    if (cs) cs.textContent = cur.getAttribute("data-sym") || "";
+  };
+  if (edWin) {
+    var edFileQueued = false;
+    window.addEventListener("scroll", function () {
+      if (edFileQueued) return;
+      edFileQueued = true;
+      window.requestAnimationFrame(function () { edFileQueued = false; edFileNow(); });
+    }, { passive: true });
+    edFileNow();
+  }
 
   /* The section titles in ASCII art, built like the word in the bar. */
   var ART_RAMP = " .:-=+*%#@";

@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@300;400;500&family=Cormorant:wght@300&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=342">
+  <link rel="stylesheet" href="./assets/css/site.css?v=343">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -217,9 +217,9 @@
 
     </section>
 
-    <!-- ================= 02 / LEARN MORE ================= -->
-    <section class="sec sec--ed" id="learn" aria-labelledby="learn-title">
-      <div class="ed" data-reveal>
+    <!-- ================= 02 + 03 / LEARN MORE, FROM OTHERS: one editor window ================= -->
+    <div class="sec sec--ed">
+      <div class="ed">
         <div class="ed__title" aria-hidden="true">
           <span class="ed__menu"><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Run</span><span>Terminal</span><span>Help</span></span>
           <span class="ed__cmd"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg>portfolio</span>
@@ -242,8 +242,8 @@
             <span class="ed__row ed__row--dir"><i class="ed__chev"></i>assets</span>
             <span class="ed__row ed__row--dir"><i class="ed__chev"></i>cv</span>
             <span class="ed__row"><i class="fi fi--rpp">&#8801;</i>01-about.rpp</span>
-            <span class="ed__row is-on"><i class="fi fi--ts">TS</i>02-learn.ts</span>
-            <span class="ed__row"><i class="fi fi--ts">TS</i>03-voices.ts</span>
+            <span class="ed__row is-on" data-file="02-learn.ts"><i class="fi fi--ts">TS</i>02-learn.ts</span>
+            <span class="ed__row" data-file="03-voices.ts"><i class="fi fi--ts">TS</i>03-voices.ts</span>
             <span class="ed__row"><i class="fi fi--md">M&#8595;</i>04-industry.md</span>
             <span class="ed__row"><i class="fi fi--md">M&#8595;</i>05-community.md</span>
             <span class="ed__row"><i class="fi fi--md">M&#8595;</i>06-growth.md</span>
@@ -253,13 +253,20 @@
           </div>
           <div class="ed__pane ed__pane--end"><span class="ed__pane-head"><i class="ed__chev"></i>Outline</span><span class="ed__pane-head"><i class="ed__chev"></i>Timeline</span></div>
         </div>
-        <div class="ed__tabs" aria-hidden="true">
-          <span class="ed__tab is-on"><i class="fi fi--ts">TS</i>02-learn.ts<i class="ed__x"></i></span>
-          <span class="ed__tab"><i class="fi fi--ts">TS</i>03-voices.ts</span>
-          <span class="ed__tabs-end"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9"/><path d="M8 3.5v9"/></svg><i class="ed__more">&#183;&#183;&#183;</i></span>
-        </div>
-        <div class="ed__crumb" aria-hidden="true"><span>portfolio</span><b></b><i class="fi fi--ts">TS</i><span>02-learn.ts</span><b></b><i class="ed__sym"></i><span>values</span></div>
-        <div class="ed__view">
+        <div class="ed__main">
+          <div class="ed__head" aria-hidden="true">
+            <div class="ed__tabs">
+              <span class="ed__tab is-on" data-file="02-learn.ts"><i class="fi fi--ts">TS</i>02-learn.ts<i class="ed__x"></i></span>
+              <span class="ed__tab" data-file="03-voices.ts"><i class="fi fi--ts">TS</i>03-voices.ts<i class="ed__x"></i></span>
+              <span class="ed__tabs-end"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9"/><path d="M8 3.5v9"/></svg><i class="ed__more">&#183;&#183;&#183;</i></span>
+            </div>
+            <div class="ed__crumb"><span>portfolio</span><b></b><i class="fi fi--ts">TS</i><span class="ed__cf">02-learn.ts</span><b></b><i class="ed__sym"></i><span class="ed__cs">values</span></div>
+          </div>
+          <div class="ed__body">
+            <div class="ed__view">
+
+    <!-- ================= 02 / LEARN MORE ================= -->
+    <section class="ed__file" id="learn" aria-labelledby="learn-title" data-file="02-learn.ts" data-sym="values">
             <header class="sec__head">
               <h2 class="sec__title" id="learn-title">What I <em>stand for</em>.</h2>
             </header>
@@ -332,66 +339,10 @@
             </div>
           </div>
         </div>
-          </div>
-          <div class="ed__map" aria-hidden="true"><canvas class="ed__mm"></canvas><i class="ed__slider"></i><i class="ed__thumb"></i></div>
-          <div class="ed__status" aria-hidden="true">
-            <span class="ed__remote"><svg viewBox="0 0 16 16"><path d="M2.5 6.5L5.5 9.5 2.5 12.5M13.5 3.5L10.5 6.5 13.5 9.5"/></svg></span>
-            <span><svg viewBox="0 0 16 16"><circle cx="5" cy="3.5" r="1.6"/><circle cx="5" cy="12.5" r="1.6"/><circle cx="11.5" cy="5" r="1.6"/><path d="M5 5.1v5.8M11.5 6.6c0 3-6.5 2.2-6.5 4.3"/></svg>main*</span>
-            <span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M6 6l4 4M10 6l-4 4"/></svg>0 <svg viewBox="0 0 16 16"><path d="M8 2.5L14 13H2z"/><path d="M8 6.5v3M8 11v.5"/></svg>0</span>
-            <span class="ed__gap"></span>
-            <span class="ed__ln">Ln 1, Col 1</span>
-            <span class="ed__opt">Spaces: 4</span>
-            <span class="ed__opt">UTF-8</span>
-            <span class="ed__opt">LF</span>
-            <span class="ed__opt">{ } TypeScript</span>
-            <span><svg viewBox="0 0 16 16"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1H3zM6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg></span>
-          </div>
-        </div>
     </section>
 
     <!-- ================= 03 / WHAT I LEARNED FROM OTHERS ================= -->
-    <section class="sec sec--ed" id="voices" aria-labelledby="voices-title">
-      <div class="ed" data-reveal>
-        <div class="ed__title" aria-hidden="true">
-          <span class="ed__menu"><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Run</span><span>Terminal</span><span>Help</span></span>
-          <span class="ed__cmd"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg>portfolio</span>
-          <span class="ed__win"><svg viewBox="0 0 16 16"><path d="M3 8h10"/></svg><svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9"/></svg><svg viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></span>
-        </div>
-        <div class="ed__act" aria-hidden="true">
-          <span class="ed__act-ico is-on"><svg viewBox="0 0 24 24"><path d="M8 3h7l4 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 3v4h4"/></svg></span>
-          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></span>
-          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M9 6h4a4 4 0 0 1 4 4"/></svg></span>
-          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><path d="M8 5l9 7-9 7z"/><path d="M18 6v12"/></svg></span>
-          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></span>
-          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M5 7l7 4 7-4M12 11v10"/></svg></span>
-          <span class="ed__act-gap"></span>
-          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 18a5 5 0 0 1 9 0"/></svg></span>
-          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>
-        </div>
-        <div class="ed__side" aria-hidden="true">
-          <div class="ed__side-head"><span>Explorer</span><i class="ed__more">&#183;&#183;&#183;</i></div>
-          <div class="ed__pane"><span class="ed__pane-head is-open"><i class="ed__chev"></i>Portfolio</span>
-            <span class="ed__row ed__row--dir"><i class="ed__chev"></i>assets</span>
-            <span class="ed__row ed__row--dir"><i class="ed__chev"></i>cv</span>
-            <span class="ed__row"><i class="fi fi--rpp">&#8801;</i>01-about.rpp</span>
-            <span class="ed__row"><i class="fi fi--ts">TS</i>02-learn.ts</span>
-            <span class="ed__row is-on"><i class="fi fi--ts">TS</i>03-voices.ts</span>
-            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>04-industry.md</span>
-            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>05-community.md</span>
-            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>06-growth.md</span>
-            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>07-next.md</span>
-            <span class="ed__row"><i class="fi fi--json">{}</i>package.json</span>
-            <span class="ed__row"><i class="fi fi--md">M&#8595;</i>README.md</span>
-          </div>
-          <div class="ed__pane ed__pane--end"><span class="ed__pane-head"><i class="ed__chev"></i>Outline</span><span class="ed__pane-head"><i class="ed__chev"></i>Timeline</span></div>
-        </div>
-        <div class="ed__tabs" aria-hidden="true">
-          <span class="ed__tab"><i class="fi fi--ts">TS</i>02-learn.ts</span>
-          <span class="ed__tab is-on"><i class="fi fi--ts">TS</i>03-voices.ts<i class="ed__x"></i></span>
-          <span class="ed__tabs-end"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9"/><path d="M8 3.5v9"/></svg><i class="ed__more">&#183;&#183;&#183;</i></span>
-        </div>
-        <div class="ed__crumb" aria-hidden="true"><span>portfolio</span><b></b><i class="fi fi--ts">TS</i><span>03-voices.ts</span><b></b><i class="ed__sym"></i><span>talks</span></div>
-        <div class="ed__view">
+    <section class="ed__file" id="voices" aria-labelledby="voices-title" data-file="03-voices.ts" data-sym="talks">
             <header class="sec__head">
               <h2 class="sec__title" id="voices-title">Notes from <em>the room</em>.</h2>
             </header>
@@ -492,8 +443,12 @@
           </details>
           <span class="cl i0" aria-hidden="true"><b class="b1">]</b>;</span>
         </div>
+    </section>
+
+            </div>
+            <div class="ed__map" aria-hidden="true"><canvas class="ed__mm"></canvas><i class="ed__slider"></i><i class="ed__thumb"></i></div>
           </div>
-          <div class="ed__map" aria-hidden="true"><canvas class="ed__mm"></canvas><i class="ed__slider"></i><i class="ed__thumb"></i></div>
+        </div>
           <div class="ed__status" aria-hidden="true">
             <span class="ed__remote"><svg viewBox="0 0 16 16"><path d="M2.5 6.5L5.5 9.5 2.5 12.5M13.5 3.5L10.5 6.5 13.5 9.5"/></svg></span>
             <span><svg viewBox="0 0 16 16"><circle cx="5" cy="3.5" r="1.6"/><circle cx="5" cy="12.5" r="1.6"/><circle cx="11.5" cy="5" r="1.6"/><path d="M5 5.1v5.8M11.5 6.6c0 3-6.5 2.2-6.5 4.3"/></svg>main*</span>
@@ -506,8 +461,8 @@
             <span class="ed__opt">{ } TypeScript</span>
             <span><svg viewBox="0 0 16 16"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1H3zM6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg></span>
           </div>
-        </div>
-    </section>
+      </div>
+    </div>
 
     <!-- ================= 04 / PROFESSIONAL & INDUSTRY ================= -->
     <section class="sec sec--light" id="industry" aria-labelledby="industry-title">
@@ -727,6 +682,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=342" defer></script>
+  <script src="./assets/js/site.js?v=343" defer></script>
 </body>
 </html>
