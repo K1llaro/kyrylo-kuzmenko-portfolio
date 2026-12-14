@@ -2199,10 +2199,10 @@
     var size = room + a.text;
     if (size === a.size) return;
     a.size = size;
-    var rows = 9;
+    var rows = 8;
     var masks = [edArtMask(a.text, rows)];
-    var fs = Math.min(12, room / (masks[0].cols * 0.6));
-    if (fs < 5.5 && a.text.indexOf(" ") > 0) {
+    var fs = Math.min(4.6, room / (masks[0].cols * 0.6));
+    if (fs < 3 && a.text.indexOf(" ") > 0) {
       /* too small on one line: split the words into two lines */
       var words = a.text.split(" ");
       var best = 1, diff = 1e9;
@@ -2211,7 +2211,7 @@
         if (d < diff) { diff = d; best = i; }
       }
       masks = [words.slice(0, best).join(" "), words.slice(best).join(" ")].map(function (t) { return edArtMask(t, rows); });
-      fs = Math.min(12, room / (Math.max(masks[0].cols, masks[1].cols) * 0.6));
+      fs = Math.min(4.6, room / (Math.max(masks[0].cols, masks[1].cols) * 0.6));
     }
     a.mask = masks;
     a.pre.style.fontSize = fs.toFixed(2) + "px";

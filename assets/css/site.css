@@ -3436,7 +3436,7 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   letter-spacing: 0;
   white-space: pre;
   color: transparent;
-  background: linear-gradient(100deg, #ce9178 0%, #ce9178 35%, #f3d3c2 50%, #ce9178 65%, #ce9178 100%) 0 0 / 300% 100%;
+  background: linear-gradient(100deg, #a6e22e 0%, #a6e22e 35%, #e4ffb8 50%, #a6e22e 65%, #a6e22e 100%) 0 0 / 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   animation: hc-sheen 3.2s linear infinite;
@@ -3657,6 +3657,29 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   color: #ffffff;
 }
 
+/* No code around the tiles: no code lines, no line numbers. Labels and
+   the small ASCII titles are lime green, the colour of code. */
+.sec--ed { --gx: 40px; --lime: #a6e22e; }
+.ed .ed__view .cl:not(.z),
+.ed .ed__view .ln:not(.z) { display: none; }
+.ed .ed__view { padding: 8px 0 30px; }
+.ed .ed__view .sec__head:not(.z) { padding: 22px 28px 6px calc(var(--gxo) + 16px); }
+@media (max-width: 620px) { .ed .ed__view .sec__head:not(.z), .ed .ed__view .split__text > .meta:not(.z) { padding-left: calc(var(--gxo) + 8px); } }
+.ed .ed__view .split__text > .meta:not(.z) {
+  margin: 30px 0 0;
+  padding-left: calc(var(--gxo) + 16px);
+  font: 700 11.5px/1.4 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lime);
+  background: none;
+}
+.ed .ed__view .split__text > .meta:not(.z)::before { content: none; }
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) .meta { color: var(--lime); }
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) { margin-left: calc(var(--gxo) - 14px); }
+.ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z):first-child { margin-top: 18px; }
+.ed-art { background-image: linear-gradient(100deg, #a6e22e 0%, #a6e22e 35%, #e4ffb8 50%, #a6e22e 65%, #a6e22e 100%); }
+
 /* ---------- The bar over the editor sections, in the editor look ---------- */
 .hud--ed {
   background: #1e1e1e;
@@ -3717,7 +3740,7 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   letter-spacing: 0;
   white-space: pre;
   color: transparent;
-  background: linear-gradient(100deg, #ce9178 0%, #ce9178 35%, #f3d3c2 50%, #ce9178 65%, #ce9178 100%) 0 0 / 300% 100%;
+  background: linear-gradient(100deg, #a6e22e 0%, #a6e22e 35%, #e4ffb8 50%, #a6e22e 65%, #a6e22e 100%) 0 0 / 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   animation: hc-sheen 3.2s linear infinite;
@@ -3748,7 +3771,7 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
 }
 
 @media (max-width: 620px) {
-  .sec--ed { --gx: 46px; --lnr: 22px; --fold: 19px; }
+  .sec--ed { --gx: 22px; --lnr: 22px; --fold: 19px; }
   .ed__view { font-size: 13px; }
   .ed__win svg { width: 34px; padding: 0 10px; }
   .ed__tabs-end { display: none; }
