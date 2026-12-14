@@ -1259,6 +1259,21 @@
     var wordResize = 0;
     var wordSections = [];
     var hudCode = $(".hud__code");
+    /* Over an editor section the bar shows the section as a line of code:
+       const section = "learn more"; with VS Code's colours. */
+    var hudCodeSet = function (text) {
+      if (!hudCode || !text) return;
+      var parts = [["hc-n", "1"], ["hc-k", "const"], ["hc-v", "section"], ["hc-o", "="],
+        ["hc-s", "\"" + String(text).toLowerCase() + "\""], ["hc-o", ";"]];
+      hudCode.textContent = "";
+      parts.forEach(function (part, i) {
+        var el = document.createElement("span");
+        el.className = part[0];
+        /* spaces live inside the spans: the bar is a flex row */
+        el.textContent = part[1] + (i > 0 && i < 4 ? " " : "");
+        hudCode.appendChild(el);
+      });
+    };
     var wordDrawn = 0;
     var wordStill = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
@@ -1454,7 +1469,7 @@
     };
 
     var wordSet = function (text) {
-      if (hudCode && text) hudCode.textContent = text;
+      hudCodeSet(text);
       if (!text || text === wordTo) return;
 
       if (wordStill && wordStill.matches) {
@@ -1487,7 +1502,7 @@
 
     if (wordSizeNow()) {
       wordTo = wordPick();
-      if (hudCode) hudCode.textContent = wordTo;
+      hudCodeSet(wordTo);
       wordDrawn = performance.now();
       wordDraw(wordDrawn);
 

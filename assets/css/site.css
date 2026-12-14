@@ -3483,15 +3483,23 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   justify-content: center;
   font-family: var(--mono);
   font-size: clamp(19px, 3vw, 44px);
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: -0.01em;
   text-transform: none;
-  white-space: nowrap;
-  color: #ce9178;
+  white-space: pre;
+  color: #d4d4d4;
 }
+.hud__code .hc-n {
+  margin-right: 1.1em;
+  font-size: 0.5em;
+  color: #6e7681;
+}
+.hud__code .hc-k { color: #569cd6; }
+.hud__code .hc-v { color: #9cdcfe; }
+.hud__code .hc-o { color: #d4d4d4; }
+.hud__code .hc-s { color: #ce9178; }
 
 .hud--ed .hud__code { display: flex; }
-.hud--ed .hud__code::before { content: "// "; color: #6e7681; }
 
 .hud--ed .hud__code::after {
   content: "";
