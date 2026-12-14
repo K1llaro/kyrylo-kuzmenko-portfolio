@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@300;400;500&family=Cormorant:wght@300&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=350">
+  <link rel="stylesheet" href="./assets/css/site.css?v=351">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -226,6 +226,7 @@
 
     <!-- ================= 02 + 03 / LEARN MORE, FROM OTHERS: one editor window ================= -->
     <div class="sec sec--ed">
+      <div class="stack__veil" aria-hidden="true"></div>
       <div class="ed">
         <div class="ed__title" aria-hidden="true">
           <span class="ed__menu"><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Run</span><span>Terminal</span><span>Help</span></span>
@@ -471,10 +472,11 @@
       </div>
     </div>
 
-    </div>
+    <!-- ================= 04-07: one light document (the .md files) ================= -->
+    <div class="doc">
 
     <!-- ================= 04 / PROFESSIONAL & INDUSTRY ================= -->
-    <section class="sec sec--light" id="industry" aria-labelledby="industry-title">
+    <section class="sec" id="industry" aria-labelledby="industry-title">
       <div class="wrap">
         <header class="sec__head" data-reveal>
           <h2 class="sec__title" id="industry-title">Inside the <em>industry</em>.</h2>
@@ -543,7 +545,7 @@
     </section>
 
     <!-- ================= 06 / HOW I DEVELOPED ================= -->
-    <section class="sec sec--light" id="growth" aria-labelledby="growth-title">
+    <section class="sec" id="growth" aria-labelledby="growth-title">
       <div class="wrap">
         <header class="sec__head" data-reveal>
           <h2 class="sec__title" id="growth-title">The year, in <em>evidence</em>.</h2>
@@ -652,6 +654,9 @@
       </div>
     </section>
 
+    </div>
+    </div>
+
   </main>
 
   <footer class="foot foot--light">
@@ -691,6 +696,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=350" defer></script>
+  <script src="./assets/js/site.js?v=351" defer></script>
 </body>
 </html>

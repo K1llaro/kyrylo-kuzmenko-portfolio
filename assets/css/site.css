@@ -3981,20 +3981,21 @@ html.is-focus .ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) 
 }
 @media print { .hud__focus { display: none !important; } .sec--ed .ed::after { display: none !important; } }
 
-/* ---------- From the DAW to the editor ----------
-   The DAW stays on screen at its last view while the editor window slides
-   up over it, like switching programs; the DAW shrinks a little and goes
-   dark behind it (site.js sets the amount from the scroll). */
+/* ---------- Stacked windows: DAW, editor, document ----------
+   Each window stays on screen at its last view while the next one slides
+   up over it, like switching programs; the one behind shrinks a little
+   and goes dark (site.js sets the amount from the scroll). */
 @media screen {
   .stack { position: relative; }
   .stack > .hero { position: sticky; top: var(--stack-top, 0px); z-index: 0; }
-  .stack > .sec--ed { position: relative; z-index: 1; }
+  .stack > .sec--ed { position: sticky; top: var(--stack-top, 0px); z-index: 1; }
   .stack > .sec--ed::before { display: none; }
   .stack > .sec--ed .ed {
     overflow: clip;
     border-radius: 12px 12px 0 0;
     box-shadow: 0 -18px 60px rgba(0, 0, 0, 0.7);
   }
+  .stack > .sec--ed > .ed { will-change: transform; transform-origin: 50% calc(100% - 50vh); }
   .stack__veil {
     position: absolute;
     inset: 0;
@@ -4006,6 +4007,45 @@ html.is-focus .ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) 
   .stack .rpr { will-change: transform; transform-origin: 50% calc(100% - var(--rpr-avail, 100vh) / 2); }
 }
 @media print { .stack__veil { display: none; } }
+
+/* ---------- The document: sections 04-07 ----------
+   One sheet of light paper instead of alternating bands. Like the light
+   bands it is the dark design inverted, so the values below are written
+   for black: #000 here is a white tile, a white shadow is a soft dark one.
+   The parts are tiles, as in the editor, only light. */
+@media screen {
+  .doc {
+    position: relative;
+    z-index: 2;
+    background: #0c0c0c;
+    filter: invert(1);
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -18px 60px rgba(255, 255, 255, 0.55);
+  }
+  .doc img, .doc video, .doc picture { filter: invert(1); }
+  .foot--light { background: #0c0c0c; }
+
+  .doc :is(.steps, .values, .required, .goals) {
+    gap: 18px;
+    border: 0;
+    background: transparent;
+  }
+  .doc :is(.step, .value, .req, .goal, .reading, .closing > div) {
+    border: 0;
+    border-radius: 10px;
+    background: #000;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(255, 255, 255, 0.06), 0 14px 34px rgba(255, 255, 255, 0.08);
+  }
+  .doc .required--one { margin-top: 18px; }
+  .doc .reading { margin-top: 18px; }
+  .doc .closing {
+    gap: 18px;
+    margin-top: 18px;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .doc .closing > div { padding: clamp(20px, 2.4vw, 28px); }
+}
 
 /* ---------- Print / PDF archive copy ---------- */
 @media print {

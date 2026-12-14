@@ -1623,7 +1623,7 @@
      next band touches the header. Every tone change fades, so the bar
      slides between the two looks instead of snapping. */
   var hudEl = $(".hud");
-  var toneBands = $$("main > section, main > .sec, .stack > section, .stack > .sec, .foot");
+  var toneBands = $$("main > section, main > .sec, .stack > section, .stack > .sec, .doc > section, .foot");
   var toneReady = false;
 
   var toneNow = function () {
@@ -1638,8 +1638,8 @@
     for (var i = toneBands.length - 1; i >= 0; i -= 1) {
       var r = toneBands[i].getBoundingClientRect();
       if (r.top <= probe && r.bottom > probe) {
-        dark = !toneBands[i].classList.contains("sec--light") &&
-               !toneBands[i].classList.contains("foot--light");
+        /* the document and the footer are paper: the bar turns white too */
+        dark = !toneBands[i].classList.contains("sec--light");
         /* Over the DAW window the bar turns into the program's menu bar. */
         var win = toneBands[i].querySelector(".rpr");
         if (win) {
@@ -2012,28 +2012,38 @@
   });
 
   /* ---------------- skip the cover ---------------- */
-  /* About sits in a pinned (sticky) block, so its box on screen is not
-     where it lies in the page. Measure from the block's real place. */
-  var aboutY = function (el) {
+  /* The windows at the top of the page are pinned (sticky) while the
+     next one slides over them, so a pinned window's box on screen is not
+     where it lies in the page. Links into them measure from the real
+     place: the windows before it, then the offsets inside it. */
+  var stackY = function (el) {
     var stack = $(".stack");
-    var hero = stack && $(".hero", stack);
-    if (!hero || !hero.contains(el)) return el.getBoundingClientRect().top + (window.pageYOffset || 0);
-    var off = 0, n = el;
-    while (n && n !== hero) { off += n.offsetTop; n = n.offsetParent; }
-    if (n !== hero) off = el.getBoundingClientRect().top - hero.getBoundingClientRect().top;
-    return stack.getBoundingClientRect().top + off + (window.pageYOffset || 0);
+    var y0 = window.pageYOffset || 0;
+    var layer = null;
+    for (var n = el; stack && n && n !== stack; n = n.parentElement) {
+      if (n.parentElement === stack) layer = n;
+    }
+    if (!layer) return el.getBoundingClientRect().top + y0;
+    var top = stack.getBoundingClientRect().top + y0;
+    for (var k = layer.previousElementSibling; k; k = k.previousElementSibling) top += k.offsetHeight;
+    var off = 0, m = el;
+    while (m && m !== layer) { off += m.offsetTop; m = m.offsetParent; }
+    if (m !== layer) off = el.getBoundingClientRect().top - layer.getBoundingClientRect().top;
+    return top + off;
   };
 
   document.addEventListener("click", function (event) {
-    var link = event.target.closest && event.target.closest('a[href="#about"]');
+    var link = event.target.closest && event.target.closest('a[href^="#"]');
     if (!link || link.classList.contains("skip") || event.defaultPrevented) return;
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    var about = document.getElementById("about");
-    if (!about) return;
+    var id = (link.getAttribute("href") || "").slice(1);
+    var target = id ? document.getElementById(id) : null;
+    var stack = $(".stack");
+    if (!target || !stack || !stack.contains(target)) return;
     event.preventDefault();
-    var margin = parseFloat(window.getComputedStyle(about).scrollMarginTop) || 0;
-    window.scrollTo({ top: Math.max(0, aboutY(about) - margin), behavior: reduced ? "auto" : "smooth" });
-    if (window.history && history.pushState) history.pushState(null, "", "#about");
+    var margin = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
+    window.scrollTo({ top: Math.max(0, stackY(target) - margin), behavior: reduced ? "auto" : "smooth" });
+    if (window.history && history.pushState) history.pushState(null, "", "#" + id);
   });
 
   var skipLink = $(".skip");
@@ -2043,7 +2053,7 @@
     skipLink.addEventListener("click", function (event) {
       event.preventDefault();
       aboutHead.setAttribute("tabindex", "-1");
-      window.scrollTo({ top: Math.max(0, aboutY($("#about .rpr") || aboutHead)), behavior: reduced ? "auto" : "smooth" });
+      window.scrollTo({ top: Math.max(0, stackY($("#about .rpr") || aboutHead)), behavior: reduced ? "auto" : "smooth" });
       window.setTimeout(function () { aboutHead.focus({ preventScroll: true }); }, reduced ? 0 : 460);
     });
   }
@@ -2194,35 +2204,41 @@
     });
   }
 
-  /* From the DAW to the editor: the DAW section is pinned at its last
-     view (its top is set so its bottom meets the screen's bottom), and as
-     the editor slides over it the DAW shrinks a little and goes dark. */
+  /* Stacked windows: the DAW, the editor, the document. Each one but the
+     last is pinned at its last view (its top is set so its bottom meets
+     the screen's bottom), and as the next slides over it, it shrinks a
+     little and goes dark. */
   var stackEl = $(".stack");
-  var stackHero = stackEl && $(".hero", stackEl);
-  var stackEd = stackEl && $(".sec--ed", stackEl);
-  var stackVeil = stackEl && $(".stack__veil", stackEl);
-  var stackRpr = stackHero && $(".rpr", stackHero);
-  if (stackEl && stackHero && stackEd && stackVeil) {
+  var stackKids = stackEl ? Array.prototype.filter.call(stackEl.children, function (n) {
+    return n.matches(".hero, .sec--ed, .doc");
+  }) : [];
+  var stackPairs = [];
+  for (var si = 0; si + 1 < stackKids.length; si += 1) {
+    stackPairs.push({
+      under: stackKids[si],
+      over: stackKids[si + 1],
+      veil: stackKids[si].querySelector(":scope > .stack__veil"),
+      shrink: stackKids[si].querySelector(".rpr") || stackKids[si].querySelector(":scope > .ed"),
+      last: -1
+    });
+  }
+  if (stackPairs.length) {
     var stackSize = function () {
-      var top = Math.min(0, (window.innerHeight || 800) - stackHero.offsetHeight);
-      stackEl.style.setProperty("--stack-top", top + "px");
+      var vh = window.innerHeight || 800;
+      stackPairs.forEach(function (pair) {
+        pair.under.style.setProperty("--stack-top", Math.min(0, vh - pair.under.offsetHeight) + "px");
+      });
     };
-    var stackLast = -1;
     var stackFx = function () {
       var vh = window.innerHeight || 800;
-      var t = stackEd.getBoundingClientRect().top;
-      var p = 1 - t / vh;
-      p = p < 0 ? 0 : p > 1 ? 1 : p;
-      if (Math.abs(p - stackLast) < 0.002) return;
-      stackLast = p;
-      stackVeil.style.opacity = (p * 0.78).toFixed(3);
-      if (stackRpr) {
-        if (p <= 0) {
-          stackRpr.style.transform = "";
-        } else {
-          stackRpr.style.transform = "scale(" + (1 - p * 0.07).toFixed(4) + ")";
-        }
-      }
+      stackPairs.forEach(function (pair) {
+        var p = 1 - pair.over.getBoundingClientRect().top / vh;
+        p = p < 0 ? 0 : p > 1 ? 1 : p;
+        if (Math.abs(p - pair.last) < 0.002) return;
+        pair.last = p;
+        if (pair.veil) pair.veil.style.opacity = (p * 0.78).toFixed(3);
+        if (pair.shrink) pair.shrink.style.transform = p <= 0 ? "" : "scale(" + (1 - p * 0.07).toFixed(4) + ")";
+      });
     };
     var stackQueued = false;
     window.addEventListener("scroll", function () {
@@ -2230,8 +2246,15 @@
       stackQueued = true;
       window.requestAnimationFrame(function () { stackQueued = false; stackFx(); });
     }, { passive: true });
-    window.addEventListener("resize", function () { stackSize(); stackLast = -1; stackFx(); });
-    if (window.ResizeObserver) new ResizeObserver(function () { stackSize(); }).observe(stackHero);
+    window.addEventListener("resize", function () {
+      stackSize();
+      stackPairs.forEach(function (pair) { pair.last = -1; });
+      stackFx();
+    });
+    if (window.ResizeObserver) {
+      var stackRo = new ResizeObserver(function () { stackSize(); });
+      stackPairs.forEach(function (pair) { stackRo.observe(pair.under); });
+    }
     stackSize();
     stackFx();
   }
