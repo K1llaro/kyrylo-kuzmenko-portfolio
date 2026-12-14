@@ -1259,21 +1259,82 @@
     var wordResize = 0;
     var wordSections = [];
     var hudCode = $(".hud__code");
-    /* Over an editor section the bar shows the section as a line of code:
-       const section = "learn more"; with VS Code's colours. */
-    var hudCodeSet = function (text) {
-      if (!hudCode || !text) return;
-      var parts = [["hc-n", "1"], ["hc-k", "const"], ["hc-v", "section"], ["hc-o", "="],
-        ["hc-s", "\"" + String(text).toLowerCase() + "\""], ["hc-o", ";"]];
-      hudCode.textContent = "";
-      parts.forEach(function (part, i) {
-        var el = document.createElement("span");
-        el.className = part[0];
-        /* spaces live inside the spans: the bar is a flex row */
-        el.textContent = part[1] + (i > 0 && i < 4 ? " " : "");
-        hudCode.appendChild(el);
-      });
+    /* Over an editor section the bar spells the section word in ASCII art:
+       the letters are drawn once into a tiny canvas, every lit cell becomes
+       a character (denser ones where the letter is solid), and the
+       characters keep changing, so the word shimmers like terminal art. */
+    var hudAsciiWord = "";
+    var hudAsciiMask = null;
+    var hudAsciiPre = null;
+    var ASCII_RAMP = " .:-=+*%#@";
+    var ASCII_ANY = "#%@&$*+=-:/\\|()[]{}<>?!01";
+    var hudAsciiSize = "";
+    var hudAsciiBuild = function () {
+      if (!hudCode || !hudAsciiWord) return;
+      /* hidden bars have no size yet: build when the editor look shows */
+      if (!hudCode.clientWidth) { hudAsciiSize = ""; return; }
+      hudAsciiSize = hudCode.clientWidth + "x" + hudCode.clientHeight + hudAsciiWord;
+      var h = hudCode.clientHeight || 40;
+      var rows = Math.max(8, Math.min(14, Math.round(h / 7)));
+      var cv = document.createElement("canvas");
+      var cx = cv.getContext("2d");
+      var fpx = rows * 1.25;
+      var font = "800 " + fpx + "px Inter, Arial, sans-serif";
+      cx.font = font;
+      /* a character cell is 0.6 as wide as it is tall: stretch to match */
+      var cols = Math.ceil(cx.measureText(hudAsciiWord).width / 0.6) + 2;
+      cv.width = cols;
+      cv.height = rows;
+      cx.setTransform(1 / 0.6, 0, 0, 1, 1, 0);
+      cx.font = font;
+      cx.textBaseline = "middle";
+      cx.fillStyle = "#fff";
+      cx.fillText(hudAsciiWord, 0, rows / 2 + rows * 0.04);
+      var data = cx.getImageData(0, 0, cols, rows).data;
+      hudAsciiMask = { cols: cols, rows: rows, v: [] };
+      for (var k = 0; k < cols * rows; k += 1) hudAsciiMask.v.push(data[k * 4 + 3] / 255);
+      if (!hudAsciiPre) {
+        hudCode.textContent = "";
+        hudAsciiPre = document.createElement("pre");
+        hudAsciiPre.className = "hc-ascii";
+        hudCode.appendChild(hudAsciiPre);
+      }
+      var fs = h * 0.8 / rows;
+      var wide = cols * fs * 0.6;
+      var room = hudCode.clientWidth * 0.92;
+      if (wide > room) fs *= room / wide;
+      hudAsciiPre.style.fontSize = fs.toFixed(2) + "px";
+      hudAsciiDraw(true);
     };
+    var hudAsciiDraw = function (all) {
+      if (!hudAsciiMask || !hudAsciiPre) return;
+      var m = hudAsciiMask, out = "";
+      for (var y = 0; y < m.rows; y += 1) {
+        for (var x = 0; x < m.cols; x += 1) {
+          var v = m.v[y * m.cols + x];
+          if (v < 0.25) { out += " "; continue; }
+          var r = Math.random();
+          if (r < 0.22) out += ASCII_ANY.charAt(Math.floor(Math.random() * ASCII_ANY.length));
+          else out += ASCII_RAMP.charAt(Math.min(9, Math.max(2, Math.round(v * 9 - r * 2))));
+        }
+        out += "\n";
+      }
+      hudAsciiPre.textContent = out;
+    };
+    var hudCodeSet = function (text) {
+      if (!hudCode || !text || text === hudAsciiWord) return;
+      hudAsciiWord = String(text).toUpperCase();
+      hudAsciiBuild();
+    };
+    if (hudCode) {
+      window.addEventListener("resize", function () { hudAsciiBuild(); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { hudAsciiBuild(); });
+      if (!reduced) window.setInterval(function () {
+        if (!hudEl || !hudEl.classList.contains("hud--ed") || document.hidden) return;
+        if (hudAsciiSize !== hudCode.clientWidth + "x" + hudCode.clientHeight + hudAsciiWord) hudAsciiBuild();
+        else hudAsciiDraw(false);
+      }, 110);
+    }
     var wordDrawn = 0;
     var wordStill = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 

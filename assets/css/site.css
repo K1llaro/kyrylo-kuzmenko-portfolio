@@ -3489,27 +3489,24 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   white-space: pre;
   color: #d4d4d4;
 }
-.hud__code .hc-n {
-  margin-right: 1.1em;
-  font-size: 0.5em;
-  color: #6e7681;
+.hud__code .hc-ascii {
+  margin: 0;
+  font-family: var(--mono);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: pre;
+  color: transparent;
+  background: linear-gradient(100deg, #ce9178 0%, #ce9178 35%, #f3d3c2 50%, #ce9178 65%, #ce9178 100%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: hc-sheen 3.2s linear infinite;
 }
-.hud__code .hc-k { color: #569cd6; }
-.hud__code .hc-v { color: #9cdcfe; }
-.hud__code .hc-o { color: #d4d4d4; }
-.hud__code .hc-s { color: #ce9178; }
+@keyframes hc-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .hud__code .hc-ascii { animation: none; } }
 
 .hud--ed .hud__code { display: flex; }
 
-.hud--ed .hud__code::after {
-  content: "";
-  display: inline-block;
-  width: 2px;
-  height: 0.82em;
-  margin-left: 0.16em;
-  background: #aeafad;
-  animation: cover-caret 1s steps(1) infinite;
-}
 
 @media (max-width: 1000px) {
   .ed { grid-template-columns: 44px minmax(0, 1fr) 62px; }
