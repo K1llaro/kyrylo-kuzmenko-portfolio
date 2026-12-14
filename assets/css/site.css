@@ -2327,10 +2327,10 @@ html.menu-open { overflow: hidden; }
 .rpr__dl { display: grid; gap: 8px; margin: 0; }
 .rpr__dl div { min-width: 0; }
 .rpr__dl dt {
-  font: 600 11px/1.3 var(--ui);
-  letter-spacing: 0.08em;
+  font: 800 12px/1.3 var(--ui);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #2b2f2f;
+  color: #000;
 }
 .rpr__dl dd { margin: 2px 0 0; }
 
@@ -2501,7 +2501,7 @@ html.menu-open { overflow: hidden; }
     justify-content: start;
     gap: 0 calc(42 * var(--px));
   }
-  .rpr.is-live .rpr__dl dt { font-size: calc(12.5 * var(--px)); line-height: 1.4; }
+  .rpr.is-live .rpr__dl dt { font-size: calc(14 * var(--px)); line-height: 1.3; }
   .rpr.is-live .rpr__dl dd { margin: calc(2 * var(--px)) 0 0; font-size: calc(20 * var(--px)); line-height: 1.25; }
 
   .rpr.is-live .rpr__links { flex-wrap: nowrap; gap: calc(12 * var(--px)); padding-top: calc(10 * var(--px)); }
