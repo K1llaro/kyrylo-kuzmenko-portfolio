@@ -1335,16 +1335,86 @@
       }
       hudAsciiPre.textContent = out;
     };
+    /* A new word does not replace the old one at once: a glitch wave runs
+       across the bar, each row a little ahead of or behind the next, and
+       the old letters break into noise and settle into the new ones. */
+    var hudMorph = null;
+    var HUD_MORPH_MS = 1100;
+    var hudMorphDraw = function (now) {
+      var mo = hudMorph;
+      if (!mo || !hudAsciiPre) return;
+      var t = Math.min(1, (now - mo.start) / HUD_MORPH_MS);
+      var e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      var band = 9;
+      var wave = -band - 6 + e * (mo.cols + 2 * band + 12);
+      var out = "";
+      for (var y = 0; y < mo.rows; y += 1) {
+        var lead = mo.jit[y];
+        for (var x = 0; x < mo.cols; x += 1) {
+          var ox = x - mo.aOff, nx = x - mo.bOff;
+          var a = ox >= 0 && ox < mo.a.cols && y < mo.a.rows ? mo.a.v[y * mo.a.cols + ox] : 0;
+          var b = nx >= 0 && nx < mo.b.cols && y < mo.b.rows ? mo.b.v[y * mo.b.cols + nx] : 0;
+          var d = x - wave - lead;
+          var v, r = Math.random();
+          if (d > band / 2) v = a;
+          else if (d < -band / 2) v = b;
+          else {
+            /* inside the wave: anything lit on either side is noise, and
+               a few sparks fly in the empty cells */
+            if (a >= 0.25 || b >= 0.25 || r < 0.12) { out += ASCII_ANY.charAt(Math.floor(Math.random() * ASCII_ANY.length)); continue; }
+            out += " ";
+            continue;
+          }
+          if (v < 0.25) { out += " "; continue; }
+          if (r < 0.22) out += ASCII_ANY.charAt(Math.floor(Math.random() * ASCII_ANY.length));
+          else out += ASCII_RAMP.charAt(Math.min(9, Math.max(2, Math.round(v * 9 - r * 2))));
+        }
+        out += "\n";
+      }
+      hudAsciiPre.textContent = out;
+      if (t < 1) {
+        mo.frame = window.requestAnimationFrame(hudMorphDraw);
+      } else {
+        hudMorph = null;
+        hudAsciiPre.classList.remove("is-morph");
+        hudAsciiBuild();
+      }
+    };
     var hudCodeSet = function (text) {
-      if (!hudCode || !text || text === hudAsciiWord) return;
-      hudAsciiWord = String(text).toUpperCase();
+      if (!hudCode || !text) return;
+      var word = String(text).toUpperCase();
+      if (word === hudAsciiWord) return;
+      var from = hudAsciiMask;
+      var fromWord = hudAsciiWord;
+      if (hudMorph) { window.cancelAnimationFrame(hudMorph.frame); hudMorph = null; }
+      hudAsciiWord = word;
       hudAsciiBuild();
+      var to = hudAsciiMask;
+      var shown = hudEl && hudEl.classList.contains("hud--ed") && hudCode.clientWidth;
+      if (reduced || !shown || !from || !to || !fromWord || from.rows !== to.rows || !hudAsciiPre) return;
+      var cols = Math.max(from.cols, to.cols);
+      var jit = [];
+      for (var y = 0; y < to.rows; y += 1) jit.push((Math.random() - 0.5) * 6 + (y - to.rows / 2) * 0.9);
+      /* the wider word sets the type size for the whole wave */
+      var h = hudCode.clientHeight || 40;
+      var fs = h * 0.8 / to.rows;
+      var wide = cols * fs * 0.6;
+      var room = hudCode.clientWidth * 0.92;
+      if (wide > room) fs *= room / wide;
+      hudAsciiPre.style.fontSize = fs.toFixed(2) + "px";
+      hudAsciiPre.classList.add("is-morph");
+      hudMorph = {
+        a: from, b: to, cols: cols, rows: to.rows, jit: jit,
+        aOff: Math.floor((cols - from.cols) / 2), bOff: Math.floor((cols - to.cols) / 2),
+        start: performance.now(), frame: 0
+      };
+      hudMorph.frame = window.requestAnimationFrame(hudMorphDraw);
     };
     if (hudCode) {
-      window.addEventListener("resize", function () { hudAsciiBuild(); });
+      window.addEventListener("resize", function () { if (!hudMorph) hudAsciiBuild(); });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { hudAsciiBuild(); });
       if (!reduced) window.setInterval(function () {
-        if (!hudEl || !hudEl.classList.contains("hud--ed") || document.hidden) return;
+        if (!hudEl || !hudEl.classList.contains("hud--ed") || document.hidden || hudMorph) return;
         if (hudAsciiSize !== hudCode.clientWidth + "x" + hudCode.clientHeight + hudAsciiWord) hudAsciiBuild();
         else hudAsciiDraw(false);
       }, 110);
@@ -2264,6 +2334,7 @@
   var edFiles = $$(".ed__file");
   var edWin = edFiles.length ? edFiles[0].closest(".ed") : null;
   var edCur = "";
+  var edFileSeen = false;
   var edFileNow = function () {
     if (!edWin) return;
     var head = $(".ed__head", edWin);
@@ -2280,6 +2351,15 @@
     var cs = $(".ed__cs", edWin);
     if (cf) cf.textContent = name;
     if (cs) cs.textContent = cur.getAttribute("data-sym") || "";
+    /* the crumb and the new tab settle in, not snap */
+    if (edFileSeen && !reduced) {
+      $$(".ed__crumb, .ed__tab.is-on, .ed__row.is-on", edWin).forEach(function (el) {
+        el.classList.remove("is-swap");
+        void el.offsetWidth;
+        el.classList.add("is-swap");
+      });
+    }
+    edFileSeen = true;
   };
   if (edWin) {
     var edFileQueued = false;
