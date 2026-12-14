@@ -2139,6 +2139,23 @@
     }
   };
 
+  /* Focused reading: the switch beside "sections" dims the editor window
+     and lifts the text tiles. The choice is remembered. */
+  var focusBtn = $("[data-focus]");
+  if (focusBtn) {
+    var focusSet = function (on) {
+      document.documentElement.classList.toggle("is-focus", on);
+      focusBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      try { window.localStorage.setItem("focus-read", on ? "1" : "0"); } catch (e) {}
+    };
+    var focusWas = false;
+    try { focusWas = window.localStorage.getItem("focus-read") === "1"; } catch (e) {}
+    focusSet(focusWas);
+    focusBtn.addEventListener("click", function () {
+      focusSet(!document.documentElement.classList.contains("is-focus"));
+    });
+  }
+
   /* Both files share one window: the file in view is the active tab, the
      selected row in the explorer and the name in the breadcrumbs. */
   var edFiles = $$(".ed__file");

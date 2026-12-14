@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@300;400;500&family=Cormorant:wght@300&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=344">
+  <link rel="stylesheet" href="./assets/css/site.css?v=345">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -50,6 +50,9 @@
   <header class="hud" data-cover="1">
     <img class="hud__logo" src="./assets/img/daw/logo.png" alt="" width="180" height="192" aria-hidden="true">
     <div class="wrap hud__in">
+      <button class="hud__focus" type="button" data-focus aria-pressed="false" title="Focused reading: dim everything but the text">
+        <span class="hud__focus-ico" aria-hidden="true"></span><span class="hud__focus-txt">focus</span>
+      </button>
       <button class="hud__menu" type="button" data-menu aria-expanded="false" aria-controls="menu">
         <span class="hud__menu-txt">sections</span>
         <span class="hud__menu-ico" aria-hidden="true"><i></i><i></i></span>
@@ -682,6 +685,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=344" defer></script>
+  <script src="./assets/js/site.js?v=345" defer></script>
 </body>
 </html>
