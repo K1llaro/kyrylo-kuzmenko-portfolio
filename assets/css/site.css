@@ -4003,7 +4003,7 @@ html.is-focus .ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) 
   color: #dcdcdc;
 }
 .rpr__vbar i { font-style: normal; color: #a9a9a9; }
-.rpr__video img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+.rpr__video img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; background: radial-gradient(120% 80% at 50% 30%, #4a4a4a 0%, #2e2e2e 55%, #1d1d1d 100%); }
 @media screen {
   .rpr.is-live .rpr__video {
     position: absolute;
@@ -4020,7 +4020,8 @@ html.is-focus .ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) 
   }
 }
 @media print {
-  .rpr__video { width: 38mm; box-shadow: none !important; border: 0; }
+  .rpr__video { width: 38mm; box-shadow: none !important; border: 0; background: none; }
+  .rpr__video img { background: none; }
   .rpr__vbar { display: none !important; }
 }
 
