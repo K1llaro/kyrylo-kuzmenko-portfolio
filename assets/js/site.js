@@ -1258,6 +1258,7 @@
     var wordQueued = false;
     var wordResize = 0;
     var wordSections = [];
+    var hudCode = $(".hud__code");
     var wordDrawn = 0;
     var wordStill = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
@@ -1453,6 +1454,7 @@
     };
 
     var wordSet = function (text) {
+      if (hudCode && text) hudCode.textContent = text;
       if (!text || text === wordTo) return;
 
       if (wordStill && wordStill.matches) {
@@ -1485,6 +1487,7 @@
 
     if (wordSizeNow()) {
       wordTo = wordPick();
+      if (hudCode) hudCode.textContent = wordTo;
       wordDrawn = performance.now();
       wordDraw(wordDrawn);
 
@@ -1540,6 +1543,8 @@
 
     var dark = true;
     var daw = false;
+    /* Over an editor section the bar takes the editor's look. */
+    var edNow = false;
     for (var i = 0; i < toneBands.length; i += 1) {
       var r = toneBands[i].getBoundingClientRect();
       if (r.top <= probe && r.bottom > probe) {
@@ -1553,12 +1558,15 @@
              the cover), so the old pixel name never flashes up there */
           daw = w.bottom > probe;
         }
+        var codeWin = toneBands[i].querySelector(".ed");
+        if (codeWin) edNow = codeWin.getBoundingClientRect().bottom > probe;
         break;
       }
     }
 
-    hudEl.classList.toggle("hud--light", dark && !daw);
+    hudEl.classList.toggle("hud--light", dark && !daw && !edNow);
     hudEl.classList.toggle("hud--daw", daw);
+    hudEl.classList.toggle("hud--ed", dark && !daw && edNow);
     /* the DAW window covers the screen: switch off the full-screen grain
        (a blend over the window's moving layers is what made it stutter) */
     document.documentElement.classList.toggle("in-daw", daw);
@@ -1570,6 +1578,7 @@
       toneReady = false;
       hudEl.classList.remove("hud--light");
       hudEl.classList.remove("hud--daw");
+      hudEl.classList.remove("hud--ed");
       document.documentElement.classList.remove("in-daw");
       return;
     }

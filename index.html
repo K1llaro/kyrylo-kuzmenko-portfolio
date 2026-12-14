@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@300;400;500&family=Cormorant:wght@300&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=329">
+  <link rel="stylesheet" href="./assets/css/site.css?v=334">
   <script>
     document.documentElement.classList.add('js');
     if ((!location.hash || location.hash === '#top') && window.scrollY < 24) {
@@ -60,6 +60,7 @@
       <span class="hud__type" data-word-text>KYRYLO KUZMENKO</span>
       <canvas class="hud__canvas" data-wordmark aria-hidden="true"></canvas>
       <span class="hud__alt" aria-hidden="true"><span>ABOUT ME</span></span>
+      <span class="hud__code" aria-hidden="true">LEARN MORE</span>
     </h1>
   </header>
 
@@ -217,11 +218,28 @@
     </section>
 
     <!-- ================= 02 / LEARN MORE ================= -->
-    <section class="sec sec--light" id="learn" aria-labelledby="learn-title">
-      <div class="wrap">
-        <header class="sec__head" data-reveal>
-          <h2 class="sec__title" id="learn-title">What I <em>stand for</em>.</h2>
-        </header>
+    <section class="sec sec--ed" id="learn" aria-labelledby="learn-title">
+      <div class="ed" data-reveal>
+        <div class="ed__act" aria-hidden="true">
+          <span class="ed__act-ico is-on"><svg viewBox="0 0 24 24"><path d="M8 3h7l4 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 3v4h4"/></svg></span>
+          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></span>
+          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M9 6h4a4 4 0 0 1 4 4"/></svg></span>
+          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><path d="M8 5l9 7-9 7z"/><path d="M18 6v12"/></svg></span>
+          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></span>
+          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M5 7l7 4 7-4M12 11v10"/></svg></span>
+          <span class="ed__act-gap"></span>
+          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 18a5 5 0 0 1 9 0"/></svg></span>
+          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>
+        </div>
+        <div class="ed__tabs" aria-hidden="true">
+          <span class="ed__tab"><i class="ed__ts">TS</i><span>02-learn.ts</span><i class="ed__dot"></i></span>
+          <span class="ed__win"><i></i><i></i><i></i></span>
+        </div>
+        <div class="ed__crumb" aria-hidden="true"><i class="ed__ts ed__ts--sm">TS</i><span>portfolio</span><b>›</b><span>02-learn.ts</span></div>
+        <div class="ed__view">
+            <header class="sec__head">
+              <h2 class="sec__title" id="learn-title">What I <em>stand for</em>.</h2>
+            </header>
 
         <div class="values" data-reveal>
           <article class="value">
@@ -281,17 +299,41 @@
             </div>
           </div>
         </div>
-      </div>
+          </div>
+          <div class="ed__map" aria-hidden="true"><i class="ed__thumb"></i></div>
+          <div class="ed__status" aria-hidden="true">
+            <span>main*</span>
+            <span>Ln 1, Col 1</span>
+            <span>TypeScript · UTF-8</span>
+          </div>
+        </div>
     </section>
 
     <!-- ================= 03 / WHAT I LEARNED FROM OTHERS ================= -->
-    <section class="sec" id="voices" aria-labelledby="voices-title">
-      <div class="wrap">
-        <header class="sec__head" data-reveal>
-          <h2 class="sec__title" id="voices-title">Notes from <em>the room</em>.</h2>
-        </header>
+    <section class="sec sec--ed" id="voices" aria-labelledby="voices-title">
+      <div class="ed" data-reveal>
+        <div class="ed__act" aria-hidden="true">
+          <span class="ed__act-ico is-on"><svg viewBox="0 0 24 24"><path d="M8 3h7l4 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 3v4h4"/></svg></span>
+          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></span>
+          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M9 6h4a4 4 0 0 1 4 4"/></svg></span>
+          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><path d="M8 5l9 7-9 7z"/><path d="M18 6v12"/></svg></span>
+          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></span>
+          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M5 7l7 4 7-4M12 11v10"/></svg></span>
+          <span class="ed__act-gap"></span>
+          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 18a5 5 0 0 1 9 0"/></svg></span>
+          <span class="ed__act-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>
+        </div>
+        <div class="ed__tabs" aria-hidden="true">
+          <span class="ed__tab"><i class="ed__ts">TS</i><span>03-voices.ts</span><i class="ed__dot"></i></span>
+          <span class="ed__win"><i></i><i></i><i></i></span>
+        </div>
+        <div class="ed__crumb" aria-hidden="true"><i class="ed__ts ed__ts--sm">TS</i><span>portfolio</span><b>›</b><span>03-voices.ts</span></div>
+        <div class="ed__view">
+            <header class="sec__head">
+              <h2 class="sec__title" id="voices-title">Notes from <em>the room</em>.</h2>
+            </header>
 
-        <div class="talks">
+            <div class="talks">
           <details class="talk" data-reveal open>
             <summary>
               <span class="talk__no">01</span>
@@ -368,7 +410,14 @@
             </div>
           </details>
         </div>
-      </div>
+          </div>
+          <div class="ed__map" aria-hidden="true"><i class="ed__thumb"></i></div>
+          <div class="ed__status" aria-hidden="true">
+            <span>main*</span>
+            <span>Ln 1, Col 1</span>
+            <span>TypeScript · UTF-8</span>
+          </div>
+        </div>
     </section>
 
     <!-- ================= 04 / PROFESSIONAL & INDUSTRY ================= -->
@@ -589,6 +638,6 @@
 
   <div class="sr" role="status" aria-live="polite" data-live></div>
 
-  <script src="./assets/js/site.js?v=329" defer></script>
+  <script src="./assets/js/site.js?v=334" defer></script>
 </body>
 </html>
