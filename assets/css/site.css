@@ -3981,6 +3981,32 @@ html.is-focus .ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) 
 }
 @media print { .hud__focus { display: none !important; } .sec--ed .ed::after { display: none !important; } }
 
+/* ---------- From the DAW to the editor ----------
+   The DAW stays on screen at its last view while the editor window slides
+   up over it, like switching programs; the DAW shrinks a little and goes
+   dark behind it (site.js sets the amount from the scroll). */
+@media screen {
+  .stack { position: relative; }
+  .stack > .hero { position: sticky; top: var(--stack-top, 0px); z-index: 0; }
+  .stack > .sec--ed { position: relative; z-index: 1; }
+  .stack > .sec--ed::before { display: none; }
+  .stack > .sec--ed .ed {
+    overflow: clip;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -18px 60px rgba(0, 0, 0, 0.7);
+  }
+  .stack__veil {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .stack .rpr { will-change: transform; transform-origin: 50% calc(100% - var(--rpr-avail, 100vh) / 2); }
+}
+@media print { .stack__veil { display: none; } }
+
 /* ---------- Print / PDF archive copy ---------- */
 @media print {
   @page { margin: 16mm 14mm; }

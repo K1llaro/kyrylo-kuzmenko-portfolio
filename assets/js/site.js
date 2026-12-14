@@ -236,6 +236,20 @@
     var rprLive = false;
     var rprTop = 0;
     var rprRun = 0;
+    var rprStack = rpr.closest(".stack");
+    var rprHero = rpr.closest(".hero");
+    /* The DAW's top on screen, leaving out the shrink it gets while the
+       editor slides over it (a transform moves its box, not its place). */
+    var rprAt = function () {
+      if (!rprHero) return rpr.getBoundingClientRect().top;
+      var off = 0, n = rpr;
+      while (n && n !== rprHero) { off += n.offsetTop; n = n.offsetParent; }
+      return n === rprHero ? rprHero.getBoundingClientRect().top + off : rpr.getBoundingClientRect().top;
+    };
+    var rprShift = function () {
+      if (!rprStack || !rprHero) return 0;
+      return rprHero.getBoundingClientRect().top - rprStack.getBoundingClientRect().top;
+    };
     var rprMax = 0;
     var rprScale = 1;
     var rprView = 0;
@@ -269,7 +283,7 @@
       rprTick = 0;
       if (rprBar && rprLive && rprBar.offsetHeight !== rprTop) { rprMeasure(); return; }
       if (!rprLive) return;
-      var scrolled = rprTop - rpr.getBoundingClientRect().top;
+      var scrolled = rprTop - rprAt();
       if (rprAuto) {
         var h = rprAutoBot(scrolled);
         if (Math.abs(h - rprBot) > 0.05) rprBotApply(h);
@@ -349,7 +363,7 @@
     var rprSd = function () {
       var want = rprSdOk && rprLive && rprAuto;
       if (want) {
-        var start = rpr.getBoundingClientRect().top + (window.pageYOffset || 0) - rprTop;
+        var start = rprAt() - rprShift() + (window.pageYOffset || 0) - rprTop;
         var N = 48, rule = "@keyframes rpr-sd {";
         for (var i = 0; i <= N; i += 1) {
           rule += (i * 100 / N).toFixed(3) + "%{transform:translate3d(0," + (-rprYOf(rprRun * i / N)).toFixed(1) + "px,0)}";
@@ -379,7 +393,7 @@
          tracks, and the list simply stops scrolling sooner. */
       rprViewFull = rprView;
       rprMaxFull = rprMax;
-      rprBotApply(!rprLive ? BOT : rprAuto ? rprAutoBot(rprTop - rpr.getBoundingClientRect().top) : rprBot);
+      rprBotApply(!rprLive ? BOT : rprAuto ? rprAutoBot(rprTop - rprAt()) : rprBot);
       rpr.classList.toggle("is-live", rprLive);
       rpr.style.setProperty("--rpr-top", rprTop + "px");
       rpr.style.setProperty("--rpr-avail", avail + "px");
@@ -402,8 +416,8 @@
       if (!rprLive || !clip) return;
       var lane = (parseInt(clip.getAttribute("data-lane"), 10) || 1) - 1;
       var want = Math.min(rprMax, Math.max(0, (lane + 1) * TRACK * rprScale - rprView));
-      var y = rpr.getBoundingClientRect().top + (window.pageYOffset || 0) - rprTop + want * SLOW;
-      var now = (rprTop - rpr.getBoundingClientRect().top) / SLOW;
+      var y = rprAt() - rprShift() + (window.pageYOffset || 0) - rprTop + want * SLOW;
+      var now = (rprTop - rprAt()) / SLOW;
       if (Math.abs(now - want) > 2 && (lane + 1) * TRACK * rprScale > now + rprView) window.scrollTo(0, Math.round(y));
     });
 
@@ -1609,7 +1623,7 @@
      next band touches the header. Every tone change fades, so the bar
      slides between the two looks instead of snapping. */
   var hudEl = $(".hud");
-  var toneBands = $$("main > section, main > .sec, .foot");
+  var toneBands = $$("main > section, main > .sec, .stack > section, .stack > .sec, .foot");
   var toneReady = false;
 
   var toneNow = function () {
@@ -1621,7 +1635,7 @@
     var daw = false;
     /* Over an editor section the bar takes the editor's look. */
     var edNow = false;
-    for (var i = 0; i < toneBands.length; i += 1) {
+    for (var i = toneBands.length - 1; i >= 0; i -= 1) {
       var r = toneBands[i].getBoundingClientRect();
       if (r.top <= probe && r.bottom > probe) {
         dark = !toneBands[i].classList.contains("sec--light") &&
@@ -1998,6 +2012,30 @@
   });
 
   /* ---------------- skip the cover ---------------- */
+  /* About sits in a pinned (sticky) block, so its box on screen is not
+     where it lies in the page. Measure from the block's real place. */
+  var aboutY = function (el) {
+    var stack = $(".stack");
+    var hero = stack && $(".hero", stack);
+    if (!hero || !hero.contains(el)) return el.getBoundingClientRect().top + (window.pageYOffset || 0);
+    var off = 0, n = el;
+    while (n && n !== hero) { off += n.offsetTop; n = n.offsetParent; }
+    if (n !== hero) off = el.getBoundingClientRect().top - hero.getBoundingClientRect().top;
+    return stack.getBoundingClientRect().top + off + (window.pageYOffset || 0);
+  };
+
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest && event.target.closest('a[href="#about"]');
+    if (!link || link.classList.contains("skip") || event.defaultPrevented) return;
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var about = document.getElementById("about");
+    if (!about) return;
+    event.preventDefault();
+    var margin = parseFloat(window.getComputedStyle(about).scrollMarginTop) || 0;
+    window.scrollTo({ top: Math.max(0, aboutY(about) - margin), behavior: reduced ? "auto" : "smooth" });
+    if (window.history && history.pushState) history.pushState(null, "", "#about");
+  });
+
   var skipLink = $(".skip");
   var aboutHead = document.getElementById("about-title");
 
@@ -2005,7 +2043,7 @@
     skipLink.addEventListener("click", function (event) {
       event.preventDefault();
       aboutHead.setAttribute("tabindex", "-1");
-      ($("#about .rpr") || aboutHead).scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+      window.scrollTo({ top: Math.max(0, aboutY($("#about .rpr") || aboutHead)), behavior: reduced ? "auto" : "smooth" });
       window.setTimeout(function () { aboutHead.focus({ preventScroll: true }); }, reduced ? 0 : 460);
     });
   }
@@ -2154,6 +2192,48 @@
     focusBtn.addEventListener("click", function () {
       focusSet(!document.documentElement.classList.contains("is-focus"));
     });
+  }
+
+  /* From the DAW to the editor: the DAW section is pinned at its last
+     view (its top is set so its bottom meets the screen's bottom), and as
+     the editor slides over it the DAW shrinks a little and goes dark. */
+  var stackEl = $(".stack");
+  var stackHero = stackEl && $(".hero", stackEl);
+  var stackEd = stackEl && $(".sec--ed", stackEl);
+  var stackVeil = stackEl && $(".stack__veil", stackEl);
+  var stackRpr = stackHero && $(".rpr", stackHero);
+  if (stackEl && stackHero && stackEd && stackVeil) {
+    var stackSize = function () {
+      var top = Math.min(0, (window.innerHeight || 800) - stackHero.offsetHeight);
+      stackEl.style.setProperty("--stack-top", top + "px");
+    };
+    var stackLast = -1;
+    var stackFx = function () {
+      var vh = window.innerHeight || 800;
+      var t = stackEd.getBoundingClientRect().top;
+      var p = 1 - t / vh;
+      p = p < 0 ? 0 : p > 1 ? 1 : p;
+      if (Math.abs(p - stackLast) < 0.002) return;
+      stackLast = p;
+      stackVeil.style.opacity = (p * 0.78).toFixed(3);
+      if (stackRpr) {
+        if (p <= 0) {
+          stackRpr.style.transform = "";
+        } else {
+          stackRpr.style.transform = "scale(" + (1 - p * 0.07).toFixed(4) + ")";
+        }
+      }
+    };
+    var stackQueued = false;
+    window.addEventListener("scroll", function () {
+      if (stackQueued) return;
+      stackQueued = true;
+      window.requestAnimationFrame(function () { stackQueued = false; stackFx(); });
+    }, { passive: true });
+    window.addEventListener("resize", function () { stackSize(); stackLast = -1; stackFx(); });
+    if (window.ResizeObserver) new ResizeObserver(function () { stackSize(); }).observe(stackHero);
+    stackSize();
+    stackFx();
   }
 
   /* Both files share one window: the file in view is the active tab, the
