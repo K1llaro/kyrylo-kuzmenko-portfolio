@@ -3436,7 +3436,7 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   letter-spacing: 0;
   white-space: pre;
   color: transparent;
-  background: linear-gradient(100deg, #34e89e 0%, #34e89e 35%, #c6ffe6 50%, #34e89e 65%, #34e89e 100%) 0 0 / 300% 100%;
+  background: linear-gradient(100deg, #ce9178 0%, #ce9178 35%, #f3d3c2 50%, #ce9178 65%, #ce9178 100%) 0 0 / 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   animation: hc-sheen 3.2s linear infinite;
@@ -3659,7 +3659,7 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
 
 /* No code around the tiles: no code lines, no line numbers. Labels and
    the small ASCII titles are lime green, the colour of code. */
-.sec--ed { --gx: 40px; --lime: #34e89e; }
+.sec--ed { --gx: 40px; --lime: #ce9178; }
 .ed .ed__view .cl:not(.z),
 .ed .ed__view .ln:not(.z) { display: none; }
 .ed .ed__view { padding: 8px 0 30px; }
@@ -3678,7 +3678,7 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
 .ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) .meta { color: var(--lime); }
 .ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z) { margin-left: calc(var(--gxo) - 14px); }
 .ed .ed__view :is(.value, .marks li, .split__side, .talk):not(.z):first-child { margin-top: 18px; }
-.ed-art { background-image: linear-gradient(100deg, #34e89e 0%, #34e89e 35%, #c6ffe6 50%, #34e89e 65%, #34e89e 100%); }
+.ed-art { background-image: linear-gradient(100deg, #ce9178 0%, #ce9178 35%, #f3d3c2 50%, #ce9178 65%, #ce9178 100%); }
 
 /* The windows follow each other with no empty strip between them; a
    soft dark seam blends one interface into the next. */
@@ -3776,7 +3776,7 @@ html.hud-open .hud[data-cover="5"] .hud__canvas { opacity: 0; }
   letter-spacing: 0;
   white-space: pre;
   color: transparent;
-  background: linear-gradient(100deg, #34e89e 0%, #34e89e 35%, #c6ffe6 50%, #34e89e 65%, #34e89e 100%) 0 0 / 300% 100%;
+  background: linear-gradient(100deg, #ce9178 0%, #ce9178 35%, #f3d3c2 50%, #ce9178 65%, #ce9178 100%) 0 0 / 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   animation: hc-sheen 3.2s linear infinite;
